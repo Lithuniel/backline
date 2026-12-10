@@ -1,5 +1,7 @@
 # Backline
 
+[![CI](https://github.com/Lithuniel/backline/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Lithuniel/backline/actions/workflows/ci.yml)
+
 Inventario de equipo musical (guitarras y bajos al principio) para que un músico tenga registrado
 marca, modelo, número de serie, fotos y documentos de sus instrumentos, y, como capa opcional posterior,
 pueda preparar una reclamación al seguro si ocurre un robo, una pérdida o un incendio.
@@ -8,7 +10,7 @@ pueda preparar una reclamación al seguro si ocurre un robo, una pérdida o un i
 
 ## Pila tecnológica
 Java 25 · Spring Boot 4.1.3 · Spring Data JPA · Spring Security · MySQL 8.4 · Flyway · Maven ·
-JUnit 5 · Testcontainers · ArchUnit · Docker Compose.
+JUnit 5 · Testcontainers · ArchUnit · Docker Compose · GitHub Actions.
 
 ## Requisitos
 - JDK 25 con `JAVA_HOME` apuntando a él.
@@ -29,13 +31,18 @@ Todos los comandos, desde `backend/`:
 | `DB_USER`, `DB_PASSWORD` | Usuario de la aplicación |
 | `DB_ROOT_PASSWORD` | Usuario root del contenedor (solo Docker Compose) |
 
-Fuera de local (CI, producción) no hay `.env`: se definen como variables de entorno, que tienen prioridad.
+En producción no hay `.env`: se definen como variables de entorno, que tienen prioridad.
 
 ## Pruebas
 Desde `backend/`: `./mvnw verify`
 - Las pruebas con perfil `test` usan H2 en memoria y no necesitan Docker.
 - Las clases que extienden `AbstractMySqlIntegrationTest` usan MySQL real con Testcontainers
   (un único contenedor compartido) y se omiten si Docker no está disponible.
+
+## Integración continua
+GitHub Actions ejecuta `./mvnw verify` con JDK 25 en cada push y en cada pull request contra `main`,
+incluidas las pruebas con Testcontainers. Si algo falla, los informes de las pruebas quedan como artefacto
+de la ejecución. `main` solo admite cambios por pull request con el CI en verde.
 
 ## Estructura
 Un paquete por funcionalidad (`com.backline.<funcionalidad>`) y, dentro, capas:
@@ -44,10 +51,4 @@ Un paquete por funcionalidad (`com.backline.<funcionalidad>`) y, dentro, capas:
 
 ## Estructura del repositorio
 - `backend/`: API en Spring Boot.
-- `frontend/`: Next.js (se añade en APP-06).
-- `docs/`: documentación y decisiones.
-
-## Documentación
-`docs/adr/` guarda las decisiones de arquitectura.
-
-
+- `.github/workflows/`: integración continua.
