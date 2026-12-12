@@ -14,7 +14,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
         "spring.datasource.username=",
         "spring.datasource.password=",
         "spring.jpa.hibernate.ddl-auto=validate",
-        "spring.flyway.enabled=true"
+        "spring.flyway.enabled=true",
+        "backline.jwt.secret=test-secret-with-at-least-32-characters"
 })
 @Testcontainers(disabledWithoutDocker = true)
 public abstract class AbstractMySqlIntegrationTest {
