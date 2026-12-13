@@ -44,12 +44,14 @@ public class RefreshTokenService {
                 .orElseThrow(InvalidRefreshTokenException::new);
         UUID userId = current.getUserId();
         UUID familyId = current.getFamilyId();
+        if (current.isRevoked()) {
+            throw reuseDetected(userId, now);
+        }
         if (current.isExpired(now)) {
             throw new InvalidRefreshTokenException();
         }
-        if (current.isRevoked() || tokens.revokeIfActive(current.getId(), now) == 0) {
-            tokens.revokeAllForUser(userId, now);
-            throw new InvalidRefreshTokenException();
+        if (tokens.revokeIfActive(current.getId(), now) == 0) {
+            throw reuseDetected(userId, now);
         }
         return issue(userId, familyId);
     }
@@ -58,6 +60,11 @@ public class RefreshTokenService {
     public void revokeFamily(String value) {
         tokens.findByTokenHash(hash(value))
                 .ifPresent(token -> tokens.revokeFamily(token.getFamilyId(), Instant.now(clock)));
+    }
+
+    private InvalidRefreshTokenException reuseDetected(UUID userId, Instant now) {
+        tokens.revokeAllForUser(userId, now);
+        return new InvalidRefreshTokenException();
     }
 
     private IssuedRefreshToken issue(UUID userId, UUID familyId) {
