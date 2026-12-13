@@ -1,25 +1,15 @@
 package com.backline.account;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.http.MediaType;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.web.servlet.MockMvc;
-
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
-class PasswordByteLimitTest {
+import com.backline.support.AbstractApiTest;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
 
-    @Autowired
-    private MockMvc mockMvc;
+class PasswordByteLimitTest extends AbstractApiTest {
 
     @Test
     @DisplayName("It rejects a password over 72 bytes")
@@ -29,7 +19,7 @@ class PasswordByteLimitTest {
                 {"email":"bytes@backline.test","password":"%s","displayName":"Bytes"}
                 """.formatted(password);
 
-        mockMvc.perform(post("/api/v1/auth/register")
+        mvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isBadRequest())
@@ -44,7 +34,7 @@ class PasswordByteLimitTest {
                 {"email":"limit@backline.test","password":"%s","displayName":"Limit"}
                 """.formatted(password);
 
-        mockMvc.perform(post("/api/v1/auth/register")
+        mvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated());
