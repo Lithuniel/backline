@@ -1,0 +1,72 @@
+package com.backline.account.service;
+
+import com.backline.account.domain.AppUser;
+import com.backline.account.repository.AppUserRepository;
+import com.backline.common.security.AccessTokenIssuer;
+import java.util.Locale;
+import java.util.Optional;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class AuthService {
+
+    private final AppUserRepository users;
+    private final PasswordEncoder passwordEncoder;
+    private final AccessTokenIssuer accessTokens;
+    private final RefreshTokenService refreshTokens;
+    private final String dummyHash;
+
+    public AuthService(AppUserRepository users, PasswordEncoder passwordEncoder,
+                       AccessTokenIssuer accessTokens, RefreshTokenService refreshTokens) {
+        this.users = users;
+        this.passwordEncoder = passwordEncoder;
+        this.accessTokens = accessTokens;
+        this.refreshTokens = refreshTokens;
+        this.dummyHash = passwordEncoder.encode("dummy-password-for-timing");
+    }
+
+    @Transactional
+    public AppUser register(String email, String password, String displayName) {
+        String normalized = normalize(email);
+        if (users.existsByEmail(normalized)) {
+            throw new EmailAlreadyRegisteredException();
+        }
+        try {
+            return users.saveAndFlush(new AppUser(normalized, passwordEncoder.encode(password), displayName.strip()));
+        } catch (DataIntegrityViolationException ex) {
+            throw new EmailAlreadyRegisteredException();
+        }
+    }
+
+    @Transactional
+    public AuthTokens login(String email, String password) {
+        Optional<AppUser> user = users.findByEmail(normalize(email));
+        String hash = user.map(AppUser::getPasswordHash).orElse(dummyHash);
+        boolean matches = passwordEncoder.matches(password, hash);
+        if (user.isEmpty() || !matches) {
+            throw new InvalidCredentialsException();
+        }
+        return tokensFor(refreshTokens.issue(user.get().getId()));
+    }
+
+    @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
+    public AuthTokens refresh(String refreshToken) {
+        return tokensFor(refreshTokens.rotate(refreshToken));
+    }
+
+    @Transactional
+    public void logout(String refreshToken) {
+        refreshTokens.revokeFamily(refreshToken);
+    }
+
+    private AuthTokens tokensFor(IssuedRefreshToken refresh) {
+        return new AuthTokens(accessTokens.issue(refresh.userId()), accessTokens.accessTtlSeconds(), refresh.value());
+    }
+
+    private static String normalize(String email) {
+        return email.strip().toLowerCase(Locale.ROOT);
+    }
+}
