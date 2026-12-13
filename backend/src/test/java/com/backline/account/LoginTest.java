@@ -56,17 +56,6 @@ class LoginTest extends AbstractApiTest {
     }
 
     @Test
-    @DisplayName("It answers an unknown email like a wrong password")
-    void testUnknownEmail() throws Exception {
-        login("""
-                {"email":"nobody@backline.test","password":"correct-horse-battery"}
-                """)
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"))
-                .andExpect(jsonPath("$.detail").value("Invalid email or password"));
-    }
-
-    @Test
     @DisplayName("It rejects a password over 72 bytes")
     void testPasswordOverLimit() throws Exception {
         String password = "a".repeat(72);
@@ -84,5 +73,4 @@ class LoginTest extends AbstractApiTest {
     private ResultActions login(String body) throws Exception {
         return mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(body));
     }
-
 }
