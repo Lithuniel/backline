@@ -7,4 +7,9 @@ public record TokenResponse(String tokenType, String accessToken, long expiresIn
     public static TokenResponse from(AuthTokens tokens) {
         return new TokenResponse("Bearer", tokens.accessToken(), tokens.expiresIn(), tokens.refreshToken());
     }
+
+    @Override
+    public String toString() {
+        return "TokenResponse[tokenType=" + tokenType + ", expiresIn=" + expiresIn + "]";
+    }
 }
