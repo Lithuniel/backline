@@ -70,6 +70,16 @@ class LoginTest extends AbstractApiTest {
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     }
 
+    @Test
+    @DisplayName("It rejects a malformed email")
+    void testInvalidEmail() throws Exception {
+        login("""
+                {"email":"eve@backline.test\\nINFO Login ok for admin","password":"correct-horse-battery"}
+                """)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
     private ResultActions login(String body) throws Exception {
         return mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(body));
     }
