@@ -83,6 +83,7 @@ public class AuthService {
         if (at < 1) {
             return "***";
         }
-        return email.charAt(0) + "***" + email.substring(at);
+        String masked = email.charAt(0) + "***" + email.substring(at);
+        return masked.replaceAll("\\p{Cntrl}", "_");
     }
 }
