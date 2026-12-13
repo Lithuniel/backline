@@ -50,6 +50,12 @@ class ArchitectureTest {
     }
 
     @Test
+    @DisplayName("It keeps account independent of other features")
+    void testAccountDependencies() {
+        onlyDependsOn("account");
+    }
+
+    @Test
     @DisplayName("It keeps counterparty independent of other features")
     void testCounterpartyDependencies() {
         onlyDependsOn("counterparty");
