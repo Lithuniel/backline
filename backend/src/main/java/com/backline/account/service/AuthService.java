@@ -8,11 +8,14 @@ import com.backline.account.service.exception.InvalidRefreshTokenException;
 import com.backline.common.security.AccessTokenIssuer;
 import java.util.Locale;
 import java.util.Optional;
+
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 public class AuthService {
 
@@ -46,10 +49,12 @@ public class AuthService {
 
     @Transactional
     public AuthTokens login(String email, String password) {
-        Optional<AppUser> user = users.findByEmail(normalize(email));
+        String normalized = normalize(email);
+        Optional<AppUser> user = users.findByEmail(normalized);
         String hash = user.map(AppUser::getPasswordHash).orElse(dummyHash);
         boolean matches = passwordEncoder.matches(password, hash);
         if (user.isEmpty() || !matches) {
+            log.warn("Failed login attempt for {}", mask(normalized));
             throw new InvalidCredentialsException();
         }
         return tokensFor(refreshTokens.issue(user.get().getId()));
@@ -71,5 +76,13 @@ public class AuthService {
 
     private static String normalize(String email) {
         return email.strip().toLowerCase(Locale.ROOT);
+    }
+
+    static String mask(String email) {
+        int at = email.indexOf('@');
+        if (at < 1) {
+            return "***";
+        }
+        return email.charAt(0) + "***" + email.substring(at);
     }
 }
