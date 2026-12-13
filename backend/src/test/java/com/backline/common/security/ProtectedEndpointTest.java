@@ -26,6 +26,7 @@ import org.springframework.test.web.servlet.ResultActions;
 class ProtectedEndpointTest extends AbstractApiTest {
 
     private static final String PROTECTED = "/api/v1/probe/me";
+    private static final Instant FUTURE = Instant.parse("2099-01-01T00:00:00Z");
 
     @Autowired
     private JwtEncoder encoder;
@@ -50,7 +51,7 @@ class ProtectedEndpointTest extends AbstractApiTest {
     @Test
     @DisplayName("It rejects an expired token")
     void testExpiredToken() throws Exception {
-        String token = sign(encoder, Instant.parse("2020-01-01T10:15:00Z"));
+        String token = sign(encoder, AccessTokenIssuer.ISSUER, Instant.parse("2020-01-01T10:15:00Z"));
 
         call(token)
                 .andExpect(status().isUnauthorized())
@@ -62,7 +63,17 @@ class ProtectedEndpointTest extends AbstractApiTest {
     void testForeignSignature() throws Exception {
         SecretKeySpec otherKey = new SecretKeySpec(
                 "another-secret-with-at-least-32-characters".getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-        String token = sign(new NimbusJwtEncoder(new ImmutableSecret<>(otherKey)), Instant.parse("2099-01-01T00:00:00Z"));
+        String token = sign(new NimbusJwtEncoder(new ImmutableSecret<>(otherKey)), AccessTokenIssuer.ISSUER, FUTURE);
+
+        call(token)
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+    }
+
+    @Test
+    @DisplayName("It rejects a token from another issuer")
+    void testForeignIssuer() throws Exception {
+        String token = sign(encoder, "another-app", FUTURE);
 
         call(token)
                 .andExpect(status().isUnauthorized())
@@ -85,9 +96,9 @@ class ProtectedEndpointTest extends AbstractApiTest {
         return mvc.perform(get(PROTECTED).header(HttpHeaders.AUTHORIZATION, "Bearer " + token));
     }
 
-    private static String sign(JwtEncoder jwtEncoder, Instant expiresAt) {
+    private static String sign(JwtEncoder jwtEncoder, String issuer, Instant expiresAt) {
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer("backline")
+                .issuer(issuer)
                 .subject("0193a5e0-0000-7000-8000-000000000001")
                 .issuedAt(expiresAt.minusSeconds(900))
                 .expiresAt(expiresAt)
