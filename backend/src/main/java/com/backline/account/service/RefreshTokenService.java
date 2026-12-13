@@ -42,15 +42,16 @@ public class RefreshTokenService {
         Instant now = Instant.now(clock);
         RefreshToken current = tokens.findByTokenHash(hash(value))
                 .orElseThrow(InvalidRefreshTokenException::new);
-        if (current.isRevoked()) {
-            tokens.revokeAllForUser(current.getUserId(), now);
-            throw new InvalidRefreshTokenException();
-        }
+        UUID userId = current.getUserId();
+        UUID familyId = current.getFamilyId();
         if (current.isExpired(now)) {
             throw new InvalidRefreshTokenException();
         }
-        current.revoke(now);
-        return issue(current.getUserId(), current.getFamilyId());
+        if (current.isRevoked() || tokens.revokeIfActive(current.getId(), now) == 0) {
+            tokens.revokeAllForUser(userId, now);
+            throw new InvalidRefreshTokenException();
+        }
+        return issue(userId, familyId);
     }
 
     @Transactional
