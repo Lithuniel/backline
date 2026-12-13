@@ -1,4 +1,4 @@
-package com.backline.account.service;
+package com.backline.account.service.exception;
 
 import com.backline.common.error.ApiException;
 import org.springframework.http.HttpStatus;

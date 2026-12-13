@@ -2,6 +2,9 @@ package com.backline.account.service;
 
 import com.backline.account.domain.AppUser;
 import com.backline.account.repository.AppUserRepository;
+import com.backline.account.service.exception.EmailAlreadyRegisteredException;
+import com.backline.account.service.exception.InvalidCredentialsException;
+import com.backline.account.service.exception.InvalidRefreshTokenException;
 import com.backline.common.security.AccessTokenIssuer;
 import java.util.Locale;
 import java.util.Optional;
