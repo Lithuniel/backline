@@ -1,8 +1,10 @@
 package com.backline.architecture;
 
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
+import com.backline.common.error.ApiException;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -53,6 +55,26 @@ class ArchitectureTest {
     @DisplayName("It keeps account independent of other features")
     void testAccountDependencies() {
         onlyDependsOn("account");
+    }
+
+    @Test
+    @DisplayName("It keeps feature exceptions in service.exception")
+    void testExceptionPackage() {
+        classes().that().areAssignableTo(ApiException.class)
+                .and().resideOutsideOfPackage("com.backline.common..")
+                .should().resideInAPackage("..service.exception..")
+                .allowEmptyShould(true)
+                .check(CLASSES);
+    }
+
+    @Test
+    @DisplayName("It keeps request and response DTOs in web.dto")
+    void testDtoPackage() {
+        classes().that().haveSimpleNameEndingWith("Request")
+                .or().haveSimpleNameEndingWith("Response")
+                .should().resideInAPackage("..web.dto..")
+                .allowEmptyShould(true)
+                .check(CLASSES);
     }
 
     @Test
