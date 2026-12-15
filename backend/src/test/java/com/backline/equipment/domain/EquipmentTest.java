@@ -47,6 +47,26 @@ class EquipmentTest {
         assertNull(guitar.getCaseNotes());
     }
 
+    @Test
+    @DisplayName("It changes the status manually when allowed")
+    void testManualStatusChange() {
+        Equipment guitar = guitar();
+
+        guitar.changeStatusManually(OwnershipStatus.STOLEN);
+
+        assertEquals(OwnershipStatus.STOLEN, guitar.getOwnershipStatus());
+    }
+
+    @Test
+    @DisplayName("It rejects a forbidden manual status change")
+    void testForbiddenStatusChange() {
+        Equipment guitar = guitar();
+
+        assertThrows(IllegalStateException.class, () -> guitar.changeStatusManually(OwnershipStatus.SOLD));
+
+        assertEquals(OwnershipStatus.OWNED, guitar.getOwnershipStatus());
+    }
+
     private Equipment guitar() {
         return new Equipment(UUID.randomUUID(), EquipmentType.ELECTRIC_GUITAR, "Fender", "Stratocaster");
     }
