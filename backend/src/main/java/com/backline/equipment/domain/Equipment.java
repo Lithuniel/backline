@@ -137,4 +137,11 @@ public class Equipment {
         this.hasCase = hasCase;
         this.caseNotes = caseNotes;
     }
+
+    public void changeStatusManually(OwnershipStatus newStatus) {
+        if (!OwnershipTransitions.isManualChangeAllowed(ownershipStatus, newStatus)) {
+            throw new IllegalStateException("Manual status change not allowed");
+        }
+        this.ownershipStatus = newStatus;
+    }
 }
