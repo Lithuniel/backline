@@ -46,8 +46,7 @@ class EquipmentRepositoryTest extends AbstractMySqlIntegrationTest {
         Equipment guitar = new Equipment(owner, EquipmentType.ELECTRIC_GUITAR, "Fender", "Stratocaster");
         guitar.setSerialNumber("US12345678");
         guitar.setWeightKg(new BigDecimal("3.60"));
-        guitar.setHasCase(true);
-        guitar.setCaseNotes("Tweed hard case");
+        guitar.updateCase(true, "Tweed hard case");
         Equipment saved = equipment.save(guitar);
         StringInstrumentDetails strings = new StringInstrumentDetails(saved);
         strings.setNumberOfStrings((byte) 6);
