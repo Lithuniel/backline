@@ -94,9 +94,11 @@ public class Equipment {
     private String usualLocation;
 
     @Column(nullable = false)
+    @Setter(AccessLevel.NONE)
     private boolean hasCase;
 
     @Column(length = 255)
+    @Setter(AccessLevel.NONE)
     private String caseNotes;
 
     @Enumerated(EnumType.STRING)
@@ -126,5 +128,13 @@ public class Equipment {
         this.equipmentType = equipmentType;
         this.brand = brand;
         this.model = model;
+    }
+
+    public void updateCase(boolean hasCase, String caseNotes) {
+        if (!hasCase && caseNotes != null) {
+            throw new IllegalArgumentException("Case notes require a case");
+        }
+        this.hasCase = hasCase;
+        this.caseNotes = caseNotes;
     }
 }
