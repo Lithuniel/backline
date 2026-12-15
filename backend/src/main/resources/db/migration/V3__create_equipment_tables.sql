@@ -1,0 +1,48 @@
+CREATE TABLE equipment (
+    id                     BINARY(16)    NOT NULL,
+    user_id                BINARY(16)    NOT NULL,
+    equipment_type         VARCHAR(30)   NOT NULL,
+    brand                  VARCHAR(100)  NOT NULL,
+    model                  VARCHAR(100)  NOT NULL,
+    serial_number          VARCHAR(100)  NULL,
+    manufacture_year       SMALLINT      NULL,
+    country_of_manufacture VARCHAR(60)   NULL,
+    color                  VARCHAR(60)   NULL,
+    modifications          TEXT          NULL,
+    distinguishing_marks   TEXT          NULL,
+    weight_kg              DECIMAL(5,2)  NULL,
+    acquisition_type       VARCHAR(20)   NULL,
+    acquisition_date       DATE          NULL,
+    acquisition_value      DECIMAL(12,2) NULL,
+    acquisition_condition  VARCHAR(10)   NULL,
+    invoice_number         VARCHAR(60)   NULL,
+    physical_condition     VARCHAR(20)   NULL,
+    usual_location         VARCHAR(100)  NULL,
+    has_case               BOOLEAN       NOT NULL DEFAULT FALSE,
+    case_notes             VARCHAR(255)  NULL,
+    ownership_status       VARCHAR(20)   NOT NULL,
+    notes                  TEXT          NULL,
+    version                BIGINT        NOT NULL,
+    created_at             DATETIME(6)   NOT NULL,
+    updated_at             DATETIME(6)   NOT NULL,
+    CONSTRAINT pk_equipment PRIMARY KEY (id),
+    CONSTRAINT ux_equipment_id_user UNIQUE (id, user_id),
+    CONSTRAINT fk_equipment_user FOREIGN KEY (user_id) REFERENCES app_user (id),
+    CONSTRAINT ck_equipment_weight_kg CHECK (weight_kg > 0),
+    CONSTRAINT ck_equipment_acquisition_value CHECK (acquisition_value >= 0),
+    INDEX ix_equipment_user_status (user_id, ownership_status),
+    INDEX ix_equipment_user_type (user_id, equipment_type),
+    INDEX ix_equipment_user_brand_serial (user_id, brand, serial_number)
+);
+
+CREATE TABLE string_instrument_details (
+    equipment_id      BINARY(16)   NOT NULL,
+    number_of_strings TINYINT      NULL,
+    handedness        VARCHAR(10)  NULL,
+    finish_type       VARCHAR(20)  NULL,
+    finish_notes      VARCHAR(255) NULL,
+    CONSTRAINT pk_string_instrument_details PRIMARY KEY (equipment_id),
+    CONSTRAINT fk_string_instrument_details_equipment FOREIGN KEY (equipment_id)
+        REFERENCES equipment (id) ON DELETE CASCADE,
+    CONSTRAINT ck_string_instrument_details_number_of_strings CHECK (number_of_strings BETWEEN 1 AND 12)
+);
