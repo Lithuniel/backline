@@ -28,8 +28,11 @@ CREATE TABLE equipment (
     CONSTRAINT pk_equipment PRIMARY KEY (id),
     CONSTRAINT ux_equipment_id_user UNIQUE (id, user_id),
     CONSTRAINT fk_equipment_user FOREIGN KEY (user_id) REFERENCES app_user (id),
+    CONSTRAINT ck_equipment_brand_not_blank CHECK (TRIM(brand) <> ''),
+    CONSTRAINT ck_equipment_model_not_blank CHECK (TRIM(model) <> ''),
     CONSTRAINT ck_equipment_weight_kg CHECK (weight_kg > 0),
     CONSTRAINT ck_equipment_acquisition_value CHECK (acquisition_value >= 0),
+    CONSTRAINT ck_equipment_case_notes CHECK (has_case = TRUE OR case_notes IS NULL),
     INDEX ix_equipment_user_status (user_id, ownership_status),
     INDEX ix_equipment_user_type (user_id, equipment_type),
     INDEX ix_equipment_user_brand_serial (user_id, brand, serial_number)
