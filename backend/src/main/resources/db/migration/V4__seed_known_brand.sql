@@ -1,0 +1,35 @@
+CREATE TABLE known_brand (
+    id   INT          NOT NULL AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    CONSTRAINT pk_known_brand PRIMARY KEY (id),
+    CONSTRAINT ux_known_brand_name UNIQUE (name)
+);
+
+INSERT INTO known_brand (name) VALUES
+    ('Admira'), ('Airline'), ('Alembic'), ('Alhambra'), ('Aria'), ('Aristides'),
+    ('Art & Lutherie'), ('Atelier Z'), ('Atlansia'), ('B.C. Rich'), ('Bacchus'), ('Bedell'),
+    ('Benedetto'), ('Bilt'), ('Bourgeois'), ('Breedlove'), ('Burns'), ('Burny'), ('Camps'),
+    ('Carvin'), ('Chapman'), ('Charvel'), ('Cole Clark'), ('Collings'), ('Conklin'), ('Cordoba'),
+    ('Cort'), ('Crews Maniac Sound'), ('Cuenca'), ('D''Angelico'), ('Danelectro'), ('Dean'),
+    ('Dingwall'), ('Dobro'), ('Duesenberg'), ('Dunable'), ('Eastman'), ('Eastwood'), ('Edwards'),
+    ('Eko'), ('Epiphone'), ('ESP'), ('Esteve'), ('EVH'), ('Fano'), ('Fender'), ('Fernandes'),
+    ('FGN'), ('Fodera'), ('Framus'), ('Freedom Custom Guitar Research'), ('Fret-King'),
+    ('Froggy Bottom'), ('Furch'), ('G&L'), ('Gibson'), ('Godin'), ('Goodall'), ('Gordon Smith'),
+    ('Grass Roots'), ('Greco'), ('Gretsch'), ('Grosh'), ('Guild'), ('Guyatone'), ('Hagstrom'),
+    ('Hamer'), ('Harley Benton'), ('Harmony'), ('Headway'), ('Heritage'), ('History'), ('Höfner'),
+    ('Huss & Dalton'), ('Ibanez'), ('Jackson'), ('James Tyler'), ('Jerry Jones'), ('José Ramírez'),
+    ('K. Yairi'), ('Kawai'), ('Kay'), ('Ken Smith'), ('Kiesel'), ('Knaggs'), ('Kramer'),
+    ('La Patrie'), ('Lâg'), ('Lakland'), ('Larrivée'), ('Lowden'), ('LsL Instruments'), ('LTD'),
+    ('Manuel Rodríguez'), ('Marleaux'), ('Martin'), ('Maton'), ('Mayones'), ('Michael Kelly'),
+    ('Modulus'), ('Momose'), ('Moon'), ('Morris'), ('Mosrite'), ('MTD'), ('Music Man'), ('Nash'),
+    ('National'), ('Navigator'), ('Nik Huber'), ('Norman'), ('Ormsby'), ('Ortega'), ('Orville'),
+    ('Ovation'), ('Overwater'), ('Paco Castillo'), ('Parker'), ('Patrick James Eggle'), ('Peavey'),
+    ('Pedulla'), ('PRS'), ('Prudencio Sáez'), ('Raimundo'), ('RainSong'), ('Recording King'),
+    ('Reverend'), ('Rickenbacker'), ('Ritter'), ('Ruokangas'), ('S. Yairi'), ('Sadowsky'),
+    ('Sago'), ('Samick'), ('Sandberg'), ('Santa Cruz'), ('Schecter'), ('Seagull'),
+    ('Seventy Seven'), ('Sigma'), ('Silvertone'), ('Simon & Patrick'), ('Sire'), ('Solar'),
+    ('Spector'), ('Squier'), ('Status Graphite'), ('Steinberger'), ('Sterling by Music Man'),
+    ('Strandberg'), ('Suhr'), ('Supro'), ('Tagima'), ('Takamine'), ('Taylor'), ('Teisco'),
+    ('Tokai'), ('Tom Anderson'), ('Tune'), ('Valencia'), ('Valley Arts'), ('Vigier'), ('Vintage'),
+    ('Vox'), ('Warwick'), ('Washburn'), ('Wechter'), ('Xotic'), ('Yamaha'), ('Zemaitis'), ('Zion'),
+    ('Zon');
