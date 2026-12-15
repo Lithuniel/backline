@@ -39,12 +39,13 @@ public record UpdateEquipmentRequest(
         @Size(max = 60) String invoiceNumber,
         PhysicalCondition physicalCondition,
         @Size(max = 100) String usualLocation,
-        boolean hasCase,
+        Boolean hasCase,
         @Size(max = 255) String caseNotes,
         @MaxBytes(65535) String notes,
         @Valid StringDetailsRequest stringDetails) {
 
     public UpdateEquipmentRequest {
+        hasCase = Boolean.TRUE.equals(hasCase);
         brand = Texts.normalize(brand);
         model = Texts.normalize(model);
         serialNumber = Texts.normalize(serialNumber);
