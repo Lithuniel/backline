@@ -30,6 +30,13 @@ class EquipmentMigrationTest extends AbstractMySqlIntegrationTest {
             INSERT INTO string_instrument_details (equipment_id, number_of_strings) VALUES (UUID_TO_BIN(?), ?)
             """;
 
+    private static final String INSERT_EQUIPMENT_WITH_CASE = """
+            INSERT INTO equipment (id, user_id, equipment_type, brand, model, has_case, case_notes,
+                                   ownership_status, version, created_at, updated_at)
+            VALUES (UUID_TO_BIN(?), UUID_TO_BIN(?), 'ELECTRIC_GUITAR', ?, ?, ?, ?,
+                    'OWNED', 0, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+            """;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -118,5 +125,42 @@ class EquipmentMigrationTest extends AbstractMySqlIntegrationTest {
                 WHERE table_schema = DATABASE() AND table_name = 'equipment'
                   AND index_name = 'ux_equipment_id_user' AND non_unique = 0
                 """, Integer.class));
+    }
+
+    @Test
+    @DisplayName("It rejects a blank brand")
+    void testBlankBrand() {
+        DataAccessException error = assertThrows(DataAccessException.class,
+                () -> jdbc.update(INSERT_EQUIPMENT_WITH_CASE, "00000000-0000-7000-8000-0000000000c1", OWNER_ID,
+                        "   ", "Stratocaster", false, null));
+
+        assertTrue(error.getMessage().contains("ck_equipment_brand_not_blank"));
+    }
+
+    @Test
+    @DisplayName("It rejects a blank model")
+    void testBlankModel() {
+        DataAccessException error = assertThrows(DataAccessException.class,
+                () -> jdbc.update(INSERT_EQUIPMENT_WITH_CASE, "00000000-0000-7000-8000-0000000000c2", OWNER_ID,
+                        "Fender", "", false, null));
+
+        assertTrue(error.getMessage().contains("ck_equipment_model_not_blank"));
+    }
+
+    @Test
+    @DisplayName("It rejects case notes without a case")
+    void testCaseNotesWithoutCase() {
+        DataAccessException error = assertThrows(DataAccessException.class,
+                () -> jdbc.update(INSERT_EQUIPMENT_WITH_CASE, "00000000-0000-7000-8000-0000000000c3", OWNER_ID,
+                        "Fender", "Stratocaster", false, "Black tolex case"));
+
+        assertTrue(error.getMessage().contains("ck_equipment_case_notes"));
+    }
+
+    @Test
+    @DisplayName("It accepts case notes with a case")
+    void testCaseNotesWithCase() {
+        assertEquals(1, jdbc.update(INSERT_EQUIPMENT_WITH_CASE, "00000000-0000-7000-8000-0000000000c4", OWNER_ID,
+                "Fender", "Stratocaster", true, "Black tolex case"));
     }
 }
