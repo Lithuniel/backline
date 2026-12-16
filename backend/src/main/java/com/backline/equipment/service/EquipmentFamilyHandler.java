@@ -14,4 +14,6 @@ public interface EquipmentFamilyHandler {
     EquipmentDetails saveDetails(Equipment equipment, EquipmentData data);
 
     Optional<EquipmentDetails> findDetails(Equipment equipment);
+
+    void deleteDetails(Equipment equipment);
 }
