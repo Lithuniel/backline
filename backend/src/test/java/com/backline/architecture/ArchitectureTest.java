@@ -3,15 +3,24 @@ package com.backline.architecture;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.backline.common.error.ApiException;
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.lang.ArchCondition;
+import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.repository.Repository;
 
 class ArchitectureTest {
 
@@ -23,6 +32,26 @@ class ArchitectureTest {
     private static final JavaClasses CLASSES = new ClassFileImporter()
             .withImportOption(new ImportOption.DoNotIncludeTests())
             .importPackages(BASE_PACKAGE);
+
+    private static final ArchCondition<JavaClass> FILTER_BY_OWNER =
+            new ArchCondition<>("filter every method by userId") {
+                @Override
+                public void check(JavaClass repository, ConditionEvents events) {
+                    repository.getMethods().stream()
+                            .filter(method -> !method.getName().startsWith("save"))
+                            .filter(method -> !method.getName().contains("UserId"))
+                            .forEach(method -> events.add(SimpleConditionEvent.violated(
+                                    method, method.getFullName() + " does not filter by userId")));
+                }
+            };
+
+    private static final ArchRule OWNED_REPOSITORIES = classes()
+            .that().areInterfaces()
+            .and().areAssignableTo(Repository.class)
+            .and().resideOutsideOfPackage("com.backline.account..")
+            .and().doNotHaveSimpleName("KnownBrandRepository")
+            .should(FILTER_BY_OWNER)
+            .allowEmptyShould(true);
 
     @Test
     @DisplayName("It keeps controllers away from repositories")
@@ -75,6 +104,23 @@ class ArchitectureTest {
                 .should().resideInAPackage("..web.dto..")
                 .allowEmptyShould(true)
                 .check(CLASSES);
+    }
+
+    @Test
+    @DisplayName("It filters owned repositories by userId")
+    void testOwnedRepositories() {
+        OWNED_REPOSITORIES.check(CLASSES);
+    }
+
+    @Test
+    @DisplayName("It catches a repository without userId")
+    void testLeakyRepositoryFails() {
+        JavaClasses fixture = new ClassFileImporter().importPackages(BASE_PACKAGE + ".architecture.fixture");
+
+        AssertionError error = assertThrows(AssertionError.class, () -> OWNED_REPOSITORIES.check(fixture));
+
+        assertTrue(error.getMessage().contains("findById"));
+        assertFalse(error.getMessage().contains("save("));
     }
 
     @Test
