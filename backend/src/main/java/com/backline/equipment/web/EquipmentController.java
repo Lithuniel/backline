@@ -43,6 +43,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @RequestMapping("/api/v1/equipment")
 public class EquipmentController {
 
+    private static final int MAX_PAGE = 10_000;
     private static final String SORT_PATTERN =
             "(createdAt|brand|model|manufactureYear|acquisitionDate),(asc|desc)";
 
@@ -69,7 +70,7 @@ public class EquipmentController {
             @RequestParam(name = "type", required = false) EquipmentType type,
             @RequestParam(name = "status", required = false) OwnershipStatus status,
             @RequestParam(name = "q", required = false) @Size(max = 100) String q,
-            @RequestParam(name = "page", defaultValue = "0") @Min(0) int page,
+            @RequestParam(name = "page", defaultValue = "0") @Min(0) @Max(MAX_PAGE) int page,
             @RequestParam(name = "size", defaultValue = "20") @Min(1) @Max(100) int size,
             @RequestParam(name = "sort", defaultValue = "createdAt,desc") @Pattern(regexp = SORT_PATTERN) String sort) {
         PageRequest pageable = PageRequest.of(page, size, toSort(sort));
