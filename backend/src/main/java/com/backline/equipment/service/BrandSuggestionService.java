@@ -1,6 +1,6 @@
 package com.backline.equipment.service;
 
-import com.backline.common.validation.Texts;
+import com.backline.common.persistence.LikePatterns;
 import com.backline.equipment.repository.EquipmentRepository;
 import com.backline.equipment.repository.KnownBrandRepository;
 import java.util.List;
@@ -26,11 +26,10 @@ public class BrandSuggestionService {
 
     @Transactional(readOnly = true)
     public List<String> suggest(UUID userId, String text) {
-        String normalized = Texts.normalize(text);
-        if (normalized == null) {
+        String pattern = LikePatterns.startsWith(text);
+        if (pattern == null) {
             return List.of();
         }
-        String pattern = escape(normalized.toLowerCase(Locale.ROOT)) + "%";
 
         Map<String, String> byKey = new TreeMap<>();
         knownBrands.findNamesLike(pattern).forEach(name -> byKey.putIfAbsent(key(name), name));
@@ -41,11 +40,5 @@ public class BrandSuggestionService {
 
     private static String key(String brand) {
         return brand.toLowerCase(Locale.ROOT);
-    }
-
-    private static String escape(String text) {
-        return text.replace("!", "!!")
-                .replace("%", "!%")
-                .replace("_", "!_");
     }
 }
