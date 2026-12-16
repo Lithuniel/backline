@@ -21,7 +21,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class StringInstrumentDetails {
+public class StringInstrumentDetails implements EquipmentDetails{
 
     @Id
     @Setter(AccessLevel.NONE)
