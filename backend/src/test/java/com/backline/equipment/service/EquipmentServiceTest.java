@@ -19,6 +19,9 @@ import com.backline.equipment.repository.EquipmentRepository;
 import com.backline.equipment.service.exception.EquipmentNotFoundException;
 import com.backline.equipment.service.exception.InvalidEquipmentDetailsException;
 import com.backline.equipment.service.exception.InvalidStatusTransitionException;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -39,6 +42,8 @@ class EquipmentServiceTest {
     private static final UUID USER = UUID.randomUUID();
     private static final UUID ID = UUID.randomUUID();
     private static final PageRequest PAGE = PageRequest.of(0, 20);
+    private static final Instant NOW = Instant.parse("2026-06-15T10:00:00Z");
+    private static final Clock CLOCK = Clock.fixed(NOW, ZoneOffset.UTC);
 
     @Mock
     private EquipmentRepository repository;
@@ -53,7 +58,7 @@ class EquipmentServiceTest {
     void setUp() {
         guitars = spy(new FakeHandler(Set.of(EquipmentType.ELECTRIC_GUITAR)));
         FakeHandler basses = new FakeHandler(Set.of(EquipmentType.BASS_GUITAR));
-        service = new EquipmentService(repository, List.of(guitars, basses), events);
+        service = new EquipmentService(repository, List.of(guitars, basses), events, CLOCK);
     }
 
     @Test
@@ -87,6 +92,18 @@ class EquipmentServiceTest {
                 () -> service.update(USER, ID, 3, data(EquipmentType.ELECTRIC_GUITAR)));
 
         verify(repository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    @DisplayName("It marks the equipment as updated")
+    void testUpdateTouches() {
+        Equipment guitar = guitar();
+        when(repository.findByIdAndUserId(ID, USER)).thenReturn(Optional.of(guitar));
+        when(repository.saveAndFlush(guitar)).thenReturn(guitar);
+
+        service.update(USER, ID, 0, data(EquipmentType.ELECTRIC_GUITAR));
+
+        assertEquals(NOW, guitar.getUpdatedAt());
     }
 
     @Test
