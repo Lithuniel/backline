@@ -1,6 +1,7 @@
 package com.backline.equipment.web.dto;
 
 import com.backline.common.validation.MaxBytes;
+import com.backline.common.validation.NotBeforeYear;
 import com.backline.common.validation.NotFutureYear;
 import com.backline.common.validation.Texts;
 import com.backline.equipment.domain.AcquisitionCondition;
@@ -33,7 +34,7 @@ public record UpdateEquipmentRequest(
         @MaxBytes(65535) String distinguishingMarks,
         @Positive @Digits(integer = 3, fraction = 2) BigDecimal weightKg,
         AcquisitionType acquisitionType,
-        @PastOrPresent LocalDate acquisitionDate,
+        @PastOrPresent @NotBeforeYear(1800) LocalDate acquisitionDate,
         @PositiveOrZero @Digits(integer = 10, fraction = 2) BigDecimal acquisitionValue,
         AcquisitionCondition acquisitionCondition,
         @Size(max = 60) String invoiceNumber,
