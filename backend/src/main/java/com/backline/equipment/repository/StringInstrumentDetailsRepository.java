@@ -10,4 +10,6 @@ public interface StringInstrumentDetailsRepository extends Repository<StringInst
     StringInstrumentDetails save(StringInstrumentDetails details);
 
     Optional<StringInstrumentDetails> findByEquipmentIdAndEquipmentUserId(UUID equipmentId, UUID userId);
+
+    void deleteByEquipmentIdAndEquipmentUserId(UUID equipmentId, UUID userId);
 }
