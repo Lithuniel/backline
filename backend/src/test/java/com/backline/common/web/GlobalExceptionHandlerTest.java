@@ -2,6 +2,7 @@ package com.backline.common.web;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -41,5 +42,53 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.errors[0].field").value("name"));
+    }
+
+    @Test
+    @DisplayName("It rejects a malformed body without echoing it")
+    void testMalformedBody() throws Exception {
+        mvc.perform(post("/probe")
+                        .with(user("tester"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.detail").value("Malformed request body"));
+    }
+
+    @Test
+    @DisplayName("It rejects a path value of the wrong type")
+    void testTypeMismatch() throws Exception {
+        mvc.perform(get("/probe/items/not-a-uuid").with(user("tester")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.errors[0].field").value("id"));
+    }
+
+    @Test
+    @DisplayName("It rejects an invalid request parameter")
+    void testInvalidParameter() throws Exception {
+        mvc.perform(get("/probe/page").param("size", "101").with(user("tester")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.errors[0].field").value("size"));
+    }
+
+    @Test
+    @DisplayName("It rejects a missing request parameter")
+    void testMissingParameter() throws Exception {
+        mvc.perform(get("/probe/page").with(user("tester")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.errors[0].field").value("size"));
+    }
+
+    @Test
+    @DisplayName("It maps an optimistic lock failure to VERSION_CONFLICT")
+    void testOptimisticLock() throws Exception {
+        mvc.perform(post("/probe/conflict").with(user("tester")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("VERSION_CONFLICT"))
+                .andExpect(jsonPath("$.detail").value("The resource was modified by another request"));
     }
 }
