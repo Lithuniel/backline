@@ -76,8 +76,8 @@ public class EquipmentService {
         item.setBrand(data.brand());
         item.setModel(data.model());
         apply(item, data);
-        EquipmentDetails details = handler.saveDetails(item, data);
         item.markUpdated(clock.instant());
+        EquipmentDetails details = handler.saveDetails(item, data);
         Equipment saved = equipment.saveAndFlush(item);
         return new EquipmentResult(saved, details, warnings);
     }
