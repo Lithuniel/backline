@@ -80,6 +80,25 @@ class UpdateEquipmentTest extends AbstractApiTest {
                 .andExpect(jsonPath("$.code").value("VERSION_CONFLICT"));
     }
 
+        @Test
+    @DisplayName("It bumps the version when only the details change")
+    void testDetailsOnly() throws Exception {
+        String sameWithSevenStrings = """
+                {"version":%d,"equipmentType":"ELECTRIC_GUITAR","brand":"Fender","model":"Stratocaster",
+                 "serialNumber":"US123","color":"Sunburst","notes":"Bought in Madrid",
+                 "stringDetails":{"numberOfStrings":7}}
+                """;
+
+        update(id, sameWithSevenStrings.formatted(0))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.stringDetails.numberOfStrings").value(7))
+                .andExpect(jsonPath("$.version").value(1));
+
+        update(id, sameWithSevenStrings.formatted(0))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("VERSION_CONFLICT"));
+    }
+
     @Test
     @DisplayName("It requires the version")
     void testMissingVersion() throws Exception {
