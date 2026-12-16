@@ -16,6 +16,8 @@ public interface EquipmentRepository extends Repository<Equipment, UUID> {
 
     Equipment save(Equipment equipment);
 
+    Equipment saveAndFlush(Equipment equipment);
+
     Optional<Equipment> findByIdAndUserId(UUID id, UUID userId);
 
     @Query("""
