@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.time.Clock;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,12 +29,14 @@ public class EquipmentService {
     private final EquipmentRepository equipment;
     private final List<EquipmentFamilyHandler> handlers;
     private final ApplicationEventPublisher events;
+    private final Clock clock;
 
     public EquipmentService(EquipmentRepository equipment, List<EquipmentFamilyHandler> handlers,
-                            ApplicationEventPublisher events) {
+                            ApplicationEventPublisher events, Clock clock) {
         this.equipment = equipment;
         this.handlers = handlers;
         this.events = events;
+        this.clock = clock;
     }
 
     @Transactional
@@ -74,6 +77,7 @@ public class EquipmentService {
         item.setModel(data.model());
         apply(item, data);
         EquipmentDetails details = handler.saveDetails(item, data);
+        item.markUpdated(clock.instant());
         Equipment saved = equipment.saveAndFlush(item);
         return new EquipmentResult(saved, details, warnings);
     }
