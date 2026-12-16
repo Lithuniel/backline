@@ -138,6 +138,10 @@ public class Equipment {
         this.caseNotes = caseNotes;
     }
 
+        public void markUpdated(Instant now) {
+        this.updatedAt = now;
+    }
+
     public void changeStatusManually(OwnershipStatus newStatus) {
         if (!OwnershipTransitions.isManualChangeAllowed(ownershipStatus, newStatus)) {
             throw new IllegalStateException("Manual status change not allowed");
