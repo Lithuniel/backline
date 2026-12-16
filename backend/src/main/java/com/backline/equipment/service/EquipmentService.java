@@ -1,7 +1,7 @@
 package com.backline.equipment.service;
 
 import com.backline.common.error.VersionConflictException;
-import com.backline.common.validation.Texts;
+import com.backline.common.persistence.LikePatterns;
 import com.backline.equipment.domain.Equipment;
 import com.backline.equipment.domain.EquipmentDetails;
 import com.backline.equipment.domain.EquipmentType;
@@ -12,11 +12,10 @@ import com.backline.equipment.service.EquipmentResult.Warning;
 import com.backline.equipment.service.exception.EquipmentNotFoundException;
 import com.backline.equipment.service.exception.InvalidEquipmentDetailsException;
 import com.backline.equipment.service.exception.InvalidStatusTransitionException;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
-import java.time.Clock;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -59,7 +58,7 @@ public class EquipmentService {
     @Transactional(readOnly = true)
     public Page<Equipment> list(UUID userId, EquipmentType type, OwnershipStatus status, String text,
                                 Pageable pageable) {
-        return equipment.findPageByUserId(userId, type, status, pattern(text), pageable);
+        return equipment.findPageByUserId(userId, type, status, LikePatterns.contains(text), pageable);
     }
 
     @Transactional
@@ -141,18 +140,6 @@ public class EquipmentService {
         }
         return equipment.existsByUserIdAndBrandAndSerialNumberAndIdNot(
                 userId, data.brand(), data.serialNumber(), currentId);
-    }
-
-    private static String pattern(String text) {
-        String normalized = Texts.normalize(text);
-        if (normalized == null) {
-            return null;
-        }
-        String escaped = normalized.toLowerCase(Locale.ROOT)
-                .replace("!", "!!")
-                .replace("%", "!%")
-                .replace("_", "!_");
-        return "%" + escaped + "%";
     }
 
     private static void apply(Equipment item, EquipmentData data) {
