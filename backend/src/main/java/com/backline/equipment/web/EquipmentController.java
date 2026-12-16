@@ -5,6 +5,7 @@ import com.backline.common.web.dto.PageResponse;
 import com.backline.equipment.domain.EquipmentType;
 import com.backline.equipment.domain.OwnershipStatus;
 import com.backline.equipment.service.EquipmentData;
+import com.backline.equipment.web.dto.EquipmentFields;
 import com.backline.equipment.service.EquipmentResult;
 import com.backline.equipment.service.EquipmentService;
 import com.backline.equipment.service.StringDetailsData;
@@ -110,19 +111,7 @@ public class EquipmentController {
                 result.warnings().stream().map(Enum::name).toList());
     }
 
-    private static EquipmentData toData(CreateEquipmentRequest request) {
-        return new EquipmentData(request.equipmentType(), request.brand(), request.model(),
-                request.serialNumber(), request.manufactureYear(), request.countryOfManufacture(),
-                request.color(), request.modifications(), request.distinguishingMarks(),
-                request.weightKg(),
-                request.acquisitionType(), request.acquisitionDate(), request.acquisitionValue(),
-                request.acquisitionCondition(), request.invoiceNumber(), request.physicalCondition(),
-                request.usualLocation(),
-                request.hasCase(), request.caseNotes(), request.notes(),
-                toData(request.stringDetails()));
-    }
-
-    private static EquipmentData toData(UpdateEquipmentRequest request) {
+    private static EquipmentData toData(EquipmentFields request) {
         return new EquipmentData(request.equipmentType(), request.brand(), request.model(),
                 request.serialNumber(), request.manufactureYear(), request.countryOfManufacture(),
                 request.color(), request.modifications(), request.distinguishingMarks(),
