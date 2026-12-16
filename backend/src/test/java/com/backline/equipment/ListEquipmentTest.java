@@ -140,6 +140,33 @@ class ListEquipmentTest extends AbstractApiTest {
                 .andExpect(jsonPath("$.errors[0].field").value("size"));
     }
 
+        @Test
+    @DisplayName("It rejects a negative page")
+    void testNegativePage() throws Exception {
+        list(alice, "?page=-1")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.errors[0].field").value("page"));
+    }
+
+    @Test
+    @DisplayName("It rejects a page beyond the limit")
+    void testPageTooFar() throws Exception {
+        list(alice, "?page=10001")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.errors[0].field").value("page"));
+    }
+
+    @Test
+    @DisplayName("It rejects a search text over 100 characters")
+    void testSearchTooLong() throws Exception {
+        list(alice, "?q=" + "a".repeat(101))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.errors[0].field").value("q"));
+    }
+
     @Test
     @DisplayName("It rejects sorting by a field not allowed")
     void testSortNotAllowed() throws Exception {
