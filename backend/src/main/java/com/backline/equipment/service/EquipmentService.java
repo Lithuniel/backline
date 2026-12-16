@@ -92,8 +92,9 @@ public class EquipmentService {
 
     @Transactional
     public void delete(UUID userId, UUID id) {
-        load(userId, id);
+        Equipment item = load(userId, id);
         events.publishEvent(new EquipmentDeleting(id, userId));
+        handlerFor(item.getEquipmentType()).deleteDetails(item);
         equipment.deleteByIdAndUserId(id, userId);
     }
 
