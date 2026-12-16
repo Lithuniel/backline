@@ -55,4 +55,9 @@ public class StringFamilyHandler implements EquipmentFamilyHandler {
         return repository.findByEquipmentIdAndEquipmentUserId(equipment.getId(), equipment.getUserId())
                 .map(EquipmentDetails.class::cast);
     }
+
+    @Override
+    public void deleteDetails(Equipment equipment) {
+        repository.deleteByEquipmentIdAndEquipmentUserId(equipment.getId(), equipment.getUserId());
+    }
 }
