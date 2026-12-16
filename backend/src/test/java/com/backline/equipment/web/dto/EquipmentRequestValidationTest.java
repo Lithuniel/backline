@@ -46,6 +46,7 @@ class EquipmentRequestValidationTest {
             "'manufactureYear':1800",
             "'manufactureYear':2026",
             "'acquisitionDate':'2026-06-15'",
+            "'acquisitionDate':'1800-01-01'",
             "'weightKg':0.01",
             "'weightKg':999.99",
             "'acquisitionValue':0",
@@ -55,7 +56,6 @@ class EquipmentRequestValidationTest {
             "'stringDetails':{'numberOfStrings':1}",
             "'stringDetails':{'numberOfStrings':12}"
     })
-
     @DisplayName("It accepts valid values and limits")
     void testValid(String fields) {
         assertEquals(Set.of(), violations(guitar(fields), CreateEquipmentRequest.class));
@@ -84,6 +84,7 @@ class EquipmentRequestValidationTest {
                 Arguments.of("'manufactureYear':1799", "manufactureYear"),
                 Arguments.of("'manufactureYear':2027", "manufactureYear"),
                 Arguments.of("'acquisitionDate':'2026-06-16'", "acquisitionDate"),
+                Arguments.of("'acquisitionDate':'1799-12-31'", "acquisitionDate"),
                 Arguments.of("'weightKg':0", "weightKg"),
                 Arguments.of("'weightKg':1000", "weightKg"),
                 Arguments.of("'weightKg':1.234", "weightKg"),
@@ -93,6 +94,13 @@ class EquipmentRequestValidationTest {
                 Arguments.of("'stringDetails':{'numberOfStrings':0}", "stringDetails.numberOfStrings"),
                 Arguments.of("'stringDetails':{'numberOfStrings':13}", "stringDetails.numberOfStrings"),
                 Arguments.of("'stringDetails':{'finishNotes':'" + "x".repeat(256) + "'}", "stringDetails.finishNotes"));
+    }
+
+    @ParameterizedTest(name = "{1}")
+    @MethodSource("invalidFields")
+    @DisplayName("It rejects each invalid field on update")
+    void testInvalidOnUpdate(String fields, String path) {
+        assertEquals(Set.of(path), violations(guitar("'version':0," + fields), UpdateEquipmentRequest.class));
     }
 
     @Test
