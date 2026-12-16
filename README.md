@@ -77,3 +77,9 @@ Paquete por funcionalidad bajo `com.backline`, con capas `web` → `service` →
 
     backend/    API Spring Boot
     frontend/   Next.js
+
+
+## License
+
+Copyright (c) 2026 Jorge Cidre Fernández. All rights reserved.
+This code is published for viewing only. See [LICENSE](LICENSE).
