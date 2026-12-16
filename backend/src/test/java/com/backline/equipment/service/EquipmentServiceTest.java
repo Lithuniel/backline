@@ -53,7 +53,7 @@ class EquipmentServiceTest {
     @BeforeEach
     void setUp() {
         guitars = spy(new FakeHandler(Set.of(EquipmentType.ELECTRIC_GUITAR)));
-        FakeHandler basses = new FakeHandler(Set.of(EquipmentType.BASS_GUITAR));
+        basses = new FakeHandler(Set.of(EquipmentType.BASS_GUITAR));
         service = new EquipmentService(repository, List.of(guitars, basses), events);
     }
 
