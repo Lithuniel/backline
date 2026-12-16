@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -51,8 +52,8 @@ class EquipmentServiceTest {
 
     @BeforeEach
     void setUp() {
-        guitars = new FakeHandler(Set.of(EquipmentType.ELECTRIC_GUITAR));
-        basses = new FakeHandler(Set.of(EquipmentType.BASS_GUITAR));
+        guitars = spy(new FakeHandler(Set.of(EquipmentType.ELECTRIC_GUITAR)));
+        FakeHandler basses = new FakeHandler(Set.of(EquipmentType.BASS_GUITAR));
         service = new EquipmentService(repository, List.of(guitars, basses), events);
     }
 
@@ -103,14 +104,16 @@ class EquipmentServiceTest {
     }
 
     @Test
-    @DisplayName("It publishes the deleting event before deleting")
-    void testDeletePublishesFirst() {
-        when(repository.findByIdAndUserId(ID, USER)).thenReturn(Optional.of(guitar()));
+    @DisplayName("It announces, then deletes details and equipment")
+    void testDeleteOrder() {
+        Equipment guitar = guitar();
+        when(repository.findByIdAndUserId(ID, USER)).thenReturn(Optional.of(guitar));
 
         service.delete(USER, ID);
 
-        InOrder order = inOrder(events, repository);
+        InOrder order = inOrder(events, guitars, repository);
         order.verify(events).publishEvent(new EquipmentDeleting(ID, USER));
+        order.verify(guitars).deleteDetails(guitar);
         order.verify(repository).deleteByIdAndUserId(ID, USER);
     }
 
@@ -122,6 +125,7 @@ class EquipmentServiceTest {
         assertThrows(EquipmentNotFoundException.class, () -> service.delete(USER, ID));
 
         verifyNoInteractions(events);
+        verify(guitars, never()).deleteDetails(any());
         verify(repository, never()).deleteByIdAndUserId(any(), any());
     }
 
@@ -162,7 +166,7 @@ class EquipmentServiceTest {
                 new StringDetailsData(null, null, null, null));
     }
 
-    private static final class FakeHandler implements EquipmentFamilyHandler {
+    private static class FakeHandler implements EquipmentFamilyHandler {
 
         private final Set<EquipmentType> types;
         private boolean rejectDetails;
@@ -191,6 +195,11 @@ class EquipmentServiceTest {
         @Override
         public Optional<EquipmentDetails> findDetails(Equipment equipment) {
             return Optional.empty();
+        }
+
+        @Override
+        public void deleteDetails(Equipment equipment) {
+            // the fake keeps no details
         }
     }
 }
