@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.backline.equipment.domain.Equipment;
@@ -121,6 +122,16 @@ class StringFamilyHandlerTest {
         when(repository.findByEquipmentIdAndEquipmentUserId(any(), any())).thenReturn(Optional.of(existing));
 
         assertEquals(Optional.of(existing), handler.findDetails(guitar));
+    }
+
+    @Test
+    @DisplayName("It deletes the owner's details")
+    void testDeleteDetails() {
+        Equipment guitar = guitar();
+
+        handler.deleteDetails(guitar);
+
+        verify(repository).deleteByEquipmentIdAndEquipmentUserId(guitar.getId(), guitar.getUserId());
     }
 
     private static Equipment guitar() {
