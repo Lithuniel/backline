@@ -1,0 +1,57 @@
+export const texts = {
+  app: {
+    name: 'Backline',
+    description: 'Registra y organiza tu equipo',
+  },
+  nav: {
+    label: 'Navegación principal',
+    equipment: 'Equipos',
+    account: 'Cuenta',
+  },
+  auth: {
+    loginTitle: 'Entrar',
+    registerTitle: 'Crear cuenta',
+    email: 'Correo electrónico',
+    password: 'Contraseña',
+    displayName: 'Nombre',
+    passwordHint: 'Mínimo 8 caracteres.',
+    submitLogin: 'Entrar',
+    submitRegister: 'Crear cuenta',
+    pending: 'Enviando…',
+    noAccount: '¿No tienes cuenta?',
+    goToRegister: 'Crea una',
+    haveAccount: '¿Ya tienes cuenta?',
+    goToLogin: 'Entra',
+  },
+  validation: {
+    required: 'Este campo es obligatorio.',
+    email: 'Escribe un correo electrónico válido.',
+    passwordTooShort: 'La contraseña debe tener al menos 8 caracteres.',
+    passwordTooLong: 'La contraseña es demasiado larga.',
+    tooLong: 'El texto es demasiado largo.',
+    invalid: 'El valor no es válido.',
+  },
+  states: {
+    loading: 'Cargando…',
+    errorTitle: 'Algo ha ido mal',
+    errorBody: 'No se ha podido cargar esta pantalla.',
+    retry: 'Reintentar',
+    notFoundTitle: 'Página no encontrada',
+    notFoundBody: 'La página que buscas no existe.',
+    backHome: 'Volver al inicio',
+  },
+  home: {
+    title: 'Mis equipos',
+    emptyTitle: 'Todavía no hay nada aquí',
+    emptyBody: 'Aquí verás tus guitarras y bajos.',
+  },
+  account: {
+    title: 'Cuenta',
+    logout: 'Cerrar sesión',
+    logoutTitle: '¿Cerrar sesión?',
+    logoutBody: 'Tendrás que volver a entrar con tu correo y tu contraseña.',
+  },
+  dialog: {
+    cancel: 'Cancelar',
+  },
+} as const;
