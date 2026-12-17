@@ -8,6 +8,7 @@ describe('messageFor', () => {
     ['VALIDATION_ERROR', 'Revisa los campos marcados.'],
     ['UNAUTHENTICATED', 'Tu sesión ha caducado. Vuelve a entrar.'],
     ['NETWORK_ERROR', 'No se ha podido conectar con el servidor. Inténtalo de nuevo.'],
+    ['INTERNAL_ERROR', 'Algo ha fallado en el servidor. Inténtalo más tarde.'],
   ])('It maps %s to its Spanish message', (code, message) => {
     expect(messageFor(code)).toBe(message);
   });
