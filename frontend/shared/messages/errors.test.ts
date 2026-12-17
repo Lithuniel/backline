@@ -1,0 +1,23 @@
+import { describe, expect, test } from 'vitest';
+import { DEFAULT_ERROR_MESSAGE, messageFor } from '@/shared/messages/errors';
+
+describe('messageFor', () => {
+  test.each([
+    ['INVALID_CREDENTIALS', 'El correo o la contraseña no son correctos.'],
+    ['EMAIL_ALREADY_REGISTERED', 'Ya existe una cuenta con ese correo.'],
+    ['VALIDATION_ERROR', 'Revisa los campos marcados.'],
+    ['UNAUTHENTICATED', 'Tu sesión ha caducado. Vuelve a entrar.'],
+    ['NETWORK_ERROR', 'No se ha podido conectar con el servidor. Inténtalo de nuevo.'],
+  ])('It maps %s to its Spanish message', (code, message) => {
+    expect(messageFor(code)).toBe(message);
+  });
+
+  test('It falls back to the default message for an unknown code', () => {
+    expect(messageFor('SOMETHING_NEW')).toBe(DEFAULT_ERROR_MESSAGE);
+  });
+
+  test('It ignores keys inherited from Object', () => {
+    expect(messageFor('toString')).toBe(DEFAULT_ERROR_MESSAGE);
+    expect(messageFor('__proto__')).toBe(DEFAULT_ERROR_MESSAGE);
+  });
+});
