@@ -1,0 +1,69 @@
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { login, logout, refresh, register } from '@/features/auth/auth-api';
+import type { TokenResponse } from '@/features/auth/types';
+import { backendFetch } from '@/shared/api/backend';
+
+vi.mock('@/shared/api/backend', () => ({ backendFetch: vi.fn() }));
+
+const backendFetchMock = vi.mocked(backendFetch);
+
+const tokens: TokenResponse = {
+  tokenType: 'Bearer',
+  accessToken: 'access',
+  expiresIn: 900,
+  refreshToken: 'refresh',
+};
+
+beforeEach(() => {
+  backendFetchMock.mockReset();
+});
+
+describe('auth api', () => {
+  test('It registers with a POST to /register', async () => {
+    const user = { id: '1', email: 'ana@example.com', displayName: 'Ana' };
+    backendFetchMock.mockResolvedValue(user);
+
+    const request = { email: 'ana@example.com', password: 'secret-123', displayName: 'Ana' };
+    await expect(register(request)).resolves.toEqual(user);
+
+    expect(backendFetchMock).toHaveBeenCalledWith('/api/v1/auth/register', {
+      method: 'POST',
+      body: request,
+    });
+  });
+
+  test('It logs in with a POST to /login', async () => {
+    backendFetchMock.mockResolvedValue(tokens);
+
+    await expect(login({ email: 'ana@example.com', password: 'secret-123' })).resolves.toEqual(
+      tokens,
+    );
+
+    expect(backendFetchMock).toHaveBeenCalledWith('/api/v1/auth/login', {
+      method: 'POST',
+      body: { email: 'ana@example.com', password: 'secret-123' },
+    });
+  });
+
+  test('It refreshes with the token in the body, never in the URL', async () => {
+    backendFetchMock.mockResolvedValue(tokens);
+
+    await refresh('refresh-value');
+
+    expect(backendFetchMock).toHaveBeenCalledWith('/api/v1/auth/refresh', {
+      method: 'POST',
+      body: { refreshToken: 'refresh-value' },
+    });
+  });
+
+  test('It logs out with the refresh token in the body', async () => {
+    backendFetchMock.mockResolvedValue(undefined);
+
+    await logout('refresh-value');
+
+    expect(backendFetchMock).toHaveBeenCalledWith('/api/v1/auth/logout', {
+      method: 'POST',
+      body: { refreshToken: 'refresh-value' },
+    });
+  });
+});
