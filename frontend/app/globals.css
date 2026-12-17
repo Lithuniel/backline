@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light dark;
+
+  --bl-page: #f3ede8;
+  --bl-surface: #faf7f5;
+  --bl-muted: #e6dbd1;
+  --bl-line: #d4c2af;
+  --bl-ink: #292624;
+  --bl-ink-soft: #5a544e;
+  --bl-brand: #292624;
+  --bl-on-brand: #f3ede8;
+  --bl-primary: #7a532f;
+  --bl-primary-hover: #593c22;
+  --bl-on-primary: #faf7f5;
+  --bl-nav-active: #f5ede5;
+  --bl-on-nav-active: #593c22;
+  --bl-link: #7a532f;
+  --bl-focus: #9b693b;
+  --bl-ok: #256b41;
+  --bl-ok-bg: #e3f1e8;
+  --bl-danger: #b42318;
+  --bl-danger-bg: #fbe7e5;
+  --bl-on-danger: #faf7f5;
+  --bl-field: #faf7f5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bl-page: #191715;
+    --bl-surface: #292624;
+    --bl-muted: #413d39;
+    --bl-line: #5a544e;
+    --bl-ink: #f3ede8;
+    --bl-ink-soft: #c6c2be;
+    --bl-brand: #413d39;
+    --bl-on-brand: #f3ede8;
+    --bl-primary: #c6966a;
+    --bl-primary-hover: #ddc1a6;
+    --bl-on-primary: #191715;
+    --bl-nav-active: #372615;
+    --bl-on-nav-active: #ebdbcb;
+    --bl-link: #ddc1a6;
+    --bl-focus: #c6966a;
+    --bl-ok: #7fd3a0;
+    --bl-ok-bg: #16301f;
+    --bl-danger: #f4a39a;
+    --bl-danger-bg: #3a1714;
+    --bl-on-danger: #191715;
+    --bl-field: #191715;
+  }
+}
+
+@theme inline {
+  --color-page: var(--bl-page);
+  --color-surface: var(--bl-surface);
+  --color-muted: var(--bl-muted);
+  --color-line: var(--bl-line);
+  --color-ink: var(--bl-ink);
+  --color-ink-soft: var(--bl-ink-soft);
+  --color-brand: var(--bl-brand);
+  --color-on-brand: var(--bl-on-brand);
+  --color-primary: var(--bl-primary);
+  --color-primary-hover: var(--bl-primary-hover);
+  --color-on-primary: var(--bl-on-primary);
+  --color-nav-active: var(--bl-nav-active);
+  --color-on-nav-active: var(--bl-on-nav-active);
+  --color-link: var(--bl-link);
+  --color-focus: var(--bl-focus);
+  --color-ok: var(--bl-ok);
+  --color-ok-bg: var(--bl-ok-bg);
+  --color-danger: var(--bl-danger);
+  --color-danger-bg: var(--bl-danger-bg);
+  --color-on-danger: var(--bl-on-danger);
+  --color-field: var(--bl-field);
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+
+  --spacing-touch: 2.75rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-page);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
