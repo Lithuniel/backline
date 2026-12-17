@@ -1,117 +1,53 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { backendFetch } from '@/shared/api/backend';
-import { ApiError, NETWORK_ERROR } from '@/shared/api/problem';
+import 'server-only';
+import { networkError, toApiError } from './problem';
 
-const fetchMock = vi.fn<typeof fetch>();
+const DEFAULT_BACKEND_URL = 'http://localhost:8080';
+const TIMEOUT_MS = 10_000;
 
-function lastRequest(): { url: URL; init: RequestInit } {
-  const [url, init] = fetchMock.mock.lastCall ?? [];
-  return { url: url as URL, init: init ?? {} };
+export type BackendRequest = {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  body?: unknown;
+  /** Access token. Each feature reads it from the session and passes it here. */
+  token?: string;
+};
+
+function backendUrl(path: string): URL {
+  // Only relative paths under /api/: "//host" or "https://host" would send the token to another server.
+  if (!path.startsWith('/api/')) {
+    throw new Error('Backend path must start with /api/');
+  }
+  return new URL(path, process.env.BACKEND_URL ?? DEFAULT_BACKEND_URL);
 }
 
-beforeEach(() => {
-  vi.stubGlobal('fetch', fetchMock);
-  vi.stubEnv('BACKEND_URL', 'http://backend.test:8080');
-});
+export async function backendFetch<T>(path: string, request: BackendRequest = {}): Promise<T> {
+  const url = backendUrl(path);
+  const headers = new Headers({ Accept: 'application/json' });
+  if (request.body !== undefined) {
+    headers.set('Content-Type', 'application/json');
+  }
+  if (request.token) {
+    headers.set('Authorization', `Bearer ${request.token}`);
+  }
 
-afterEach(() => {
-  fetchMock.mockReset();
-});
-
-describe('backendFetch', () => {
-  test('It calls the backend URL and parses the JSON answer', async () => {
-    fetchMock.mockResolvedValue(Response.json({ id: '1' }));
-
-    const result = await backendFetch<{ id: string }>('/api/v1/things');
-
-    expect(result).toEqual({ id: '1' });
-    const { url, init } = lastRequest();
-    expect(url.href).toBe('http://backend.test:8080/api/v1/things');
-    expect(init.method).toBe('GET');
-    expect(init.cache).toBe('no-store');
-    expect(init.redirect).toBe('error');
-  });
-
-  test('It sends a JSON body', async () => {
-    fetchMock.mockResolvedValue(Response.json({}));
-
-    await backendFetch('/api/v1/things', { method: 'POST', body: { name: 'Strat' } });
-
-    const { init } = lastRequest();
-    const headers = new Headers(init.headers);
-    expect(init.method).toBe('POST');
-    expect(init.body).toBe('{"name":"Strat"}');
-    expect(headers.get('Content-Type')).toBe('application/json');
-  });
-
-  test('It adds the bearer token when there is one', async () => {
-    fetchMock.mockResolvedValue(Response.json({}));
-
-    await backendFetch('/api/v1/things', { token: 'abc.def.ghi' });
-
-    expect(new Headers(lastRequest().init.headers).get('Authorization')).toBe('Bearer abc.def.ghi');
-  });
-
-  test('It sends no Authorization header without a token', async () => {
-    fetchMock.mockResolvedValue(Response.json({}));
-
-    await backendFetch('/api/v1/things');
-
-    expect(new Headers(lastRequest().init.headers).has('Authorization')).toBe(false);
-  });
-
-  test('It returns undefined for 204 No Content', async () => {
-    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
-
-    await expect(backendFetch('/api/v1/things', { method: 'DELETE' })).resolves.toBeUndefined();
-  });
-
-  test('It throws an ApiError with the backend code', async () => {
-    fetchMock.mockResolvedValue(Response.json({ code: 'INVALID_CREDENTIALS' }, { status: 401 }));
-
-    await expect(backendFetch('/api/v1/auth/login', { method: 'POST' })).rejects.toMatchObject({
-      code: 'INVALID_CREDENTIALS',
-      status: 401,
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: request.method ?? 'GET',
+      headers,
+      body: request.body === undefined ? undefined : JSON.stringify(request.body),
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-  });
+  } catch {
+    throw networkError();
+  }
 
-  test('It throws NETWORK_ERROR when the backend cannot be reached', async () => {
-    fetchMock.mockRejectedValue(new TypeError('fetch failed'));
-
-    const error = await backendFetch('/api/v1/things').catch((e: unknown) => e);
-
-    expect(error).toBeInstanceOf(ApiError);
-    expect((error as ApiError).code).toBe(NETWORK_ERROR);
-  });
-
-  test('It throws NETWORK_ERROR on timeout', async () => {
-    fetchMock.mockRejectedValue(new DOMException('The operation timed out.', 'TimeoutError'));
-
-    await expect(backendFetch('/api/v1/things')).rejects.toMatchObject({ code: NETWORK_ERROR });
-  });
-
-  test('It passes an abort signal to limit the wait', async () => {
-    fetchMock.mockResolvedValue(Response.json({}));
-
-    await backendFetch('/api/v1/things');
-
-    expect(lastRequest().init.signal).toBeInstanceOf(AbortSignal);
-  });
-
-  test.each(['//evil.example/api/v1', 'https://evil.example/api/v1', 'api/v1/things', '/other'])(
-    'It rejects the path %s',
-    async (path) => {
-      await expect(backendFetch(path)).rejects.toThrow('Backend path must start with /api/');
-      expect(fetchMock).not.toHaveBeenCalled();
-    },
-  );
-
-  test('It uses localhost:8080 when BACKEND_URL is not set', async () => {
-    vi.stubEnv('BACKEND_URL', undefined);
-    fetchMock.mockResolvedValue(Response.json({}));
-
-    await backendFetch('/api/v1/things');
-
-    expect(lastRequest().url.href).toBe('http://localhost:8080/api/v1/things');
-  });
-});
+  if (!response.ok) {
+    throw await toApiError(response);
+  }
+  if (response.status === 204) {
+    return undefined as T;
+  }
+  return (await response.json()) as T;
+}
