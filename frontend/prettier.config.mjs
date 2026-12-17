@@ -4,7 +4,7 @@ const config = {
   printWidth: 100,
   trailingComma: 'all',
   plugins: ['prettier-plugin-tailwindcss'],
-  tailwindStylesheet: './app/globals.css',
+  tailwindStylesheet: './src/app/globals.css',
 };
 
 export default config;
