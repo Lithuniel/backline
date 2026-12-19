@@ -15,23 +15,23 @@ export function Field({ label, hint, error, className = '', ...input }: FieldPro
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-semibold text-ink">
+      <label htmlFor={id} className="text-ink text-sm font-semibold">
         {label}
       </label>
       <input
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
-        className={`min-h-touch w-full rounded-control border bg-field px-3 text-base text-ink ${error ? 'border-danger' : 'border-line'} ${className}`}
+        className={`min-h-touch rounded-control bg-field text-ink w-full border px-3 text-base ${error ? 'border-danger' : 'border-line'} ${className}`}
         {...input}
       />
       {hint && (
-        <p id={hintId} className="text-sm text-ink-soft">
+        <p id={hintId} className="text-ink-soft text-sm">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className="text-sm font-medium text-danger">
+        <p id={errorId} className="text-danger text-sm font-medium">
           {error}
         </p>
       )}
