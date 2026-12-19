@@ -43,7 +43,8 @@ public record UpdateEquipmentRequest(
         Boolean hasCase,
         @Size(max = 255) String caseNotes,
         @MaxBytes(65535) String notes,
-        @Valid StringDetailsRequest stringDetails) implements EquipmentFields {
+        @Valid StringDetailsRequest stringDetails)
+        implements EquipmentFields {
 
     public UpdateEquipmentRequest {
         hasCase = Boolean.TRUE.equals(hasCase);

@@ -34,7 +34,9 @@ class CurrentUserTest extends AbstractApiTest {
     private String userIdOf(TestUser user) throws Exception {
         String body = mvc.perform(user.authorize(get("/api/v1/probe/me")))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         return JsonPath.read(body, "$.userId");
     }
 }

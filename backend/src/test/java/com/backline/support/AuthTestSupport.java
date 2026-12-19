@@ -21,8 +21,7 @@ public final class AuthTestSupport {
         }
     }
 
-    private AuthTestSupport() {
-    }
+    private AuthTestSupport() {}
 
     public static TestUser alice(MockMvc mvc) throws Exception {
         return userWithToken(mvc, ALICE);
@@ -43,7 +42,9 @@ public final class AuthTestSupport {
                         .content("""
                                 {"email":"%s","password":"%s"}
                                 """.formatted(email, PASSWORD)))
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         return new TestUser(email, JsonPath.read(body, "$.accessToken"), JsonPath.read(body, "$.refreshToken"));
     }
 }

@@ -53,7 +53,9 @@ class CreateEquipmentTest extends AbstractApiTest {
     @Test
     @DisplayName("It requires authentication")
     void testUnauthenticated() throws Exception {
-        mvc.perform(post("/api/v1/equipment").contentType(MediaType.APPLICATION_JSON).content(GUITAR))
+        mvc.perform(post("/api/v1/equipment")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(GUITAR))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
     }

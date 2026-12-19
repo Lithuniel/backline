@@ -50,7 +50,9 @@ public record EquipmentResponse(
                 equipment.getBrand(),
                 equipment.getModel(),
                 equipment.getSerialNumber(),
-                equipment.getManufactureYear() == null ? null : equipment.getManufactureYear().intValue(),
+                equipment.getManufactureYear() == null
+                        ? null
+                        : equipment.getManufactureYear().intValue(),
                 equipment.getCountryOfManufacture(),
                 equipment.getColor(),
                 equipment.getModifications(),

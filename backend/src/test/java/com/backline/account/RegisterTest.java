@@ -76,6 +76,8 @@ class RegisterTest extends AbstractApiTest {
     }
 
     private ResultActions register(String body) throws Exception {
-        return mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON).content(body));
+        return mvc.perform(post("/api/v1/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body));
     }
 }

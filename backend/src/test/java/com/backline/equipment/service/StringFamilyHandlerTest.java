@@ -42,7 +42,8 @@ class StringFamilyHandlerTest {
     private StringFamilyHandler handler;
 
     @ParameterizedTest
-    @EnumSource(value = EquipmentType.class,
+    @EnumSource(
+            value = EquipmentType.class,
             names = {"ELECTRIC_GUITAR", "ACOUSTIC_GUITAR", "CLASSICAL_GUITAR", "BASS_GUITAR"})
     @DisplayName("It supports every string instrument type")
     void testSupports(EquipmentType type) {
@@ -52,8 +53,8 @@ class StringFamilyHandlerTest {
     @Test
     @DisplayName("It requires string details")
     void testMissingDetails() {
-        InvalidEquipmentDetailsException exception = assertThrows(InvalidEquipmentDetailsException.class,
-                () -> handler.validate(data(null, null)));
+        InvalidEquipmentDetailsException exception =
+                assertThrows(InvalidEquipmentDetailsException.class, () -> handler.validate(data(null, null)));
 
         assertEquals("INVALID_EQUIPMENT_DETAILS", exception.getCode());
     }
@@ -76,8 +77,8 @@ class StringFamilyHandlerTest {
     @Test
     @DisplayName("It rejects weights over ten kilos")
     void testTooHeavy() {
-        InvalidEquipmentDetailsException exception = assertThrows(InvalidEquipmentDetailsException.class,
-                () -> handler.validate(data(new BigDecimal("10.01"), DETAILS)));
+        InvalidEquipmentDetailsException exception = assertThrows(
+                InvalidEquipmentDetailsException.class, () -> handler.validate(data(new BigDecimal("10.01"), DETAILS)));
 
         assertEquals("INVALID_EQUIPMENT_DETAILS", exception.getCode());
     }
@@ -139,11 +140,27 @@ class StringFamilyHandlerTest {
     }
 
     private static EquipmentData data(BigDecimal weightKg, StringDetailsData details) {
-        return new EquipmentData(EquipmentType.ELECTRIC_GUITAR, "Fender", "Stratocaster",
-                null, null, null, null, null, null,
+        return new EquipmentData(
+                EquipmentType.ELECTRIC_GUITAR,
+                "Fender",
+                "Stratocaster",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
                 weightKg,
-                null, null, null, null, null, null, null,
-                false, null, null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                false,
+                null,
+                null,
                 details);
     }
 }

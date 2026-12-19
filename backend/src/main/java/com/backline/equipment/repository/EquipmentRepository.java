@@ -29,11 +29,12 @@ public interface EquipmentRepository extends Repository<Equipment, UUID> {
                    or lower(e.brand) like :pattern escape '!'
                    or lower(e.model) like :pattern escape '!')
             """)
-    Page<Equipment> findPageByUserId(@Param("userId") UUID userId,
-                                     @Param("type") EquipmentType type,
-                                     @Param("status") OwnershipStatus status,
-                                     @Param("pattern") String pattern,
-                                     Pageable pageable);
+    Page<Equipment> findPageByUserId(
+            @Param("userId") UUID userId,
+            @Param("type") EquipmentType type,
+            @Param("status") OwnershipStatus status,
+            @Param("pattern") String pattern,
+            Pageable pageable);
 
     boolean existsByUserIdAndBrandAndSerialNumber(UUID userId, String brand, String serialNumber);
 

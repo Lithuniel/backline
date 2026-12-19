@@ -24,7 +24,9 @@ class RefreshTest extends AbstractApiTest {
         String body = refresh(user.refreshToken())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").isNotEmpty())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
 
         assertNotEquals(user.refreshToken(), JsonPath.read(body, "$.refreshToken"));
     }
@@ -57,7 +59,8 @@ class RefreshTest extends AbstractApiTest {
     void testLogout() throws Exception {
         TestUser user = AuthTestSupport.userWithToken(mvc, "logout@backline.test");
 
-        mvc.perform(post("/api/v1/auth/logout").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/v1/auth/logout")
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"refreshToken\":\"" + user.refreshToken() + "\"}"))
                 .andExpect(status().isNoContent());
 
@@ -65,7 +68,8 @@ class RefreshTest extends AbstractApiTest {
     }
 
     private ResultActions refresh(String token) throws Exception {
-        return mvc.perform(post("/api/v1/auth/refresh").contentType(MediaType.APPLICATION_JSON)
+        return mvc.perform(post("/api/v1/auth/refresh")
+                .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"refreshToken\":\"" + token + "\"}"));
     }
 }

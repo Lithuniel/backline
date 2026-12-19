@@ -25,8 +25,8 @@ class JwtPropertiesTest {
     @DisplayName("It rejects a short secret without showing it")
     void testShortSecret() {
         String secret = "too-short-secret";
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> new JwtProperties(secret, ACCESS, REFRESH));
+        IllegalArgumentException ex =
+                assertThrows(IllegalArgumentException.class, () -> new JwtProperties(secret, ACCESS, REFRESH));
 
         assertFalse(ex.getMessage().contains(secret));
     }

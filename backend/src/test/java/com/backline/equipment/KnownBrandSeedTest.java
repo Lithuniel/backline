@@ -21,7 +21,9 @@ class KnownBrandSeedTest extends AbstractMySqlIntegrationTest {
     @Test
     @DisplayName("It loads the initial brand list")
     void testSeedLoaded() {
-        List<String> names = brands.findAllByOrderByNameAsc().stream().map(KnownBrand::getName).toList();
+        List<String> names = brands.findAllByOrderByNameAsc().stream()
+                .map(KnownBrand::getName)
+                .toList();
 
         assertEquals(172, names.size());
         assertTrue(names.containsAll(List.of("Fender", "Gibson", "Suhr", "Nik Huber", "Höfner", "D'Angelico")));

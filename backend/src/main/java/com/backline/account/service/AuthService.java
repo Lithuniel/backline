@@ -8,7 +8,6 @@ import com.backline.account.service.exception.InvalidRefreshTokenException;
 import com.backline.common.security.AccessTokenIssuer;
 import java.util.Locale;
 import java.util.Optional;
-
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,8 +24,11 @@ public class AuthService {
     private final RefreshTokenService refreshTokens;
     private final String dummyHash;
 
-    public AuthService(AppUserRepository users, PasswordEncoder passwordEncoder,
-                       AccessTokenIssuer accessTokens, RefreshTokenService refreshTokens) {
+    public AuthService(
+            AppUserRepository users,
+            PasswordEncoder passwordEncoder,
+            AccessTokenIssuer accessTokens,
+            RefreshTokenService refreshTokens) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.accessTokens = accessTokens;

@@ -7,8 +7,7 @@ import jakarta.validation.constraints.Size;
 
 public record LoginRequest(
         @NotBlank @Email @Size(max = 254) String email,
-        @NotBlank @MaxBytes(72) String password
-) {
+        @NotBlank @MaxBytes(72) String password) {
 
     @Override
     public String toString() {

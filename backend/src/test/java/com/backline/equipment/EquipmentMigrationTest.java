@@ -52,7 +52,8 @@ class EquipmentMigrationTest extends AbstractMySqlIntegrationTest {
     @Test
     @DisplayName("It rejects a weight of zero")
     void testWeightCheck() {
-        DataAccessException error = assertThrows(DataAccessException.class,
+        DataAccessException error = assertThrows(
+                DataAccessException.class,
                 () -> jdbc.update(INSERT_EQUIPMENT, "00000000-0000-7000-8000-0000000000b1", OWNER_ID, 0, null));
 
         assertTrue(error.getMessage().contains("ck_equipment_weight_kg"));
@@ -61,7 +62,8 @@ class EquipmentMigrationTest extends AbstractMySqlIntegrationTest {
     @Test
     @DisplayName("It rejects a negative acquisition value")
     void testAcquisitionValueCheck() {
-        DataAccessException error = assertThrows(DataAccessException.class,
+        DataAccessException error = assertThrows(
+                DataAccessException.class,
                 () -> jdbc.update(INSERT_EQUIPMENT, "00000000-0000-7000-8000-0000000000b2", OWNER_ID, null, -1));
 
         assertTrue(error.getMessage().contains("ck_equipment_acquisition_value"));
@@ -76,9 +78,14 @@ class EquipmentMigrationTest extends AbstractMySqlIntegrationTest {
     @Test
     @DisplayName("It rejects an unknown user")
     void testUnknownUser() {
-        assertThrows(DataIntegrityViolationException.class,
-                () -> jdbc.update(INSERT_EQUIPMENT, "00000000-0000-7000-8000-0000000000b4",
-                        "00000000-0000-7000-8000-0000000000ff", null, null));
+        assertThrows(
+                DataIntegrityViolationException.class,
+                () -> jdbc.update(
+                        INSERT_EQUIPMENT,
+                        "00000000-0000-7000-8000-0000000000b4",
+                        "00000000-0000-7000-8000-0000000000ff",
+                        null,
+                        null));
     }
 
     @Test
@@ -86,7 +93,8 @@ class EquipmentMigrationTest extends AbstractMySqlIntegrationTest {
     void testTooFewStrings() {
         jdbc.update(INSERT_EQUIPMENT, "00000000-0000-7000-8000-0000000000b5", OWNER_ID, null, null);
 
-        DataAccessException error = assertThrows(DataAccessException.class,
+        DataAccessException error = assertThrows(
+                DataAccessException.class,
                 () -> jdbc.update(INSERT_DETAILS, "00000000-0000-7000-8000-0000000000b5", 0));
 
         assertTrue(error.getMessage().contains("ck_string_instrument_details_number_of_strings"));
@@ -97,7 +105,8 @@ class EquipmentMigrationTest extends AbstractMySqlIntegrationTest {
     void testTooManyStrings() {
         jdbc.update(INSERT_EQUIPMENT, "00000000-0000-7000-8000-0000000000b6", OWNER_ID, null, null);
 
-        DataAccessException error = assertThrows(DataAccessException.class,
+        DataAccessException error = assertThrows(
+                DataAccessException.class,
                 () -> jdbc.update(INSERT_DETAILS, "00000000-0000-7000-8000-0000000000b6", 13));
 
         assertTrue(error.getMessage().contains("ck_string_instrument_details_number_of_strings"));
@@ -130,9 +139,16 @@ class EquipmentMigrationTest extends AbstractMySqlIntegrationTest {
     @Test
     @DisplayName("It rejects a blank brand")
     void testBlankBrand() {
-        DataAccessException error = assertThrows(DataAccessException.class,
-                () -> jdbc.update(INSERT_EQUIPMENT_WITH_CASE, "00000000-0000-7000-8000-0000000000c1", OWNER_ID,
-                        "   ", "Stratocaster", false, null));
+        DataAccessException error = assertThrows(
+                DataAccessException.class,
+                () -> jdbc.update(
+                        INSERT_EQUIPMENT_WITH_CASE,
+                        "00000000-0000-7000-8000-0000000000c1",
+                        OWNER_ID,
+                        "   ",
+                        "Stratocaster",
+                        false,
+                        null));
 
         assertTrue(error.getMessage().contains("ck_equipment_brand_not_blank"));
     }
@@ -140,9 +156,16 @@ class EquipmentMigrationTest extends AbstractMySqlIntegrationTest {
     @Test
     @DisplayName("It rejects a blank model")
     void testBlankModel() {
-        DataAccessException error = assertThrows(DataAccessException.class,
-                () -> jdbc.update(INSERT_EQUIPMENT_WITH_CASE, "00000000-0000-7000-8000-0000000000c2", OWNER_ID,
-                        "Fender", "", false, null));
+        DataAccessException error = assertThrows(
+                DataAccessException.class,
+                () -> jdbc.update(
+                        INSERT_EQUIPMENT_WITH_CASE,
+                        "00000000-0000-7000-8000-0000000000c2",
+                        OWNER_ID,
+                        "Fender",
+                        "",
+                        false,
+                        null));
 
         assertTrue(error.getMessage().contains("ck_equipment_model_not_blank"));
     }
@@ -150,9 +173,16 @@ class EquipmentMigrationTest extends AbstractMySqlIntegrationTest {
     @Test
     @DisplayName("It rejects case notes without a case")
     void testCaseNotesWithoutCase() {
-        DataAccessException error = assertThrows(DataAccessException.class,
-                () -> jdbc.update(INSERT_EQUIPMENT_WITH_CASE, "00000000-0000-7000-8000-0000000000c3", OWNER_ID,
-                        "Fender", "Stratocaster", false, "Black tolex case"));
+        DataAccessException error = assertThrows(
+                DataAccessException.class,
+                () -> jdbc.update(
+                        INSERT_EQUIPMENT_WITH_CASE,
+                        "00000000-0000-7000-8000-0000000000c3",
+                        OWNER_ID,
+                        "Fender",
+                        "Stratocaster",
+                        false,
+                        "Black tolex case"));
 
         assertTrue(error.getMessage().contains("ck_equipment_case_notes"));
     }
@@ -160,7 +190,15 @@ class EquipmentMigrationTest extends AbstractMySqlIntegrationTest {
     @Test
     @DisplayName("It accepts case notes with a case")
     void testCaseNotesWithCase() {
-        assertEquals(1, jdbc.update(INSERT_EQUIPMENT_WITH_CASE, "00000000-0000-7000-8000-0000000000c4", OWNER_ID,
-                "Fender", "Stratocaster", true, "Black tolex case"));
+        assertEquals(
+                1,
+                jdbc.update(
+                        INSERT_EQUIPMENT_WITH_CASE,
+                        "00000000-0000-7000-8000-0000000000c4",
+                        OWNER_ID,
+                        "Fender",
+                        "Stratocaster",
+                        true,
+                        "Black tolex case"));
     }
 }

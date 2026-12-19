@@ -21,7 +21,9 @@ public record EquipmentSummaryResponse(
                 equipment.getEquipmentType(),
                 equipment.getBrand(),
                 equipment.getModel(),
-                equipment.getManufactureYear() == null ? null : equipment.getManufactureYear().intValue(),
+                equipment.getManufactureYear() == null
+                        ? null
+                        : equipment.getManufactureYear().intValue(),
                 equipment.getOwnershipStatus(),
                 equipment.getCreatedAt());
     }

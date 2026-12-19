@@ -26,9 +26,8 @@ class EquipmentRequestValidationTest {
 
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-06-15T10:00:00Z"), ZoneOffset.UTC);
     private static final String E_ACUTE = "" + (char) 0x00E9;
-    private static final JsonMapper JSON = JsonMapper.builder()
-            .enable(JsonReadFeature.ALLOW_SINGLE_QUOTES)
-            .build();
+    private static final JsonMapper JSON =
+            JsonMapper.builder().enable(JsonReadFeature.ALLOW_SINGLE_QUOTES).build();
     private static final ValidatorFactory FACTORY = Validation.byDefaultProvider()
             .configure()
             .clockProvider(() -> CLOCK)
@@ -41,21 +40,22 @@ class EquipmentRequestValidationTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = {
-            "",
-            "'manufactureYear':1800",
-            "'manufactureYear':2026",
-            "'acquisitionDate':'2026-06-15'",
-            "'acquisitionDate':'1800-01-01'",
-            "'weightKg':0.01",
-            "'weightKg':999.99",
-            "'acquisitionValue':0",
-            "'acquisitionValue':9999999999.99",
-            "'hasCase':true,'caseNotes':'Tweed hard case'",
-            "'caseNotes':'   '",
-            "'stringDetails':{'numberOfStrings':1}",
-            "'stringDetails':{'numberOfStrings':12}"
-    })
+    @ValueSource(
+            strings = {
+                "",
+                "'manufactureYear':1800",
+                "'manufactureYear':2026",
+                "'acquisitionDate':'2026-06-15'",
+                "'acquisitionDate':'1800-01-01'",
+                "'weightKg':0.01",
+                "'weightKg':999.99",
+                "'acquisitionValue':0",
+                "'acquisitionValue':9999999999.99",
+                "'hasCase':true,'caseNotes':'Tweed hard case'",
+                "'caseNotes':'   '",
+                "'stringDetails':{'numberOfStrings':1}",
+                "'stringDetails':{'numberOfStrings':12}"
+            })
     @DisplayName("It accepts valid values and limits")
     void testValid(String fields) {
         assertEquals(Set.of(), violations(guitar(fields), CreateEquipmentRequest.class));
@@ -106,15 +106,18 @@ class EquipmentRequestValidationTest {
     @Test
     @DisplayName("It requires the equipment type")
     void testMissingType() {
-        assertEquals(Set.of("equipmentType"),
+        assertEquals(
+                Set.of("equipmentType"),
                 violations("{'brand':'Fender','model':'Stratocaster'}", CreateEquipmentRequest.class));
     }
 
     @Test
     @DisplayName("It rejects blank brand and model")
     void testBlankBrandAndModel() {
-        assertEquals(Set.of("brand", "model"),
-                violations("{'equipmentType':'ELECTRIC_GUITAR','brand':'   ','model':''}", CreateEquipmentRequest.class));
+        assertEquals(
+                Set.of("brand", "model"),
+                violations(
+                        "{'equipmentType':'ELECTRIC_GUITAR','brand':'   ','model':''}", CreateEquipmentRequest.class));
     }
 
     @Test

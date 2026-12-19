@@ -7,10 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.backline.account.domain.AppUser;
 import com.backline.account.repository.AppUserRepository;
 import com.backline.support.AbstractMySqlIntegrationTest;
-import org.springframework.transaction.annotation.Transactional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 
 @Transactional
 class AppUserRepositoryTest extends AbstractMySqlIntegrationTest {

@@ -24,8 +24,7 @@ class AppUserMigrationTest extends AbstractMySqlIntegrationTest {
     void testDuplicateEmail() {
         jdbc.update(INSERT_USER, "duplicate@backline.test");
 
-        assertThrows(DuplicateKeyException.class,
-                () -> jdbc.update(INSERT_USER, "duplicate@backline.test"));
+        assertThrows(DuplicateKeyException.class, () -> jdbc.update(INSERT_USER, "duplicate@backline.test"));
     }
 
     @Test
@@ -33,7 +32,6 @@ class AppUserMigrationTest extends AbstractMySqlIntegrationTest {
     void testDuplicateEmailIgnoringCase() {
         jdbc.update(INSERT_USER, "mixed@backline.test");
 
-        assertThrows(DuplicateKeyException.class,
-                () -> jdbc.update(INSERT_USER, "MIXED@backline.test"));
+        assertThrows(DuplicateKeyException.class, () -> jdbc.update(INSERT_USER, "MIXED@backline.test"));
     }
 }

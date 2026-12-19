@@ -24,8 +24,7 @@ public class ProbeController {
         this.currentUser = currentUser;
     }
 
-    public record Body(@NotBlank String name) {
-    }
+    public record Body(@NotBlank String name) {}
 
     @PostMapping("/probe")
     public ResponseEntity<Void> probe(@Valid @RequestBody Body body) {
