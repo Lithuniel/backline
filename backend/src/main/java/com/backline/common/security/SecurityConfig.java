@@ -32,6 +32,9 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationEntryPoint entryPoint)
             throws Exception {
+        // CSRF is not needed: the API is stateless and only accepts a Bearer token in the
+        // Authorization header, which browsers never attach on their own. Cookies live in the
+        // Next.js server, which checks the Origin of every write.
         http.csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> {})
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
