@@ -52,7 +52,7 @@
   }
 }
 
-inline {
+@theme inline {
   --color-page: var(--bl-page);
   --color-surface: var(--bl-surface);
   --color-muted: var(--bl-muted);
