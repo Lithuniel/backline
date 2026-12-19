@@ -161,6 +161,28 @@ describe('proxy · origin', () => {
     expect(continues(await proxy(forwarded))).toBe(true);
   });
 
+  test('It uses the first host when the forwarded host is a list', async () => {
+    const forwarded = request('/account', {
+      method: 'POST',
+      origin: 'https://backline.example',
+      cookie: ACCESS,
+    });
+    forwarded.headers.set('x-forwarded-host', 'backline.example, internal:3000');
+
+    expect(continues(await proxy(forwarded))).toBe(true);
+  });
+
+  test('It rejects a POST whose origin only matches a later forwarded host', async () => {
+    const forwarded = request('/account', {
+      method: 'POST',
+      origin: 'http://internal:3000',
+      cookie: ACCESS,
+    });
+    forwarded.headers.set('x-forwarded-host', 'backline.example, internal:3000');
+
+    expect((await proxy(forwarded)).status).toBe(403);
+  });
+
   test('It does not check the origin of a GET', async () => {
     const response = await proxy(
       request('/cuenta', { origin: 'https://evil.example', cookie: ACCESS }),
