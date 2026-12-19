@@ -17,11 +17,11 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-ink text-xl font-bold">{texts.auth.loginTitle}</h1>
+      <h1 className="text-xl font-bold text-ink">{texts.auth.loginTitle}</h1>
       <LoginForm next={nextPath} />
-      <p className="text-ink-soft text-sm">
+      <p className="text-sm text-ink-soft">
         {texts.auth.noAccount}{' '}
-        <Link href={registerHref} className="text-link font-semibold underline">
+        <Link href={registerHref} className="font-semibold text-link underline">
           {texts.auth.goToRegister}
         </Link>
       </p>
