@@ -22,7 +22,9 @@ function isCrossOriginWrite(request: NextRequest): boolean {
   if (!origin) {
     return true;
   }
-  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
+  // Behind several proxies the header is a list ("public, internal"): the first one is the public host.
+  const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
+  const host = forwardedHost || request.headers.get('host');
   try {
     return new URL(origin).host !== host;
   } catch {
