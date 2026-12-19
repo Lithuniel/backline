@@ -20,6 +20,8 @@
   <properties>
     <java.version>25</java.version>
     <archunit.version>1.4.1</archunit.version>
+    <spotless.version>3.12.0</spotless.version>
+    <palantir-java-format.version>2.103.0</palantir-java-format.version>
   </properties>
 
   <dependencies>
@@ -123,6 +125,27 @@
             </path>
           </annotationProcessorPaths>
         </configuration>
+      </plugin>
+      <plugin>
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <version>${spotless.version}</version>
+        <configuration>
+          <java>
+            <palantirJavaFormat>
+              <version>${palantir-java-format.version}</version>
+            </palantirJavaFormat>
+            <trimTrailingWhitespace/>
+            <endWithNewline/>
+          </java>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>check</goal>
+            </goals>
+          </execution>
+        </executions>
       </plugin>
       <plugin>
         <groupId>org.springframework.boot</groupId>
