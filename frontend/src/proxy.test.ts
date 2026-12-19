@@ -47,7 +47,7 @@ describe('proxy · access', () => {
     expect(location(response)).toBe('/login?next=%2Fcuenta%3Ftab%3D1');
   });
 
-  test.each(['/login', '/registro'])('It lets a visitor without session open %s', async (path) => {
+  test.each(['/login', '/register'])('It lets a visitor without session open %s', async (path) => {
     expect(continues(await proxy(request(path)))).toBe(true);
   });
 
