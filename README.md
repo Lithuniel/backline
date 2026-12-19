@@ -12,18 +12,23 @@ Aplicación web para que un músico registre su equipo (guitarras y bajos primer
 - Spring Security (servidor de recursos OAuth2, JWT HS256)
 - Spring Data JPA, MySQL 8.4, Flyway
 - JUnit 5, MockMvc, Testcontainers, ArchUnit
+- Frontend: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, zod
+- Pruebas del frontend: Vitest, Testing Library y Playwright
 
 ## Requisitos
 
 - JDK 25
 - Maven (o el wrapper incluido)
 - Docker (MySQL en local y pruebas de integración)
+- Node.js 26 (LTS) con npm
 
 ## Arrancar en local
 
 1. Copia `backend/.env.example` a `backend/.env` y rellena los valores.
 2. Levanta MySQL con Docker.
 3. Arranca el backend desde `backend/`.
+4. Copia `frontend/.env.example` a `frontend/.env.local`.
+5. Desde `frontend/`: `npm ci` y después `npm run dev`. La aplicación queda en <http://localhost:3000>.
 
 ### Variables de entorno
 
@@ -40,15 +45,35 @@ Generar `JWT_SECRET` en PowerShell:
 
 El archivo `.env` no se sube al repositorio.
 
+#### Frontend
+
+| Variable                | Descripción                                                                         | Por defecto             |
+| ----------------------- | ----------------------------------------------------------------------------------- | ----------------------- |
+| `BACKEND_URL`           | URL del backend. Solo la usa el servidor de Next.js: nunca llega al navegador       | `http://localhost:8080` |
+| `SESSION_COOKIE_SECURE` | Cookies de sesión con `Secure` y prefijo `__Host-`. `false` solo en local sin HTTPS | `true`                  |
+
+El archivo `.env.local` no se sube al repositorio.
+
 ## Pruebas
 
     mvn verify
 
 Las pruebas de migraciones y restricciones se ejecutan contra MySQL con Testcontainers. Sin Docker se omiten.
 
+En `frontend/`:
+
+    npm run lint
+    npm run typecheck
+    npm test
+    npm run build
+    npx playwright install chromium
+    npm run e2e
+
+`npm run e2e` arranca la build de producción contra un backend falso (`e2e/fake-backend.mjs`), así que no necesita Java ni MySQL.
+
 ## Integración continua
 
-GitHub Actions ejecuta `mvn verify` en cada push y pull request.
+GitHub Actions ejecuta en cada push y pull request `mvn verify` (trabajo `build`) y, en el frontend, lint, formato, tipos, pruebas, `next build` y Playwright (trabajo `frontend`).
 
 ## Autenticación
 
@@ -60,6 +85,10 @@ GitHub Actions ejecuta `mvn verify` en cada push y pull request.
 | POST   | `/api/v1/auth/logout`   | 204                              |
 
 La contraseña tiene de 8 caracteres a 72 bytes (UTF-8). Los errores siguen RFC 9457 (ProblemDetail) con un `code` estable.
+
+### Sesión en el navegador
+
+El navegador nunca habla con el backend. La parte de servidor de Next.js hace de intermediaria (BFF): guarda los tokens en dos cookies `httpOnly`, `Secure` y `SameSite=Lax` y los añade a cada llamada. JavaScript no puede leer los tokens. El access token se renueva solo en `proxy.ts` cuando caduca, con una única renovación aunque lleguen varias peticiones a la vez. Las peticiones que cambian datos solo se aceptan desde el propio origen.
 
 ### Seguridad
 
@@ -73,11 +102,12 @@ La contraseña tiene de 8 caracteres a 72 bytes (UTF-8). Los errores siguen RFC 
 
 Paquete por funcionalidad bajo `com.backline`, con capas `web` → `service` → `repository` y `domain`. Los DTO van en `web.dto` y las excepciones de negocio en `service.exception`. ArchUnit hace cumplir estas reglas.
 
+En el frontend, `app/` solo contiene las rutas; cada funcionalidad vive en `features/<nombre>` y lo común en `shared/` (cliente del backend, mensajes, navegación y componentes). ESLint impide que `shared` dependa de `features`.
+
 ## Estructura del repositorio
 
     backend/    API Spring Boot
     frontend/   Next.js
-
 
 ## License
 
