@@ -15,7 +15,7 @@ export function BottomNav({ label, items }: { label: string; items: NavItem[] })
   return (
     <nav
       aria-label={label}
-      className="border-line bg-surface fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="mx-auto flex max-w-2xl">
         {items.map((item) => {
@@ -25,7 +25,7 @@ export function BottomNav({ label, items }: { label: string; items: NavItem[] })
               <Link
                 href={item.href}
                 aria-current={isCurrent ? 'page' : undefined}
-                className={`min-h-touch flex items-center justify-center px-3 py-3 text-sm font-semibold ${isCurrent ? 'bg-nav-active text-on-nav-active' : 'text-ink-soft hover:text-ink'}`}
+                className={`flex min-h-touch items-center justify-center px-3 py-3 text-sm font-semibold ${isCurrent ? 'bg-nav-active text-on-nav-active' : 'text-ink-soft hover:text-ink'}`}
               >
                 {item.label}
               </Link>
