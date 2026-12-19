@@ -11,7 +11,7 @@ import type { TokenResponse } from '@/features/auth/types';
 import { safeNextPath } from '@/shared/navigation/safe-path';
 
 const LOGIN_PATH = '/login';
-const AUTH_PAGES = new Set([LOGIN_PATH, '/registro']);
+const AUTH_PAGES = new Set([LOGIN_PATH, '/register']);
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 function isCrossOriginWrite(request: NextRequest): boolean {
