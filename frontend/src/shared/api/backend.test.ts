@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { backendFetch } from '@/shared/api/backend';
-import { ApiError, NETWORK_ERROR } from '@/shared/api/problem';
+import { ApiError, NETWORK_ERROR, UNKNOWN_ERROR } from '@/shared/api/problem';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -72,6 +72,15 @@ describe('backendFetch', () => {
     await expect(backendFetch('/api/v1/auth/login', { method: 'POST' })).rejects.toMatchObject({
       code: 'INVALID_CREDENTIALS',
       status: 401,
+    });
+  });
+
+  test('It throws UNKNOWN_ERROR when a successful answer is not JSON', async () => {
+    fetchMock.mockResolvedValue(new Response('<html>Gateway</html>', { status: 200 }));
+
+    await expect(backendFetch('/api/v1/things')).rejects.toMatchObject({
+      code: UNKNOWN_ERROR,
+      status: 200,
     });
   });
 
