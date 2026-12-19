@@ -15,7 +15,14 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             {
-              group: ['@/features/*', '@/app/*', '@/proxy'],
+              group: [
+                '@/features/*',
+                '@/app/*',
+                '@/proxy',
+                '**/features/**',
+                '**/app/**',
+                '**/proxy',
+              ],
               message: 'shared must not depend on features, app or proxy.',
             },
           ],
@@ -31,7 +38,7 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             {
-              group: ['@/app/*', '@/proxy'],
+              group: ['@/app/*', '@/proxy', '**/app/**', '**/proxy'],
               message: 'features must not depend on app or proxy.',
             },
           ],
