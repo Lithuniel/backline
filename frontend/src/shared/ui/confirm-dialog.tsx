@@ -87,12 +87,12 @@ export function ConfirmDialog({
             aria-labelledby={titleId}
             aria-describedby={descriptionId}
             onKeyDown={handleKeyDown}
-            className="w-full max-w-sm rounded-card bg-surface p-5 shadow-lg"
+            className="rounded-card bg-surface w-full max-w-sm p-5 shadow-lg"
           >
-            <h2 id={titleId} className="text-lg font-bold text-ink">
+            <h2 id={titleId} className="text-ink text-lg font-bold">
               {title}
             </h2>
-            <p id={descriptionId} className="mt-2 text-ink-soft">
+            <p id={descriptionId} className="text-ink-soft mt-2">
               {description}
             </p>
             <form
