@@ -1,5 +1,5 @@
 import 'server-only';
-import { networkError, toApiError } from './problem';
+import { ApiError, networkError, toApiError, UNKNOWN_ERROR } from './problem';
 
 const DEFAULT_BACKEND_URL = 'http://localhost:8080';
 const TIMEOUT_MS = 10_000;
@@ -49,5 +49,10 @@ export async function backendFetch<T>(path: string, request: BackendRequest = {}
   if (response.status === 204) {
     return undefined as T;
   }
-  return (await response.json()) as T;
+  try {
+    return (await response.json()) as T;
+  } catch {
+    // A 2xx answer that is not JSON (an HTML page from a misconfigured proxy, a cut connection).
+    throw new ApiError(UNKNOWN_ERROR, response.status);
+  }
 }
