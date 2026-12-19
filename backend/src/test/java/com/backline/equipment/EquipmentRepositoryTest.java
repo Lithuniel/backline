@@ -78,7 +78,8 @@ class EquipmentRepositoryTest extends AbstractMySqlIntegrationTest {
         Equipment saved = equipment.save(new Equipment(owner, EquipmentType.BASS_GUITAR, "Fender", "Jazz Bass"));
 
         assertTrue(equipment.findByIdAndUserId(saved.getId(), stranger).isEmpty());
-        assertTrue(details.findByEquipmentIdAndEquipmentUserId(saved.getId(), stranger).isEmpty());
+        assertTrue(details.findByEquipmentIdAndEquipmentUserId(saved.getId(), stranger)
+                .isEmpty());
     }
 
     private UUID user(String email) {

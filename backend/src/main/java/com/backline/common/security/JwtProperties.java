@@ -9,9 +9,7 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties("backline.jwt")
 public record JwtProperties(
-        String secret,
-        @NotNull Duration accessTtl,
-        @NotNull Duration refreshTtl) {
+        String secret, @NotNull Duration accessTtl, @NotNull Duration refreshTtl) {
 
     private static final int MIN_SECRET_BYTES = 32;
 

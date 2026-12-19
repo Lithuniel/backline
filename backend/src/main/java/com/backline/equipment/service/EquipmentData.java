@@ -28,5 +28,4 @@ public record EquipmentData(
         boolean hasCase,
         String caseNotes,
         String notes,
-        StringDetailsData stringDetails) {
-}
+        StringDetailsData stringDetails) {}

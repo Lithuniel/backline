@@ -29,18 +29,20 @@ class TextsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {
-            "",
-            "   ",
-            "\t",
-            "\n  \n",
-            "\r\n",
-            NO_BREAK_SPACE,
-            FIGURE_SPACE + NARROW_NO_BREAK_SPACE,
-            IDEOGRAPHIC_SPACE,
-            ZERO_WIDTH_SPACE,
-            BYTE_ORDER_MARK,
-            " " + NO_BREAK_SPACE + "\t" + ZERO_WIDTH_SPACE + "\r\n" + IDEOGRAPHIC_SPACE})
+    @ValueSource(
+            strings = {
+                "",
+                "   ",
+                "\t",
+                "\n  \n",
+                "\r\n",
+                NO_BREAK_SPACE,
+                FIGURE_SPACE + NARROW_NO_BREAK_SPACE,
+                IDEOGRAPHIC_SPACE,
+                ZERO_WIDTH_SPACE,
+                BYTE_ORDER_MARK,
+                " " + NO_BREAK_SPACE + "\t" + ZERO_WIDTH_SPACE + "\r\n" + IDEOGRAPHIC_SPACE
+            })
     @DisplayName("It turns blank or invisible text into null")
     void testBlank(String value) {
         assertNull(Texts.normalize(value));

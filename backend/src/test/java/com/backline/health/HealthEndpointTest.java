@@ -26,7 +26,9 @@ class HealthEndpointTest {
 
     @BeforeEach
     void setUp() {
-        mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        mvc = MockMvcBuilders.webAppContextSetup(context)
+                .apply(springSecurity())
+                .build();
     }
 
     @Test
@@ -40,7 +42,6 @@ class HealthEndpointTest {
     @Test
     @DisplayName("It protects any other endpoint")
     void testOtherEndpointsAreProtected() throws Exception {
-        mvc.perform(get("/api/v1/anything"))
-                .andExpect(status().is4xxClientError());
+        mvc.perform(get("/api/v1/anything")).andExpect(status().is4xxClientError());
     }
 }

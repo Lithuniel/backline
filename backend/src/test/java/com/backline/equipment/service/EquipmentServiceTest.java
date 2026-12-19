@@ -66,7 +66,8 @@ class EquipmentServiceTest {
     void testFamilyRejectsDetails() {
         guitars.rejectDetails = true;
 
-        assertThrows(InvalidEquipmentDetailsException.class,
+        assertThrows(
+                InvalidEquipmentDetailsException.class,
                 () -> service.create(USER, data(EquipmentType.ELECTRIC_GUITAR)));
 
         verify(repository, never()).save(any());
@@ -77,7 +78,8 @@ class EquipmentServiceTest {
     void testFamilyChange() {
         when(repository.findByIdAndUserId(ID, USER)).thenReturn(Optional.of(guitar()));
 
-        assertThrows(InvalidEquipmentDetailsException.class,
+        assertThrows(
+                InvalidEquipmentDetailsException.class,
                 () -> service.update(USER, ID, 0, data(EquipmentType.BASS_GUITAR)));
 
         verify(repository, never()).saveAndFlush(any());
@@ -88,8 +90,8 @@ class EquipmentServiceTest {
     void testVersionConflict() {
         when(repository.findByIdAndUserId(ID, USER)).thenReturn(Optional.of(guitar()));
 
-        assertThrows(VersionConflictException.class,
-                () -> service.update(USER, ID, 3, data(EquipmentType.ELECTRIC_GUITAR)));
+        assertThrows(
+                VersionConflictException.class, () -> service.update(USER, ID, 3, data(EquipmentType.ELECTRIC_GUITAR)));
 
         verify(repository, never()).saveAndFlush(any());
     }
@@ -112,8 +114,8 @@ class EquipmentServiceTest {
         Equipment guitar = guitar();
         when(repository.findByIdAndUserId(ID, USER)).thenReturn(Optional.of(guitar));
 
-        assertThrows(InvalidStatusTransitionException.class,
-                () -> service.changeStatus(USER, ID, 0, OwnershipStatus.SOLD));
+        assertThrows(
+                InvalidStatusTransitionException.class, () -> service.changeStatus(USER, ID, 0, OwnershipStatus.SOLD));
 
         assertEquals(OwnershipStatus.OWNED, guitar.getOwnershipStatus());
         verify(repository, never()).saveAndFlush(any());
@@ -174,11 +176,27 @@ class EquipmentServiceTest {
     }
 
     private static EquipmentData data(EquipmentType type) {
-        return new EquipmentData(type, "Fender", "Stratocaster",
-                null, null, null, null, null, null,
+        return new EquipmentData(
+                type,
+                "Fender",
+                "Stratocaster",
                 null,
-                null, null, null, null, null, null, null,
-                false, null, null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                false,
+                null,
+                null,
                 new StringDetailsData(null, null, null, null));
     }
 

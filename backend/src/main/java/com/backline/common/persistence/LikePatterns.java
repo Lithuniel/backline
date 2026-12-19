@@ -5,8 +5,7 @@ import java.util.Locale;
 
 public final class LikePatterns {
 
-    private LikePatterns() {
-    }
+    private LikePatterns() {}
 
     public static String contains(String text) {
         String escaped = escape(text);
@@ -23,7 +22,8 @@ public final class LikePatterns {
         if (normalized == null) {
             return null;
         }
-        return normalized.toLowerCase(Locale.ROOT)
+        return normalized
+                .toLowerCase(Locale.ROOT)
                 .replace("!", "!!")
                 .replace("%", "!%")
                 .replace("_", "!_");

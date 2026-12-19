@@ -138,7 +138,7 @@ public class Equipment {
         this.caseNotes = caseNotes;
     }
 
-        public void markUpdated(Instant now) {
+    public void markUpdated(Instant now) {
         this.updatedAt = now;
     }
 

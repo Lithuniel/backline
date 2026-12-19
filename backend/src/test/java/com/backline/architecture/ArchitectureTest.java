@@ -26,8 +26,8 @@ class ArchitectureTest {
 
     private static final String BASE_PACKAGE = "com.backline";
 
-    private static final List<String> FEATURES = List.of(
-            "counterparty", "equipment", "transfer", "media", "document", "insurance", "storage");
+    private static final List<String> FEATURES =
+            List.of("counterparty", "equipment", "transfer", "media", "document", "insurance", "storage");
 
     private static final JavaClasses CLASSES = new ClassFileImporter()
             .withImportOption(new ImportOption.DoNotIncludeTests())
@@ -46,18 +46,26 @@ class ArchitectureTest {
             };
 
     private static final ArchRule OWNED_REPOSITORIES = classes()
-            .that().areInterfaces()
-            .and().areAssignableTo(Repository.class)
-            .and().resideOutsideOfPackage("com.backline.account..")
-            .and().doNotHaveSimpleName("KnownBrandRepository")
+            .that()
+            .areInterfaces()
+            .and()
+            .areAssignableTo(Repository.class)
+            .and()
+            .resideOutsideOfPackage("com.backline.account..")
+            .and()
+            .doNotHaveSimpleName("KnownBrandRepository")
             .should(FILTER_BY_OWNER)
             .allowEmptyShould(true);
 
     @Test
     @DisplayName("It keeps controllers away from repositories")
     void testWebDoesNotUseRepository() {
-        noClasses().that().resideInAPackage("..web..")
-                .should().dependOnClassesThat().resideInAPackage("..repository..")
+        noClasses()
+                .that()
+                .resideInAPackage("..web..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAPackage("..repository..")
                 .allowEmptyShould(true)
                 .check(CLASSES);
     }
@@ -65,8 +73,12 @@ class ArchitectureTest {
     @Test
     @DisplayName("It keeps services independent of the web layer")
     void testServiceDoesNotUseWeb() {
-        noClasses().that().resideInAPackage("..service..")
-                .should().dependOnClassesThat().resideInAPackage("..web..")
+        noClasses()
+                .that()
+                .resideInAPackage("..service..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAPackage("..web..")
                 .allowEmptyShould(true)
                 .check(CLASSES);
     }
@@ -74,8 +86,12 @@ class ArchitectureTest {
     @Test
     @DisplayName("It keeps the domain independent of every other layer")
     void testDomainDoesNotDependOnLayers() {
-        noClasses().that().resideInAPackage("..domain..")
-                .should().dependOnClassesThat().resideInAnyPackage("..web..", "..service..", "..repository..")
+        noClasses()
+                .that()
+                .resideInAPackage("..domain..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage("..web..", "..service..", "..repository..")
                 .allowEmptyShould(true)
                 .check(CLASSES);
     }
@@ -89,9 +105,13 @@ class ArchitectureTest {
     @Test
     @DisplayName("It keeps feature exceptions in service.exception")
     void testExceptionPackage() {
-        classes().that().areAssignableTo(ApiException.class)
-                .and().resideOutsideOfPackage("com.backline.common..")
-                .should().resideInAPackage("..service.exception..")
+        classes()
+                .that()
+                .areAssignableTo(ApiException.class)
+                .and()
+                .resideOutsideOfPackage("com.backline.common..")
+                .should()
+                .resideInAPackage("..service.exception..")
                 .allowEmptyShould(true)
                 .check(CLASSES);
     }
@@ -99,9 +119,13 @@ class ArchitectureTest {
     @Test
     @DisplayName("It keeps request and response DTOs in web.dto")
     void testDtoPackage() {
-        classes().that().haveSimpleNameEndingWith("Request")
-                .or().haveSimpleNameEndingWith("Response")
-                .should().resideInAPackage("..web.dto..")
+        classes()
+                .that()
+                .haveSimpleNameEndingWith("Request")
+                .or()
+                .haveSimpleNameEndingWith("Response")
+                .should()
+                .resideInAPackage("..web.dto..")
                 .allowEmptyShould(true)
                 .check(CLASSES);
     }
@@ -169,7 +193,8 @@ class ArchitectureTest {
     @DisplayName("It has no cycles between feature packages")
     void testNoCyclesBetweenFeatures() {
         slices().matching("com.backline.(*)..")
-                .should().beFreeOfCycles()
+                .should()
+                .beFreeOfCycles()
                 .allowEmptyShould(true)
                 .check(CLASSES);
     }
@@ -180,8 +205,12 @@ class ArchitectureTest {
                 .filter(other -> !other.equals(feature) && !allowedFeatures.contains(other))
                 .map(other -> BASE_PACKAGE + "." + other + "..")
                 .toArray(String[]::new);
-        noClasses().that().resideInAPackage(BASE_PACKAGE + "." + feature + "..")
-                .should().dependOnClassesThat().resideInAnyPackage(forbidden)
+        noClasses()
+                .that()
+                .resideInAPackage(BASE_PACKAGE + "." + feature + "..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage(forbidden)
                 .allowEmptyShould(true)
                 .check(CLASSES);
     }

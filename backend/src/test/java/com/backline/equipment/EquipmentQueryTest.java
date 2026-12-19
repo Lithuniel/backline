@@ -95,7 +95,8 @@ class EquipmentQueryTest extends AbstractMySqlIntegrationTest {
     @DisplayName("It searches brand and model")
     void testSearch() {
         assertEquals(List.of("Jazz Bass"), models(equipment.findPageByUserId(owner, null, null, "%jazz%", FIRST_PAGE)));
-        assertEquals(List.of("Jazz Bass", "Stratocaster"),
+        assertEquals(
+                List.of("Jazz Bass", "Stratocaster"),
                 models(equipment.findPageByUserId(owner, null, null, "%fender%", FIRST_PAGE)));
     }
 
@@ -113,8 +114,8 @@ class EquipmentQueryTest extends AbstractMySqlIntegrationTest {
     @Test
     @DisplayName("It paginates")
     void testPaging() {
-        Page<Equipment> page = equipment.findPageByUserId(owner, null, null, null,
-                PageRequest.of(1, 2, Sort.by("brand", "model")));
+        Page<Equipment> page =
+                equipment.findPageByUserId(owner, null, null, null, PageRequest.of(1, 2, Sort.by("brand", "model")));
 
         assertEquals(List.of("D-28"), models(page));
         assertEquals(3, page.getTotalElements());
@@ -155,9 +156,12 @@ class EquipmentQueryTest extends AbstractMySqlIntegrationTest {
         entityManager.flush();
 
         assertTrue(equipment.findByIdAndUserId(strat.getId(), owner).isEmpty());
-        assertEquals(0L, ((Number) entityManager
-                .createNativeQuery("SELECT COUNT(*) FROM string_instrument_details")
-                .getSingleResult()).longValue());
+        assertEquals(
+                0L,
+                ((Number) entityManager
+                                .createNativeQuery("SELECT COUNT(*) FROM string_instrument_details")
+                                .getSingleResult())
+                        .longValue());
     }
 
     private UUID user(String email) {

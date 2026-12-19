@@ -80,7 +80,7 @@ class UpdateEquipmentTest extends AbstractApiTest {
                 .andExpect(jsonPath("$.code").value("VERSION_CONFLICT"));
     }
 
-        @Test
+    @Test
     @DisplayName("It bumps the version when only the details change")
     void testDetailsOnly() throws Exception {
         String sameWithSevenStrings = """
@@ -181,9 +181,7 @@ class UpdateEquipmentTest extends AbstractApiTest {
     @Test
     @DisplayName("It requires authentication")
     void testUnauthenticated() throws Exception {
-        mvc.perform(put(URL + "/" + id)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(STRAT.formatted(0)))
+        mvc.perform(put(URL + "/" + id).contentType(MediaType.APPLICATION_JSON).content(STRAT.formatted(0)))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
     }
@@ -193,7 +191,9 @@ class UpdateEquipmentTest extends AbstractApiTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         return JsonPath.read(response, "$.id");
     }
 

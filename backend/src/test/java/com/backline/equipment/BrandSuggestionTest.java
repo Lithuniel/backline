@@ -1,8 +1,8 @@
 package com.backline.equipment;
 
 import static org.hamcrest.Matchers.contains;
-import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -40,9 +40,7 @@ class BrandSuggestionTest extends AbstractApiTest {
     @Test
     @DisplayName("It suggests known brands by prefix")
     void testKnownBrands() throws Exception {
-        suggest(alice, "fe")
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").value(contains("Fender", "Fernandes")));
+        suggest(alice, "fe").andExpect(status().isOk()).andExpect(jsonPath("$").value(contains("Fender", "Fernandes")));
     }
 
     @Test
@@ -50,8 +48,7 @@ class BrandSuggestionTest extends AbstractApiTest {
     void testOwnBrands() throws Exception {
         createWithBrand(alice, "Fenix Custom");
 
-        suggest(alice, "FE")
-                .andExpect(jsonPath("$").value(contains("Fender", "Fenix Custom", "Fernandes")));
+        suggest(alice, "FE").andExpect(jsonPath("$").value(contains("Fender", "Fenix Custom", "Fernandes")));
     }
 
     @Test
@@ -59,8 +56,7 @@ class BrandSuggestionTest extends AbstractApiTest {
     void testNoDuplicates() throws Exception {
         createWithBrand(alice, "fender");
 
-        suggest(alice, "fen")
-                .andExpect(jsonPath("$").value(contains("Fender")));
+        suggest(alice, "fen").andExpect(jsonPath("$").value(contains("Fender")));
     }
 
     @Test
@@ -68,8 +64,7 @@ class BrandSuggestionTest extends AbstractApiTest {
     void testOtherUsersBrands() throws Exception {
         createWithBrand(AuthTestSupport.bob(mvc), "Ferrington");
 
-        suggest(alice, "fe")
-                .andExpect(jsonPath("$").value(not(hasItem("Ferrington"))));
+        suggest(alice, "fe").andExpect(jsonPath("$").value(not(hasItem("Ferrington"))));
     }
 
     @Test
@@ -83,19 +78,14 @@ class BrandSuggestionTest extends AbstractApiTest {
     @Test
     @DisplayName("It treats wildcards as text")
     void testWildcards() throws Exception {
-        suggest(alice, "%")
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isEmpty());
-        suggest(alice, "_")
-                .andExpect(jsonPath("$").isEmpty());
+        suggest(alice, "%").andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
+        suggest(alice, "_").andExpect(jsonPath("$").isEmpty());
     }
 
     @Test
     @DisplayName("It returns nothing for a blank text")
     void testBlank() throws Exception {
-        suggest(alice, "   ")
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isEmpty());
+        suggest(alice, "   ").andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
     }
 
     @Test

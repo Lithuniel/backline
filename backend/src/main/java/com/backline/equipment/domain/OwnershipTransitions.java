@@ -10,8 +10,7 @@ public final class OwnershipTransitions {
             OwnershipStatus.STOLEN, Set.of(OwnershipStatus.OWNED),
             OwnershipStatus.LOST, Set.of(OwnershipStatus.OWNED));
 
-    private OwnershipTransitions() {
-    }
+    private OwnershipTransitions() {}
 
     public static boolean isManualChangeAllowed(OwnershipStatus from, OwnershipStatus to) {
         return MANUAL.getOrDefault(from, Set.of()).contains(to);

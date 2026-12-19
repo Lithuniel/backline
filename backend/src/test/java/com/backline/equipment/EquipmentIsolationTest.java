@@ -39,7 +39,9 @@ class EquipmentIsolationTest extends AbstractApiTest {
                                  "serialNumber":"GB777","stringDetails":{"numberOfStrings":6}}
                                 """))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         aliceGuitar = JsonPath.read(response, "$.id");
     }
 
@@ -95,9 +97,13 @@ class EquipmentIsolationTest extends AbstractApiTest {
     @DisplayName("It answers the same as for unknown equipment")
     void testSameAsUnknown() throws Exception {
         String foreign = mvc.perform(bob.authorize(get(URL + "/" + aliceGuitar)))
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         String unknown = mvc.perform(bob.authorize(get(URL + "/7f3c9a2e-4b1d-4e8f-9a6c-2d5e8b1f3a7c")))
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
 
         String unknownDetail = JsonPath.read(unknown, "$.detail");
         String foreignDetail = JsonPath.read(foreign, "$.detail");

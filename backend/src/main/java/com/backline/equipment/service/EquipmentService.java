@@ -30,8 +30,11 @@ public class EquipmentService {
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    public EquipmentService(EquipmentRepository equipment, List<EquipmentFamilyHandler> handlers,
-                            ApplicationEventPublisher events, Clock clock) {
+    public EquipmentService(
+            EquipmentRepository equipment,
+            List<EquipmentFamilyHandler> handlers,
+            ApplicationEventPublisher events,
+            Clock clock) {
         this.equipment = equipment;
         this.handlers = handlers;
         this.events = events;
@@ -56,8 +59,8 @@ public class EquipmentService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Equipment> list(UUID userId, EquipmentType type, OwnershipStatus status, String text,
-                                Pageable pageable) {
+    public Page<Equipment> list(
+            UUID userId, EquipmentType type, OwnershipStatus status, String text, Pageable pageable) {
         return equipment.findPageByUserId(userId, type, status, LikePatterns.contains(text), pageable);
     }
 
@@ -127,7 +130,8 @@ public class EquipmentService {
         if (data.serialNumber() != null && isDuplicate(userId, data, currentId)) {
             warnings.add(Warning.DUPLICATE_SERIAL_NUMBER);
         }
-        if (data.manufactureYear() != null && data.acquisitionDate() != null
+        if (data.manufactureYear() != null
+                && data.acquisitionDate() != null
                 && data.manufactureYear() > data.acquisitionDate().getYear()) {
             warnings.add(Warning.MANUFACTURE_AFTER_ACQUISITION);
         }
@@ -144,7 +148,8 @@ public class EquipmentService {
 
     private static void apply(Equipment item, EquipmentData data) {
         item.setSerialNumber(data.serialNumber());
-        item.setManufactureYear(data.manufactureYear() == null ? null : data.manufactureYear().shortValue());
+        item.setManufactureYear(
+                data.manufactureYear() == null ? null : data.manufactureYear().shortValue());
         item.setCountryOfManufacture(data.countryOfManufacture());
         item.setColor(data.color());
         item.setModifications(data.modifications());

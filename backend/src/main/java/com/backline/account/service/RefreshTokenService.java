@@ -40,8 +40,7 @@ public class RefreshTokenService {
     @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
     public IssuedRefreshToken rotate(String value) {
         Instant now = Instant.now(clock);
-        RefreshToken current = tokens.findByTokenHash(hash(value))
-                .orElseThrow(InvalidRefreshTokenException::new);
+        RefreshToken current = tokens.findByTokenHash(hash(value)).orElseThrow(InvalidRefreshTokenException::new);
         UUID userId = current.getUserId();
         UUID familyId = current.getFamilyId();
         if (current.isRevoked()) {

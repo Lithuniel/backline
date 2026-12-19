@@ -15,7 +15,9 @@ class LoginTest extends AbstractApiTest {
 
     @BeforeEach
     void registerUser() throws Exception {
-        mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(post("/api/v1/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
                 {"email":"login@backline.test","password":"correct-horse-battery","displayName":"Login User"}
                 """));
     }
@@ -59,7 +61,9 @@ class LoginTest extends AbstractApiTest {
     @DisplayName("It rejects a password over 72 bytes")
     void testPasswordOverLimit() throws Exception {
         String password = "a".repeat(72);
-        mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(post("/api/v1/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
                 {"email":"long@backline.test","password":"%s","displayName":"Long"}
                 """.formatted(password)));
 
@@ -81,6 +85,8 @@ class LoginTest extends AbstractApiTest {
     }
 
     private ResultActions login(String body) throws Exception {
-        return mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(body));
+        return mvc.perform(post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body));
     }
 }

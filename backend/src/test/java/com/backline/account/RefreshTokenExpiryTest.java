@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Test;
 
 class RefreshTokenExpiryTest {
 
-    private final RefreshToken token = new RefreshToken(
-            UUID.randomUUID(), UUID.randomUUID(), "hash", Instant.parse("2030-01-15T10:00:00Z"));
+    private final RefreshToken token =
+            new RefreshToken(UUID.randomUUID(), UUID.randomUUID(), "hash", Instant.parse("2030-01-15T10:00:00Z"));
 
     @Test
     @DisplayName("It is valid before its expiry")

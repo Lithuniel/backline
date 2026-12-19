@@ -18,7 +18,9 @@ class FailedLoginLogTest extends AbstractApiTest {
     @Test
     @DisplayName("It logs a wrong password with a masked email")
     void testWrongPasswordLogged(CapturedOutput output) throws Exception {
-        mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(post("/api/v1/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
                 {"email":"login.fail@backline.test","password":"S3cret-Pa55word","displayName":"Fail"}
                 """));
         login("login.fail@backline.test");
@@ -37,7 +39,9 @@ class FailedLoginLogTest extends AbstractApiTest {
     }
 
     private void login(String email) throws Exception {
-        mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
                 {"email":"%s","password":"Wr0ng-Pa55word"}
                 """.formatted(email)));
     }

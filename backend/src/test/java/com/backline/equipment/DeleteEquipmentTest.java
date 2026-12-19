@@ -46,8 +46,7 @@ class DeleteEquipmentTest extends AbstractApiTest {
     @Test
     @DisplayName("It deletes the equipment and its details")
     void testDelete() throws Exception {
-        mvc.perform(alice.authorize(delete(URL + "/" + id)))
-                .andExpect(status().isNoContent());
+        mvc.perform(alice.authorize(delete(URL + "/" + id))).andExpect(status().isNoContent());
 
         mvc.perform(alice.authorize(get(URL + "/" + id)))
                 .andExpect(status().isNotFound())
@@ -59,8 +58,7 @@ class DeleteEquipmentTest extends AbstractApiTest {
     void testKeepsOthers() throws Exception {
         create("Fender", "Stratocaster");
 
-        mvc.perform(alice.authorize(delete(URL + "/" + id)))
-                .andExpect(status().isNoContent());
+        mvc.perform(alice.authorize(delete(URL + "/" + id))).andExpect(status().isNoContent());
 
         mvc.perform(alice.authorize(get(URL)))
                 .andExpect(jsonPath("$.totalElements").value(1))
@@ -70,8 +68,7 @@ class DeleteEquipmentTest extends AbstractApiTest {
     @Test
     @DisplayName("It returns 404 when deleting twice")
     void testDeleteTwice() throws Exception {
-        mvc.perform(alice.authorize(delete(URL + "/" + id)))
-                .andExpect(status().isNoContent());
+        mvc.perform(alice.authorize(delete(URL + "/" + id))).andExpect(status().isNoContent());
 
         mvc.perform(alice.authorize(delete(URL + "/" + id)))
                 .andExpect(status().isNotFound())
@@ -81,8 +78,7 @@ class DeleteEquipmentTest extends AbstractApiTest {
     @Test
     @DisplayName("It announces the deletion while the equipment still exists")
     void testPublishesEvent() throws Exception {
-        mvc.perform(alice.authorize(delete(URL + "/" + id)))
-                .andExpect(status().isNoContent());
+        mvc.perform(alice.authorize(delete(URL + "/" + id))).andExpect(status().isNoContent());
 
         assertEquals(1, probe.events.size());
         assertEquals(id, probe.events.getFirst().equipmentId().toString());
@@ -118,7 +114,9 @@ class DeleteEquipmentTest extends AbstractApiTest {
                                  "stringDetails":{"numberOfStrings":6}}
                                 """.formatted(brand, model)))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         return JsonPath.read(response, "$.id");
     }
 
@@ -144,7 +142,9 @@ class DeleteEquipmentTest extends AbstractApiTest {
         @EventListener
         void on(EquipmentDeleting event) {
             events.add(event);
-            existedAtEvent = equipment.findByIdAndUserId(event.equipmentId(), event.userId()).isPresent();
+            existedAtEvent = equipment
+                    .findByIdAndUserId(event.equipmentId(), event.userId())
+                    .isPresent();
         }
 
         void clear() {

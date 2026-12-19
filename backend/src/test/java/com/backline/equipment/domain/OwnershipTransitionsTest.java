@@ -14,8 +14,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class OwnershipTransitionsTest {
 
-    private static final Set<String> ALLOWED = Set.of(
-            "OWNED>STOLEN", "STOLEN>OWNED", "OWNED>LOST", "LOST>OWNED");
+    private static final Set<String> ALLOWED = Set.of("OWNED>STOLEN", "STOLEN>OWNED", "OWNED>LOST", "LOST>OWNED");
 
     @ParameterizedTest(name = "{0} -> {1}")
     @CsvSource({"OWNED, STOLEN", "STOLEN, OWNED", "OWNED, LOST", "LOST, OWNED"})
@@ -33,8 +32,7 @@ class OwnershipTransitionsTest {
 
     static Stream<Arguments> forbiddenTransitions() {
         return Arrays.stream(OwnershipStatus.values())
-                .flatMap(from -> Arrays.stream(OwnershipStatus.values())
-                        .map(to -> Arguments.of(from, to)))
+                .flatMap(from -> Arrays.stream(OwnershipStatus.values()).map(to -> Arguments.of(from, to)))
                 .filter(pair -> !ALLOWED.contains(pair.get()[0] + ">" + pair.get()[1]));
     }
 }

@@ -43,7 +43,8 @@ public class StringFamilyHandler implements EquipmentFamilyHandler {
         StringInstrumentDetails details = repository
                 .findByEquipmentIdAndEquipmentUserId(equipment.getId(), equipment.getUserId())
                 .orElseGet(() -> new StringInstrumentDetails(equipment));
-        details.setNumberOfStrings(input.numberOfStrings() == null ? null : input.numberOfStrings().byteValue());
+        details.setNumberOfStrings(
+                input.numberOfStrings() == null ? null : input.numberOfStrings().byteValue());
         details.setHandedness(input.handedness());
         details.setFinishType(input.finishType());
         details.setFinishNotes(input.finishNotes());
@@ -52,7 +53,8 @@ public class StringFamilyHandler implements EquipmentFamilyHandler {
 
     @Override
     public Optional<EquipmentDetails> findDetails(Equipment equipment) {
-        return repository.findByEquipmentIdAndEquipmentUserId(equipment.getId(), equipment.getUserId())
+        return repository
+                .findByEquipmentIdAndEquipmentUserId(equipment.getId(), equipment.getUserId())
                 .map(EquipmentDetails.class::cast);
     }
 

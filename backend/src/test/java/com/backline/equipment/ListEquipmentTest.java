@@ -85,10 +85,8 @@ class ListEquipmentTest extends AbstractApiTest {
         create(alice, "ELECTRIC_GUITAR", "Gibson", "Les Paul");
         create(alice, "BASS_GUITAR", "Ibanez", "SR500");
 
-        list(alice, "?q=STRAT")
-                .andExpect(jsonPath("$.content[*].brand").value(contains("Fender")));
-        list(alice, "?q=gib")
-                .andExpect(jsonPath("$.content[*].model").value(contains("Les Paul")));
+        list(alice, "?q=STRAT").andExpect(jsonPath("$.content[*].brand").value(contains("Fender")));
+        list(alice, "?q=gib").andExpect(jsonPath("$.content[*].model").value(contains("Les Paul")));
     }
 
     @Test
@@ -99,8 +97,7 @@ class ListEquipmentTest extends AbstractApiTest {
         list(alice, "?q=%25")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(0));
-        list(alice, "?q=_")
-                .andExpect(jsonPath("$.totalElements").value(0));
+        list(alice, "?q=_").andExpect(jsonPath("$.totalElements").value(0));
     }
 
     @Test
@@ -140,7 +137,7 @@ class ListEquipmentTest extends AbstractApiTest {
                 .andExpect(jsonPath("$.errors[0].field").value("size"));
     }
 
-        @Test
+    @Test
     @DisplayName("It rejects a negative page")
     void testNegativePage() throws Exception {
         list(alice, "?page=-1")
@@ -213,7 +210,9 @@ class ListEquipmentTest extends AbstractApiTest {
                                 {"equipmentType":"%s","brand":"%s","model":"%s","stringDetails":{}}
                                 """.formatted(type, brand, model)))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         return JsonPath.read(body, "$.id");
     }
 

@@ -7,8 +7,7 @@ public final class Texts {
     private static final char ZERO_WIDTH_SPACE = 0x200B;
     private static final char BYTE_ORDER_MARK = 0xFEFF;
 
-    private Texts() {
-    }
+    private Texts() {}
 
     public static String normalize(String value) {
         if (value == null) {

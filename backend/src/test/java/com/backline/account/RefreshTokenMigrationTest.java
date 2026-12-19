@@ -31,7 +31,8 @@ class RefreshTokenMigrationTest extends AbstractMySqlIntegrationTest {
     @Test
     @DisplayName("It rejects a token of an unknown user")
     void testUnknownUser() {
-        assertThrows(DataIntegrityViolationException.class,
+        assertThrows(
+                DataIntegrityViolationException.class,
                 () -> jdbc.update(INSERT_TOKEN, "00000000-0000-7000-8000-000000000000", "hash-unknown-user"));
     }
 
@@ -41,7 +42,8 @@ class RefreshTokenMigrationTest extends AbstractMySqlIntegrationTest {
         jdbc.update(INSERT_USER, "00000000-0000-7000-8000-000000000001", "token-owner@backline.test");
         jdbc.update(INSERT_TOKEN, "00000000-0000-7000-8000-000000000001", "hash-duplicate");
 
-        assertThrows(DuplicateKeyException.class,
+        assertThrows(
+                DuplicateKeyException.class,
                 () -> jdbc.update(INSERT_TOKEN, "00000000-0000-7000-8000-000000000001", "hash-duplicate"));
     }
 
@@ -53,7 +55,9 @@ class RefreshTokenMigrationTest extends AbstractMySqlIntegrationTest {
 
         jdbc.update("DELETE FROM app_user WHERE email = 'cascade@backline.test'");
 
-        assertEquals(0, jdbc.queryForObject(
-                "SELECT COUNT(*) FROM refresh_token WHERE token_hash = 'hash-cascade'", Integer.class));
+        assertEquals(
+                0,
+                jdbc.queryForObject(
+                        "SELECT COUNT(*) FROM refresh_token WHERE token_hash = 'hash-cascade'", Integer.class));
     }
 }

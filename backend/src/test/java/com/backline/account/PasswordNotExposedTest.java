@@ -55,7 +55,10 @@ class PasswordNotExposedTest extends AbstractApiTest {
 
     private String post(String path, String json) throws Exception {
         return mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(path)
-                        .contentType(MediaType.APPLICATION_JSON).content(json))
-                .andReturn().getResponse().getContentAsString();
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
     }
 }

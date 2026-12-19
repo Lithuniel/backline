@@ -32,7 +32,9 @@ class EquipmentStatusTest extends AbstractApiTest {
                                  "stringDetails":{"numberOfStrings":6}}
                                 """))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         id = JsonPath.read(response, "$.id");
     }
 
