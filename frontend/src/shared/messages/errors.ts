@@ -9,7 +9,7 @@ const errorMessages = {
   VERSION_CONFLICT:
     'Los datos de este equipo se han actualizado en otra sesión. Revísalos antes de volver a intentarlo.',
   INVALID_STATUS_TRANSITION: 'Este equipo no puede pasar a ese estado.',
-  INVALID_EQUIPMENT_DETAILS: 'Datos inválidos para este tipo de equipo. ',
+  INVALID_EQUIPMENT_DETAILS: 'Datos inválidos para este tipo de equipo.',
 } as const satisfies Record<string, string>;
 
 export type KnownErrorCode = keyof typeof errorMessages;
