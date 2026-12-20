@@ -1,8 +1,3 @@
-/**
- * Hand-written types of the equipment API (backend /api/v1/equipment and /api/v1/brands).
- * Checked against the OpenAPI contract in APP-19.
- */
-
 export const EQUIPMENT_TYPES = [
   'ELECTRIC_GUITAR',
   'ACOUSTIC_GUITAR',
@@ -21,7 +16,6 @@ export const OWNERSHIP_STATUSES = [
 ] as const;
 export type OwnershipStatus = (typeof OWNERSHIP_STATUSES)[number];
 
-/** The only statuses a user can set by hand in APP-07 (backend OwnershipTransitions). */
 export const MANUAL_STATUSES = ['OWNED', 'STOLEN', 'LOST'] as const;
 export type ManualStatus = (typeof MANUAL_STATUSES)[number];
 
@@ -54,7 +48,6 @@ export type StringDetails = {
   finishNotes: string | null;
 };
 
-/** Fields shared by the create and update requests (backend EquipmentFields). */
 export type EquipmentFields = {
   equipmentType: EquipmentType;
   brand: string;
@@ -65,10 +58,8 @@ export type EquipmentFields = {
   color: string | null;
   modifications: string | null;
   distinguishingMarks: string | null;
-  /** BigDecimal in Java: travels as a JSON number. */
   weightKg: number | null;
   acquisitionType: AcquisitionType | null;
-  /** ISO date, yyyy-MM-dd. */
   acquisitionDate: string | null;
   acquisitionValue: number | null;
   acquisitionCondition: AcquisitionCondition | null;
