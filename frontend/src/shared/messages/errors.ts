@@ -5,6 +5,11 @@ const errorMessages = {
   UNAUTHENTICATED: 'Tu sesión ha caducado. Vuelve a entrar.',
   NETWORK_ERROR: 'No se ha podido conectar con el servidor. Inténtalo de nuevo.',
   INTERNAL_ERROR: 'Algo ha fallado en el servidor. Inténtalo más tarde.',
+  EQUIPMENT_NOT_FOUND: 'Este equipo no existe o no es tuyo.',
+  VERSION_CONFLICT:
+    'Los datos de este equipo se han actualizado en otra sesión. Revísalos antes de volver a intentarlo.',
+  INVALID_STATUS_TRANSITION: 'Este equipo no puede pasar a ese estado.',
+  INVALID_EQUIPMENT_DETAILS: 'Datos inválidos para este tipo de equipo. ',
 } as const satisfies Record<string, string>;
 
 export type KnownErrorCode = keyof typeof errorMessages;
