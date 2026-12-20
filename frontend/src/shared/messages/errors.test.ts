@@ -9,6 +9,13 @@ describe('messageFor', () => {
     ['UNAUTHENTICATED', 'Tu sesión ha caducado. Vuelve a entrar.'],
     ['NETWORK_ERROR', 'No se ha podido conectar con el servidor. Inténtalo de nuevo.'],
     ['INTERNAL_ERROR', 'Algo ha fallado en el servidor. Inténtalo más tarde.'],
+    ['EQUIPMENT_NOT_FOUND', 'Este equipo no existe o no es tuyo.'],
+    [
+      'VERSION_CONFLICT',
+      'Alguien ha cambiado este equipo mientras tanto. Revisa los datos y vuelve a intentarlo.',
+    ],
+    ['INVALID_STATUS_TRANSITION', 'No se puede pasar a ese estado desde el estado actual.'],
+    ['INVALID_EQUIPMENT_DETAILS', 'Los datos de cuerdas no encajan con el tipo de equipo.'],
   ])('It maps %s to its Spanish message', (code, message) => {
     expect(messageFor(code)).toBe(message);
   });
