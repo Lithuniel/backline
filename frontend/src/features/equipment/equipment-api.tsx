@@ -21,7 +21,6 @@ export type EquipmentQuery = {
   q?: string;
   type?: EquipmentType;
   status?: OwnershipStatus;
-  /** Zero-based, as in the backend. */
   page: number;
   size: number;
 };
@@ -31,7 +30,6 @@ export function isEquipmentId(id: string): boolean {
 }
 
 function equipmentPath(id: string): string {
-  // The id comes from the URL: anything that is not a UUID could change the backend path ("../auth").
   if (!isEquipmentId(id)) {
     throw new ApiError('EQUIPMENT_NOT_FOUND', 404);
   }
