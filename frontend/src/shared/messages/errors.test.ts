@@ -12,10 +12,10 @@ describe('messageFor', () => {
     ['EQUIPMENT_NOT_FOUND', 'Este equipo no existe o no es tuyo.'],
     [
       'VERSION_CONFLICT',
-      'Alguien ha cambiado este equipo mientras tanto. Revisa los datos y vuelve a intentarlo.',
+      'Los datos de este equipo se han actualizado en otra sesión. Revísalos antes de volver a intentarlo.',
     ],
-    ['INVALID_STATUS_TRANSITION', 'No se puede pasar a ese estado desde el estado actual.'],
-    ['INVALID_EQUIPMENT_DETAILS', 'Los datos de cuerdas no encajan con el tipo de equipo.'],
+    ['INVALID_STATUS_TRANSITION', 'Este equipo no puede pasar a ese estado.'],
+    ['INVALID_EQUIPMENT_DETAILS', 'Datos inválidos para este tipo de equipo.'],
   ])('It maps %s to its Spanish message', (code, message) => {
     expect(messageFor(code)).toBe(message);
   });
