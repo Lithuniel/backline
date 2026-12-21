@@ -61,7 +61,7 @@ export function equipmentFormSchema(currentYear: number) {
   });
 }
 
-export type EquipmentForm = z.output<ReturnType<typeof equipmentFormSchema>>;
+export type EquipmentFormData = z.output<ReturnType<typeof equipmentFormSchema>>;
 
 export const EQUIPMENT_FORM_FIELDS = [
   'equipmentType',
@@ -76,7 +76,7 @@ export const EQUIPMENT_FORM_FIELDS = [
 ] as const;
 export type EquipmentFormField = (typeof EQUIPMENT_FORM_FIELDS)[number];
 
-export function toCreateRequest(form: EquipmentForm): CreateEquipmentRequest {
+export function toCreateRequest(form: EquipmentFormData): CreateEquipmentRequest {
   return {
     equipmentType: form.equipmentType,
     brand: form.brand,
@@ -109,7 +109,7 @@ export function toCreateRequest(form: EquipmentForm): CreateEquipmentRequest {
 
 export function toUpdateRequest(
   current: Equipment,
-  form: EquipmentForm,
+  form: EquipmentFormData,
   version: number,
 ): UpdateEquipmentRequest {
   return {
