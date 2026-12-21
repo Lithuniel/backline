@@ -12,6 +12,7 @@ type ConfirmDialogProps = {
   confirmLabel: string;
   action: (formData: FormData) => void | Promise<void>;
   tone?: 'primary' | 'danger';
+  triggerVariant?: 'primary' | 'secondary' | 'danger';
 };
 
 function ConfirmButton({ label, tone }: { label: string; tone: 'primary' | 'danger' }) {
@@ -30,6 +31,7 @@ export function ConfirmDialog({
   confirmLabel,
   action,
   tone = 'danger',
+  triggerVariant = tone,
 }: ConfirmDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const triggerButtonRef = useRef<HTMLButtonElement>(null);
@@ -73,7 +75,7 @@ export function ConfirmDialog({
     <>
       <Button
         ref={triggerButtonRef}
-        variant={tone}
+        variant={triggerVariant}
         aria-haspopup="dialog"
         onClick={() => setIsOpen(true)}
       >
