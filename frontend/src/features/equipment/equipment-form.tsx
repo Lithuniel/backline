@@ -28,7 +28,9 @@ type EquipmentFormProps = {
   cancelHref: string;
 };
 
-const initialState: EquipmentFormState = {};
+type SubmittedState = EquipmentFormState & { submissions: number };
+
+const initialState: SubmittedState = { submissions: 0 };
 
 export function EquipmentForm({
   action,
@@ -36,13 +38,19 @@ export function EquipmentForm({
   version,
   cancelHref,
 }: EquipmentFormProps) {
-  const [state, formAction, isPending] = useActionState(action, initialState);
+  const [state, formAction, isPending] = useActionState(
+    async (previous: SubmittedState, formData: FormData): Promise<SubmittedState> => ({
+      ...(await action(previous, formData)),
+      submissions: previous.submissions + 1,
+    }),
+    initialState,
+  );
   const values = state.values ?? initialValues;
   const errors = state.fieldErrors ?? {};
   const currentVersion = state.version ?? version;
 
   return (
-    <form action={formAction} noValidate className="flex flex-col gap-6">
+    <form key={state.submissions} action={formAction} noValidate className="flex flex-col gap-6">
       {state.message && <Alert tone="error">{state.message}</Alert>}
       {currentVersion !== undefined && (
         <input type="hidden" name="version" value={currentVersion} />
