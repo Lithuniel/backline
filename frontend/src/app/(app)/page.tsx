@@ -1,14 +1,26 @@
 import type { Metadata } from 'next';
+import { EquipmentList } from '@/features/equipment/equipment-list';
+import { type SearchParams, parseListFilters } from '@/features/equipment/list-filters';
+import { ListToolbar } from '@/features/equipment/list-toolbar';
+import { loadEquipmentPage } from '@/features/equipment/queries';
 import { texts } from '@/shared/messages/texts';
-import { EmptyState } from '@/shared/ui/empty-state';
 
 export const metadata: Metadata = { title: texts.home.title };
 
-export default function HomePage() {
+type HomePageProps = { searchParams: Promise<SearchParams> };
+
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const filters = parseListFilters(await searchParams);
+  const page = await loadEquipmentPage(filters);
+
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-2xl font-bold text-ink">{texts.home.title}</h1>
-      <EmptyState title={texts.home.emptyTitle} description={texts.home.emptyBody} />
+      <div className="flex flex-col gap-1">
+        <h1 className="text-3xl font-extrabold text-ink">{texts.home.title}</h1>
+        <p className="text-ink-soft">{texts.equipment.count(page.totalElements)}</p>
+      </div>
+      <ListToolbar filters={filters} />
+      <EquipmentList page={page} filters={filters} />
     </div>
   );
 }
