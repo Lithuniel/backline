@@ -83,6 +83,7 @@ describe('EquipmentForm', () => {
       'El valor no es válido.',
     );
     expect(screen.getByLabelText('Marca')).toHaveValue('Gibson');
+    expect(screen.getByLabelText('Tipo')).toHaveValue('ELECTRIC_GUITAR');
   });
 
   test('It cannot be sent twice while saving', async () => {
