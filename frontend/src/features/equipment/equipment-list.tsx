@@ -35,6 +35,23 @@ export function EquipmentList({ page, filters }: EquipmentListProps) {
     );
   }
 
+  if (page.content.length === 0) {
+    return (
+      <EmptyState
+        title={texts.equipment.pageGoneTitle}
+        description={texts.equipment.pageGoneBody}
+        action={
+          <Link
+            href={listHref(filters, 1)}
+            className={`${linkButton} border border-line bg-surface text-ink`}
+          >
+            {texts.equipment.firstPage}
+          </Link>
+        }
+      />
+    );
+  }
+
   const currentPage = page.page + 1;
   return (
     <div className="flex flex-col gap-6">
