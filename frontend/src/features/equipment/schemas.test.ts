@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { fieldErrorsOf } from '@/features/auth/schemas';
 import {
-  type EquipmentForm,
+  type EquipmentFormData,
   equipmentFormSchema,
   formFieldOf,
   toCreateRequest,
@@ -115,7 +115,7 @@ describe('equipmentFormSchema', () => {
   });
 });
 
-const form: EquipmentForm = {
+const form: EquipmentFormData = {
   equipmentType: 'BASS_GUITAR',
   brand: 'Fender',
   model: 'Precision',
