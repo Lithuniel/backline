@@ -17,7 +17,7 @@ export function EquipmentCard({ equipment }: { equipment: EquipmentSummary }) {
       >
         <div
           aria-hidden="true"
-          className="flex aspect-[3/4] items-center justify-center rounded-card border border-line bg-muted text-sm text-ink-soft"
+          className="flex aspect-3/4 items-center justify-center rounded-card border border-line bg-muted text-sm text-ink-soft"
         >
           {texts.equipment.noPhotos}
         </div>
