@@ -1,0 +1,37 @@
+import 'server-only';
+import { notFound, redirect } from 'next/navigation';
+import { cache } from 'react';
+import { ApiError } from '@/shared/api/problem';
+import { getEquipment, listEquipment } from './equipment-api';
+import { type ListFilters, toEquipmentQuery } from './list-filters';
+import type { Equipment, EquipmentSummary, Page } from './types';
+
+export const SESSION_EXPIRED_PATH = '/session-expired';
+
+function handleLoadError(error: unknown): never {
+  if (error instanceof ApiError) {
+    if (error.code === 'UNAUTHENTICATED') {
+      redirect(SESSION_EXPIRED_PATH);
+    }
+    if (error.code === 'EQUIPMENT_NOT_FOUND') {
+      notFound();
+    }
+  }
+  throw error;
+}
+
+export const loadEquipment = cache(async (id: string): Promise<Equipment> => {
+  try {
+    return await getEquipment(id);
+  } catch (error) {
+    return handleLoadError(error);
+  }
+});
+
+export async function loadEquipmentPage(filters: ListFilters): Promise<Page<EquipmentSummary>> {
+  try {
+    return await listEquipment(toEquipmentQuery(filters));
+  } catch (error) {
+    return handleLoadError(error);
+  }
+}
