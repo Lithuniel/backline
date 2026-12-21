@@ -24,6 +24,11 @@
   --bl-danger-bg: #fbe7e5;
   --bl-on-danger: #faf7f5;
   --bl-field: #faf7f5;
+  --bl-accent: #c6966a;
+  --bl-on-accent: #191715;
+  --bl-brand-soft: #c6c2be;
+  --bl-rule: #bfa388;
+  --bl-tag: #292624;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -34,7 +39,7 @@
     --bl-line: #5a544e;
     --bl-ink: #f3ede8;
     --bl-ink-soft: #c6c2be;
-    --bl-brand: #413d39;
+    --bl-brand: #292624;
     --bl-on-brand: #f3ede8;
     --bl-primary: #c6966a;
     --bl-primary-hover: #ddc1a6;
@@ -49,6 +54,8 @@
     --bl-danger-bg: #3a1714;
     --bl-on-danger: #191715;
     --bl-field: #191715;
+    --bl-rule: #5a544e;
+    --bl-tag: #191715;
   }
 }
 
@@ -74,8 +81,14 @@
   --color-danger-bg: var(--bl-danger-bg);
   --color-on-danger: var(--bl-on-danger);
   --color-field: var(--bl-field);
+  --color-accent: var(--bl-accent);
+  --color-on-accent: var(--bl-on-accent);
+  --color-brand-soft: var(--bl-brand-soft);
+  --color-rule: var(--bl-rule);
+  --color-tag: var(--bl-tag);
 
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
   --radius-control: 0.75rem;
   --radius-card: 1rem;
