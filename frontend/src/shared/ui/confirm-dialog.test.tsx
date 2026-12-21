@@ -82,4 +82,20 @@ describe('ConfirmDialog', () => {
 
     await waitFor(() => expect(action).toHaveBeenCalledTimes(1));
   });
+
+  test('It can show a quieter trigger than the confirmation', () => {
+    render(
+      <ConfirmDialog
+        triggerLabel="Marcar como «Robado»"
+        title="¿Marcar como «Robado»?"
+        description="Podrás volver a cambiarlo cuando quieras."
+        confirmLabel="Confirmar"
+        tone="primary"
+        triggerVariant="secondary"
+        action={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Marcar como «Robado»' })).toHaveClass('bg-surface');
+  });
 });
