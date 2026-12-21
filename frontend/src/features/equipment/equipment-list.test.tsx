@@ -88,4 +88,19 @@ describe('EquipmentList', () => {
 
     expect(screen.queryByRole('navigation', { name: 'Páginas' })).not.toBeInTheDocument();
   });
+
+  test('It offers the first page when the page is past the end', () => {
+    render(
+      <EquipmentList
+        page={{ ...pageOf([], 4, 2), totalElements: 25 }}
+        filters={{ type: 'BASS_GUITAR', page: 5 }}
+      />,
+    );
+
+    expect(screen.getByText('Esta página no existe')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ir a la primera página' })).toHaveAttribute(
+      'href',
+      '/?type=BASS_GUITAR',
+    );
+  });
 });
