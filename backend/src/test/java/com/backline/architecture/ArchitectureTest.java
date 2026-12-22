@@ -199,19 +199,33 @@ class ArchitectureTest {
                 .check(CLASSES);
     }
 
+    @Test
+    @DisplayName("It catches storage depending on a feature")
+    void testStorageDependencyFails() {
+        JavaClasses fixture = new ClassFileImporter().importPackages(BASE_PACKAGE + ".storage.fixture");
+
+        AssertionError error = assertThrows(
+                AssertionError.class, () -> dependencyRule("storage").check(fixture));
+
+        assertTrue(error.getMessage().contains("StorageUsingEquipment"));
+    }
+
     private static void onlyDependsOn(String feature, String... allowed) {
+        dependencyRule(feature, allowed).check(CLASSES);
+    }
+
+    private static ArchRule dependencyRule(String feature, String... allowed) {
         List<String> allowedFeatures = Arrays.asList(allowed);
         String[] forbidden = FEATURES.stream()
                 .filter(other -> !other.equals(feature) && !allowedFeatures.contains(other))
                 .map(other -> BASE_PACKAGE + "." + other + "..")
                 .toArray(String[]::new);
-        noClasses()
+        return noClasses()
                 .that()
                 .resideInAPackage(BASE_PACKAGE + "." + feature + "..")
                 .should()
                 .dependOnClassesThat()
                 .resideInAnyPackage(forbidden)
-                .allowEmptyShould(true)
-                .check(CLASSES);
+                .allowEmptyShould(true);
     }
 }
