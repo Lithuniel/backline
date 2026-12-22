@@ -44,7 +44,7 @@ public class PhotoFileCleanup {
         for (String key : event.keys()) {
             try {
                 storage.delete(key);
-            } catch (StorageException e) {
+            } catch (RuntimeException e) {
                 log.warn("Could not delete stored file {}", key, e);
             }
         }
