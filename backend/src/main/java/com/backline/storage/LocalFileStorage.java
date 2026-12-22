@@ -22,7 +22,7 @@ public class LocalFileStorage implements FileStorage {
 
     private static final Logger log = LoggerFactory.getLogger(LocalFileStorage.class);
 
-    private static final Pattern KEY_FORMAT = Pattern.compile("[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9.-]*)*");
+    private static final Pattern SEGMENT_FORMAT = Pattern.compile("[a-z0-9][a-z0-9.-]*");
     private static final int MAX_KEY_LENGTH = 200;
 
     private final Path baseDir;
@@ -86,9 +86,7 @@ public class LocalFileStorage implements FileStorage {
     }
 
     private Path resolve(String key) {
-        if (key == null
-                || key.length() > MAX_KEY_LENGTH
-                || !KEY_FORMAT.matcher(key).matches()) {
+        if (!isValidKey(key)) {
             throw new IllegalArgumentException("Invalid storage key");
         }
         Path file = baseDir.resolve(key).normalize();
@@ -96,6 +94,18 @@ public class LocalFileStorage implements FileStorage {
             throw new IllegalArgumentException("Invalid storage key");
         }
         return file;
+    }
+
+    private static boolean isValidKey(String key) {
+        if (key == null || key.isEmpty() || key.length() > MAX_KEY_LENGTH) {
+            return false;
+        }
+        for (String segment : key.split("/", -1)) {
+            if (!SEGMENT_FORMAT.matcher(segment).matches()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static void moveIntoPlace(Path temp, Path target) throws IOException {
