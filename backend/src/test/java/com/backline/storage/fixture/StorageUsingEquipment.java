@@ -1,4 +1,8 @@
 package com.backline.storage.fixture;
 
-public class StorageUsingEquipment {
+import com.backline.equipment.domain.Equipment;
+
+class StorageUsingEquipment {
+
+    Equipment equipment;
 }
