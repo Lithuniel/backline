@@ -38,12 +38,15 @@ Aplicación web para que un músico registre su equipo (guitarras y bajos primer
 | `JWT_ACCESS_TTL`      | Duración del access token              | `15m`                   |
 | `JWT_REFRESH_TTL`     | Duración del refresh token             | `14d`                   |
 | `CORS_ALLOWED_ORIGIN` | Origen permitido del frontend          | `http://localhost:3000` |
+| `STORAGE_PATH`        | Carpeta de fotos y documentos          | `../data/storage`       |
 
 Generar `JWT_SECRET` en PowerShell:
 
     $b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
 
 El archivo `.env` no se sube al repositorio.
+
+`STORAGE_PATH` es obligatoria: sin ella el backend no arranca. La ruta es relativa a `backend/`, así que `../data/storage` guarda los archivos en `data/storage` en la raíz del proyecto, que no se sube al repositorio.
 
 #### Frontend
 
