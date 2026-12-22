@@ -3,7 +3,6 @@ package com.backline.media.service;
 import com.backline.equipment.service.EquipmentDeleting;
 import com.backline.media.repository.PhotoRepository;
 import com.backline.storage.FileStorage;
-import com.backline.storage.StorageException;
 import java.util.List;
 import java.util.stream.Stream;
 import org.slf4j.Logger;

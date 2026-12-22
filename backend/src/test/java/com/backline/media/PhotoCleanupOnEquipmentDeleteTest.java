@@ -108,7 +108,7 @@ class PhotoCleanupOnEquipmentDeleteTest extends AbstractMySqlIntegrationTest {
         assertTrue(output.getAll().contains("Could not delete stored file " + originalKey));
     }
 
-        @Test
+    @Test
     @DisplayName("It keeps cleaning when a stored key is rejected")
     void testRejectedKey(CapturedOutput output) {
         doThrow(new IllegalArgumentException("Invalid storage key"))
