@@ -13,9 +13,10 @@ public record EquipmentSummaryResponse(
         String model,
         Integer manufactureYear,
         OwnershipStatus ownershipStatus,
-        Instant createdAt) {
+        Instant createdAt,
+        UUID coverPhotoId) {
 
-    public static EquipmentSummaryResponse from(Equipment equipment) {
+    public static EquipmentSummaryResponse from(Equipment equipment, UUID coverPhotoId) {
         return new EquipmentSummaryResponse(
                 equipment.getId(),
                 equipment.getEquipmentType(),
@@ -25,6 +26,7 @@ public record EquipmentSummaryResponse(
                         ? null
                         : equipment.getManufactureYear().intValue(),
                 equipment.getOwnershipStatus(),
-                equipment.getCreatedAt());
+                equipment.getCreatedAt(),
+                coverPhotoId);
     }
 }
