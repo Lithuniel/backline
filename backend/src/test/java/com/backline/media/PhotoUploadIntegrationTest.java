@@ -2,6 +2,7 @@ package com.backline.media;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -11,12 +12,16 @@ import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
+import com.backline.media.domain.Photo;
 import com.backline.media.service.PhotoService;
 import com.backline.media.service.exception.PhotoLimitReachedException;
 import com.backline.storage.FileStorage;
 import com.backline.storage.StorageException;
 import com.backline.storage.StorageKeys;
 import com.backline.support.AbstractMySqlIntegrationTest;
+import com.drew.imaging.ImageMetadataReader;
+import com.drew.metadata.Metadata;
+import com.drew.metadata.exif.GpsDirectory;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -114,6 +119,29 @@ class PhotoUploadIntegrationTest extends AbstractMySqlIntegrationTest {
 
         assertFalse(storage.exists(savedKeys().get(0)));
         assertEquals(0, photoRows());
+    }
+
+    @Test
+    @DisplayName("It deletes both files after the photo is deleted")
+    void testDeletesFilesOnPhotoDelete() throws IOException {
+        Photo photo = photoService.upload(ownerId, equipmentId, "tele.jpg", image("tiny.jpg"));
+
+        photoService.delete(ownerId, equipmentId, photo.getId());
+
+        assertFalse(storage.exists(photo.getStorageKey()));
+        assertFalse(storage.exists(photo.getThumbnailKey()));
+        assertEquals(0, photoRows());
+    }
+
+    @Test
+    @DisplayName("It stores the photo without its gps location")
+    void testStoresWithoutGps() throws Exception {
+        Photo photo = photoService.upload(ownerId, equipmentId, "tele.jpg", image("with-gps.jpg"));
+
+        try (InputStream stored = storage.open(photo.getStorageKey())) {
+            Metadata metadata = ImageMetadataReader.readMetadata(stored);
+            assertNull(metadata.getFirstDirectoryOfType(GpsDirectory.class));
+        }
     }
 
     @Test
