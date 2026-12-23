@@ -40,7 +40,16 @@ public class PhotoFileCleanup {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onFilesReleased(PhotoFilesReleased event) {
-        for (String key : event.keys()) {
+        deleteAll(event.keys());
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_ROLLBACK)
+    public void onUploadRolledBack(PhotoFilesStored event) {
+        deleteAll(event.keys());
+    }
+
+    private void deleteAll(List<String> keys) {
+        for (String key : keys) {
             try {
                 storage.delete(key);
             } catch (RuntimeException e) {
