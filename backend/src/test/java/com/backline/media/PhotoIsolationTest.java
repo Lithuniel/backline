@@ -56,9 +56,8 @@ class PhotoIsolationTest extends AbstractApiTest {
     @Test
     @DisplayName("It rejects an upload to another user's equipment")
     void testUpload() throws Exception {
-        expectEquipmentNotFound(mvc.perform(multipart(alicePhotos)
-                .file(image())
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + bob.accessToken())));
+        expectEquipmentNotFound(mvc.perform(
+                multipart(alicePhotos).file(image()).header(HttpHeaders.AUTHORIZATION, "Bearer " + bob.accessToken())));
 
         assertPhotoCount(1);
     }
@@ -78,7 +77,8 @@ class PhotoIsolationTest extends AbstractApiTest {
                         {"caption":"Hacked"}
                         """)));
 
-        mvc.perform(alice.authorize(get(alicePhotos))).andExpect(jsonPath("$[0].caption").doesNotExist());
+        mvc.perform(alice.authorize(get(alicePhotos)))
+                .andExpect(jsonPath("$[0].caption").doesNotExist());
     }
 
     @Test
