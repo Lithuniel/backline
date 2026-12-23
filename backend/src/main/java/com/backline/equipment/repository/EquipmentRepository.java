@@ -3,11 +3,13 @@ package com.backline.equipment.repository;
 import com.backline.equipment.domain.Equipment;
 import com.backline.equipment.domain.EquipmentType;
 import com.backline.equipment.domain.OwnershipStatus;
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -19,6 +21,12 @@ public interface EquipmentRepository extends Repository<Equipment, UUID> {
     Equipment saveAndFlush(Equipment equipment);
 
     Optional<Equipment> findByIdAndUserId(UUID id, UUID userId);
+
+    boolean existsByIdAndUserId(UUID id, UUID userId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select e from Equipment e where e.id = :id and e.userId = :userId")
+    Optional<Equipment> findByIdAndUserIdForUpdate(@Param("id") UUID id, @Param("userId") UUID userId);
 
     @Query("""
             select e from Equipment e
