@@ -9,6 +9,7 @@ import com.backline.media.repository.PhotoRepository;
 import com.backline.support.AbstractMySqlIntegrationTest;
 import jakarta.persistence.EntityManager;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -100,6 +101,45 @@ class PhotoRepositoryTest extends AbstractMySqlIntegrationTest {
         assertTrue(
                 photos.findAllByEquipmentIdAndUserId(EQUIPMENT_ID, STRANGER_ID).isEmpty());
         assertEquals(0, photos.countByEquipmentIdAndUserId(EQUIPMENT_ID, STRANGER_ID));
+    }
+
+    @Test
+    @DisplayName("It finds one photo only through its owner and equipment")
+    void testFindOne() {
+        Photo saved = photos.save(photo("photos/aa/key-1", 0));
+        reload();
+
+        assertTrue(photos.findByIdAndEquipmentIdAndUserId(saved.getId(), EQUIPMENT_ID, OWNER_ID)
+                .isPresent());
+        assertTrue(photos.findByIdAndEquipmentIdAndUserId(saved.getId(), EQUIPMENT_ID, STRANGER_ID)
+                .isEmpty());
+        assertTrue(photos.findByIdAndEquipmentIdAndUserId(saved.getId(), UUID.randomUUID(), OWNER_ID)
+                .isEmpty());
+    }
+
+    @Test
+    @DisplayName("It returns the highest position or nothing")
+    void testMaxSortOrder() {
+        assertEquals(Optional.empty(), photos.findMaxSortOrderByEquipmentIdAndUserId(EQUIPMENT_ID, OWNER_ID));
+
+        photos.save(photo("photos/aa/key-1", 0));
+        photos.save(photo("photos/aa/key-2", 4));
+        reload();
+
+        assertEquals(Optional.of(4), photos.findMaxSortOrderByEquipmentIdAndUserId(EQUIPMENT_ID, OWNER_ID));
+        assertEquals(Optional.empty(), photos.findMaxSortOrderByEquipmentIdAndUserId(EQUIPMENT_ID, STRANGER_ID));
+    }
+
+    @Test
+    @DisplayName("It deletes a photo only for its owner")
+    void testDelete() {
+        Photo saved = photos.save(photo("photos/aa/key-1", 0));
+        reload();
+
+        assertEquals(0, photos.deleteByIdAndEquipmentIdAndUserId(saved.getId(), EQUIPMENT_ID, STRANGER_ID));
+        assertEquals(1, photos.deleteByIdAndEquipmentIdAndUserId(saved.getId(), EQUIPMENT_ID, OWNER_ID));
+        reload();
+        assertEquals(0, photos.countByEquipmentIdAndUserId(EQUIPMENT_ID, OWNER_ID));
     }
 
     private Photo photo(String key, int sortOrder) {
