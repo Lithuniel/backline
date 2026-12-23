@@ -32,13 +32,15 @@ Aplicación web para que un músico registre su equipo (guitarras y bajos primer
 
 ### Variables de entorno
 
-| Variable              | Descripción                            | Ejemplo                 |
-| --------------------- | -------------------------------------- | ----------------------- |
-| `JWT_SECRET`          | Clave HS256, mínimo 32 bytes en Base64 | (generada, ver abajo)   |
-| `JWT_ACCESS_TTL`      | Duración del access token              | `15m`                   |
-| `JWT_REFRESH_TTL`     | Duración del refresh token             | `14d`                   |
-| `CORS_ALLOWED_ORIGIN` | Origen permitido del frontend          | `http://localhost:3000` |
-| `STORAGE_PATH`        | Carpeta de fotos y documentos          | `../data/storage`       |
+| Variable                   | Descripción                                        | Ejemplo                 |
+| -------------------------- | -------------------------------------------------- | ----------------------- |
+| `JWT_SECRET`               | Clave HS256, mínimo 32 bytes en Base64             | (generada, ver abajo)   |
+| `JWT_ACCESS_TTL`           | Duración del access token                          | `15m`                   |
+| `JWT_REFRESH_TTL`          | Duración del refresh token                         | `14d`                   |
+| `CORS_ALLOWED_ORIGIN`      | Origen permitido del frontend                      | `http://localhost:3000` |
+| `STORAGE_PATH`             | Carpeta de fotos y documentos                      | `../data/storage`       |
+| `PHOTOS_MAX_PER_EQUIPMENT` | Fotos máximas por equipo                           | `15`                    |
+| `PHOTOS_MAX_SIZE_BYTES`    | Tamaño máximo de una foto, en bytes (Máximo 10 MB) | `10485760`              |
 
 Generar `JWT_SECRET` en PowerShell:
 
