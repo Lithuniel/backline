@@ -1,6 +1,7 @@
 package com.backline.media.repository;
 
 import com.backline.media.domain.Photo;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -58,4 +59,14 @@ public interface PhotoRepository extends Repository<Photo, UUID> {
             """)
     int deleteByIdAndEquipmentIdAndUserId(
             @Param("id") UUID id, @Param("equipmentId") UUID equipmentId, @Param("userId") UUID userId);
+
+    @Query("""
+            select new com.backline.media.repository.PhotoCover(p.equipmentId, p.id) from Photo p
+            join Equipment e on e.id = p.equipmentId
+            where p.equipmentId in :equipmentIds
+              and e.userId = :userId
+            order by p.equipmentId, p.sortOrder, p.createdAt, p.id
+            """)
+    List<PhotoCover> findCoversByEquipmentIdInAndUserId(
+            @Param("equipmentIds") Collection<UUID> equipmentIds, @Param("userId") UUID userId);
 }
