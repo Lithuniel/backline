@@ -86,6 +86,15 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    @DisplayName("It maps an oversized upload to FILE_TOO_LARGE")
+    void testUploadTooLarge() throws Exception {
+        mvc.perform(post("/probe/upload").with(user("tester")))
+                .andExpect(status().isContentTooLarge())
+                .andExpect(jsonPath("$.code").value("FILE_TOO_LARGE"))
+                .andExpect(jsonPath("$.detail").value("File is too large"));
+    }
+
+    @Test
     @DisplayName("It maps an optimistic lock failure to VERSION_CONFLICT")
     void testOptimisticLock() throws Exception {
         mvc.perform(post("/probe/conflict").with(user("tester")))
