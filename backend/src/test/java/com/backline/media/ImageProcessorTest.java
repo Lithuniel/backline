@@ -27,7 +27,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class ImageProcessorTest {
 
-    private final ImageProcessor processor = new ImageProcessor(0.9f, 400);
+        private final ImageProcessor processor = new ImageProcessor(0.9f, 800, 400);
 
     @Test
     @DisplayName("It removes the gps location and all exif data")
@@ -54,15 +54,21 @@ class ImageProcessorTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"1200, 600, 400, 200", "600, 1200, 200, 400", "32, 16, 32, 16"})
-    @DisplayName("It fits the thumbnail in 400 pixels")
-    void testThumbnail(int width, int height, int thumbWidth, int thumbHeight) throws IOException {
+    @CsvSource({
+        "1200, 600, 800, 400, 400, 200",
+        "600, 1200, 400, 800, 200, 400",
+        "700, 350, 700, 350, 400, 200",
+        "32, 16, 32, 16, 32, 16"
+    })
+    @DisplayName("It fits the photo and the thumbnail in their sizes")
+    void testSizes(int width, int height, int fullWidth, int fullHeight, int thumbWidth, int thumbHeight)
+            throws IOException {
         ProcessedImage result = processor.process(jpeg(width, height), ImageFormat.JPEG);
 
         BufferedImage full = decode(result.full());
         BufferedImage thumbnail = decode(result.thumbnail());
-        assertEquals(width, full.getWidth());
-        assertEquals(height, full.getHeight());
+        assertEquals(fullWidth, full.getWidth());
+        assertEquals(fullHeight, full.getHeight());
         assertEquals(thumbWidth, thumbnail.getWidth());
         assertEquals(thumbHeight, thumbnail.getHeight());
     }
