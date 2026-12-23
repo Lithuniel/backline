@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.backline.media.domain.Photo;
+import com.backline.media.repository.PhotoCover;
 import com.backline.media.repository.PhotoRepository;
 import com.backline.support.AbstractMySqlIntegrationTest;
 import jakarta.persistence.EntityManager;
@@ -140,6 +141,21 @@ class PhotoRepositoryTest extends AbstractMySqlIntegrationTest {
         assertEquals(1, photos.deleteByIdAndEquipmentIdAndUserId(saved.getId(), EQUIPMENT_ID, OWNER_ID));
         reload();
         assertEquals(0, photos.countByEquipmentIdAndUserId(EQUIPMENT_ID, OWNER_ID));
+    }
+
+    @Test
+    @DisplayName("It lists the covers in photo order for the owner only")
+    void testCovers() {
+        photos.save(photo("photos/aa/key-2", 1));
+        Photo first = photos.save(photo("photos/aa/key-1", 0));
+        reload();
+
+        List<PhotoCover> covers = photos.findCoversByEquipmentIdInAndUserId(List.of(EQUIPMENT_ID), OWNER_ID);
+
+        assertEquals(2, covers.size());
+        assertEquals(new PhotoCover(EQUIPMENT_ID, first.getId()), covers.get(0));
+        assertTrue(photos.findCoversByEquipmentIdInAndUserId(List.of(EQUIPMENT_ID), STRANGER_ID)
+                .isEmpty());
     }
 
     private Photo photo(String key, int sortOrder) {
