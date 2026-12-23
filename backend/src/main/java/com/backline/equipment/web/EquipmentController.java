@@ -2,8 +2,10 @@ package com.backline.equipment.web;
 
 import com.backline.common.security.CurrentUser;
 import com.backline.common.web.dto.PageResponse;
+import com.backline.equipment.domain.Equipment;
 import com.backline.equipment.domain.EquipmentType;
 import com.backline.equipment.domain.OwnershipStatus;
+import com.backline.equipment.service.EquipmentCoverProvider;
 import com.backline.equipment.service.EquipmentData;
 import com.backline.equipment.service.EquipmentResult;
 import com.backline.equipment.service.EquipmentService;
@@ -21,7 +23,9 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.net.URI;
+import java.util.Map;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -47,10 +51,12 @@ public class EquipmentController {
     private static final String SORT_PATTERN = "(createdAt|brand|model|manufactureYear|acquisitionDate),(asc|desc)";
 
     private final EquipmentService service;
+    private final EquipmentCoverProvider covers;
     private final CurrentUser currentUser;
 
-    public EquipmentController(EquipmentService service, CurrentUser currentUser) {
+    public EquipmentController(EquipmentService service, EquipmentCoverProvider covers, CurrentUser currentUser) {
         this.service = service;
+        this.covers = covers;
         this.currentUser = currentUser;
     }
 
@@ -73,8 +79,10 @@ public class EquipmentController {
             @RequestParam(name = "size", defaultValue = "20") @Min(1) @Max(100) int size,
             @RequestParam(name = "sort", defaultValue = "createdAt,desc") @Pattern(regexp = SORT_PATTERN) String sort) {
         PageRequest pageable = PageRequest.of(page, size, toSort(sort));
-        return PageResponse.from(
-                service.list(currentUser.id(), type, status, q, pageable), EquipmentSummaryResponse::from);
+        Page<Equipment> result = service.list(currentUser.id(), type, status, q, pageable);
+        Map<UUID, UUID> coverPhotoIds = covers.findCoverPhotoIds(
+                currentUser.id(), result.map(Equipment::getId).getContent());
+        return PageResponse.from(result, item -> EquipmentSummaryResponse.from(item, coverPhotoIds.get(item.getId())));
     }
 
     @GetMapping("/{id}")
