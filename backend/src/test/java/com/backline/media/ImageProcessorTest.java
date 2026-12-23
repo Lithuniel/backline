@@ -27,7 +27,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class ImageProcessorTest {
 
-        private final ImageProcessor processor = new ImageProcessor(0.9f, 800, 400);
+    private final ImageProcessor processor = new ImageProcessor(0.9f, 800, 400);
 
     @Test
     @DisplayName("It removes the gps location and all exif data")
