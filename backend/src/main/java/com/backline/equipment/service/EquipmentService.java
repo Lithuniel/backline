@@ -20,6 +20,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -102,6 +103,18 @@ public class EquipmentService {
         events.publishEvent(new EquipmentDeleting(id, userId));
         handlerFor(item.getEquipmentType()).deleteDetails(item);
         equipment.deleteByIdAndUserId(id, userId);
+    }
+
+    @Transactional(readOnly = true)
+    public void requireOwned(UUID userId, UUID id) {
+        if (!equipment.existsByIdAndUserId(id, userId)) {
+            throw new EquipmentNotFoundException();
+        }
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void lockOwned(UUID userId, UUID id) {
+        equipment.findByIdAndUserIdForUpdate(id, userId).orElseThrow(EquipmentNotFoundException::new);
     }
 
     private Equipment load(UUID userId, UUID id) {
