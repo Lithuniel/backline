@@ -11,12 +11,23 @@ export type BackendRequest = {
   token?: string;
 };
 
+function backendBaseUrl(): string {
+  const url = process.env.BACKEND_URL;
+  if (url) {
+    return url;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('BACKEND_URL is not set');
+  }
+  return DEFAULT_BACKEND_URL;
+}
+
 function backendUrl(path: string): URL {
   // Only relative paths under /api/: "//host" or "https://host" would send the token to another server.
   if (!path.startsWith('/api/')) {
     throw new Error('Backend path must start with /api/');
   }
-  return new URL(path, process.env.BACKEND_URL ?? DEFAULT_BACKEND_URL);
+  return new URL(path, backendBaseUrl());
 }
 
 export async function backendFetch<T>(path: string, request: BackendRequest = {}): Promise<T> {
