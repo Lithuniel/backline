@@ -16,6 +16,9 @@ describe('messageFor', () => {
     ],
     ['INVALID_STATUS_TRANSITION', 'Este equipo no puede pasar a ese estado.'],
     ['INVALID_EQUIPMENT_DETAILS', 'Datos inválidos para este tipo de equipo.'],
+    ['TOO_MANY_ATTEMPTS', 'Demasiados intentos. Espera un rato y vuelve a probar.'],
+    ['SERVER_BUSY', 'El servidor está ocupado. Inténtalo en unos segundos.'],
+    ['EQUIPMENT_LIMIT_REACHED', 'Has llegado al máximo de equipos de tu cuenta.'],
   ])('It maps %s to its Spanish message', (code, message) => {
     expect(messageFor(code)).toBe(message);
   });
