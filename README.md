@@ -32,16 +32,19 @@ Aplicación web para que un músico registre su equipo (guitarras y bajos primer
 
 ### Variables de entorno
 
-| Variable                   | Descripción                                        | Ejemplo                 |
-| -------------------------- | -------------------------------------------------- | ----------------------- |
-| `DB_SSL_MODE`              | Cifrado con MySQL (`REQUIRED`, `VERIFY_IDENTITY`…) | `REQUIRED`              |
-| `JWT_SECRET`               | Clave HS256, mínimo 32 bytes en Base64             | (generada, ver abajo)   |
-| `JWT_ACCESS_TTL`           | Duración del access token                          | `15m`                   |
-| `JWT_REFRESH_TTL`          | Duración del refresh token                         | `14d`                   |
-| `CORS_ALLOWED_ORIGIN`      | Origen permitido del frontend                      | `http://localhost:3000` |
-| `STORAGE_PATH`             | Carpeta de fotos y documentos                      | `../data/storage`       |
-| `PHOTOS_MAX_PER_EQUIPMENT` | Fotos máximas por equipo                           | `15`                    |
-| `PHOTOS_MAX_SIZE_BYTES`    | Tamaño máximo de una foto, en bytes (Máximo 10 MB) | `10485760`              |
+| Variable                        | Descripción                                        | Ejemplo                 |
+| ------------------------------- | -------------------------------------------------- | ----------------------- |
+| `DB_SSL_MODE`                   | Cifrado con MySQL (`REQUIRED`, `VERIFY_IDENTITY`…) | `REQUIRED`              |
+| `JWT_SECRET`                    | Clave HS256, mínimo 32 bytes en Base64             | (generada, ver abajo)   |
+| `JWT_ACCESS_TTL`                | Duración del access token                          | `15m`                   |
+| `JWT_REFRESH_TTL`               | Duración del refresh token                         | `14d`                   |
+| `CORS_ALLOWED_ORIGIN`           | Origen permitido del frontend                      | `http://localhost:3000` |
+| `STORAGE_PATH`                  | Carpeta de fotos y documentos                      | `../data/storage`       |
+| `PHOTOS_MAX_PER_EQUIPMENT`      | Fotos máximas por equipo                           | `15`                    |
+| `PHOTOS_MAX_SIZE_BYTES`         | Tamaño máximo de una foto, en bytes (Máximo 10 MB) | `10485760`              |
+| `PHOTOS_MAX_CONCURRENT_UPLOADS` | Fotos que se procesan a la vez                     | `2`                     |
+| `EQUIPMENT_MAX_PER_USER`        | Equipos máximos por usuario                        | `200`                   |
+| `REGISTER_MAX_PER_HOUR`         | Registros máximos por hora, en total               | `30`                    |
 
 Generar `JWT_SECRET` en PowerShell:
 
@@ -59,6 +62,8 @@ El archivo `.env` no se sube al repositorio.
 | `SESSION_COOKIE_SECURE` | Cookies de sesión con `Secure` y prefijo `__Host-`. `false` solo en local sin HTTPS | `true`                  |
 
 El archivo `.env.local` no se sube al repositorio.
+
+`BACKEND_URL` es obligatoria en producción: sin ella, las llamadas al backend fallan en lugar de ir a `localhost`.
 
 ## Pruebas
 
@@ -103,6 +108,9 @@ El navegador nunca habla con el backend. La parte de servidor de Next.js hace de
 - Misma respuesta y mismo tiempo si el email no existe.
 - Ningún secreto en logs ni respuestas, comprobado con un test.
 - Los logins fallidos se registran con el email enmascarado.
+- Límite de 5 intentos de login por email cada 15 minutos, exista o no la cuenta, y tope global de registros por hora (429 con `Retry-After`).
+- Tope de fotos procesadas a la vez y de equipos por usuario.
+- HSTS en todas las páginas.
 
 ## Estructura
 
