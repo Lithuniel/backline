@@ -12,6 +12,7 @@ public record JwtProperties(
         String secret, @NotNull Duration accessTtl, @NotNull Duration refreshTtl) {
 
     private static final int MIN_SECRET_BYTES = 32;
+    private static final String EXAMPLE_PREFIX = "change-me";
 
     public JwtProperties {
         if (secret == null || secret.isBlank()) {
@@ -19,6 +20,9 @@ public record JwtProperties(
         }
         if (secret.getBytes(StandardCharsets.UTF_8).length < MIN_SECRET_BYTES) {
             throw new IllegalArgumentException("JWT secret must be at least " + MIN_SECRET_BYTES + " bytes");
+        }
+        if (secret.startsWith(EXAMPLE_PREFIX)) {
+            throw new IllegalArgumentException("JWT secret is the public example (set your own JWT_SECRET)");
         }
     }
 
