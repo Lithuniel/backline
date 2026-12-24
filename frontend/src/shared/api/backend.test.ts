@@ -115,6 +115,14 @@ describe('backendFetch', () => {
     },
   );
 
+  test('It requires BACKEND_URL in production', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('BACKEND_URL', undefined);
+
+    await expect(backendFetch('/api/v1/things')).rejects.toThrow('BACKEND_URL is not set');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   test('It uses localhost:8080 when BACKEND_URL is not set', async () => {
     vi.stubEnv('BACKEND_URL', undefined);
     fetchMock.mockResolvedValue(Response.json({}));
