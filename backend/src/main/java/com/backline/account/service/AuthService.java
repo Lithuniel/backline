@@ -5,6 +5,7 @@ import com.backline.account.repository.AppUserRepository;
 import com.backline.account.service.exception.EmailAlreadyRegisteredException;
 import com.backline.account.service.exception.InvalidCredentialsException;
 import com.backline.account.service.exception.InvalidRefreshTokenException;
+import com.backline.account.service.exception.TooManyAttemptsException;
 import com.backline.common.security.AccessTokenIssuer;
 import java.util.Locale;
 import java.util.Optional;
@@ -18,26 +19,35 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AuthService {
 
+    private static final String REGISTER_KEY = "register";
+
     private final AppUserRepository users;
     private final PasswordEncoder passwordEncoder;
     private final AccessTokenIssuer accessTokens;
     private final RefreshTokenService refreshTokens;
+    private final AttemptLimiter loginLimiter;
+    private final AttemptLimiter registerLimiter;
     private final String dummyHash;
 
     public AuthService(
             AppUserRepository users,
             PasswordEncoder passwordEncoder,
             AccessTokenIssuer accessTokens,
-            RefreshTokenService refreshTokens) {
+            RefreshTokenService refreshTokens,
+            AttemptLimiter loginLimiter,
+            AttemptLimiter registerLimiter) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.accessTokens = accessTokens;
         this.refreshTokens = refreshTokens;
+        this.loginLimiter = loginLimiter;
+        this.registerLimiter = registerLimiter;
         this.dummyHash = passwordEncoder.encode("dummy-password-for-timing");
     }
 
     @Transactional
     public AppUser register(String email, String password, String displayName) {
+        registerLimiter.acquire(REGISTER_KEY);
         String normalized = normalize(email);
         if (users.existsByEmail(normalized)) {
             throw new EmailAlreadyRegisteredException();
@@ -52,13 +62,16 @@ public class AuthService {
     @Transactional
     public AuthTokens login(String email, String password) {
         String normalized = normalize(email);
-        Optional<AppUser> user = users.findByEmail(normalized);
+        acquireLogin(normalized);
+        Optional<AppUser> user =
+                users.findByEmail(normalized).filter(found -> found.getEmail().equals(normalized));
         String hash = user.map(AppUser::getPasswordHash).orElse(dummyHash);
         boolean matches = passwordEncoder.matches(password, hash);
         if (user.isEmpty() || !matches) {
             log.warn("Failed login attempt for {}", mask(normalized));
             throw new InvalidCredentialsException();
         }
+        loginLimiter.reset(normalized);
         return tokensFor(refreshTokens.issue(user.get().getId()));
     }
 
@@ -70,6 +83,15 @@ public class AuthService {
     @Transactional
     public void logout(String refreshToken) {
         refreshTokens.revokeFamily(refreshToken);
+    }
+
+    private void acquireLogin(String email) {
+        try {
+            loginLimiter.acquire(email);
+        } catch (TooManyAttemptsException ex) {
+            log.warn("Login blocked for {}", mask(email));
+            throw ex;
+        }
     }
 
     private AuthTokens tokensFor(IssuedRefreshToken refresh) {
