@@ -99,7 +99,7 @@ public class EquipmentService {
 
     @Transactional
     public void delete(UUID userId, UUID id) {
-        Equipment item = load(userId, id);
+        Equipment item = loadForUpdate(userId, id);
         events.publishEvent(new EquipmentDeleting(id, userId));
         handlerFor(item.getEquipmentType()).deleteDetails(item);
         equipment.deleteByIdAndUserId(id, userId);
@@ -114,11 +114,15 @@ public class EquipmentService {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void lockOwned(UUID userId, UUID id) {
-        equipment.findByIdAndUserIdForUpdate(id, userId).orElseThrow(EquipmentNotFoundException::new);
+        loadForUpdate(userId, id);
     }
 
     private Equipment load(UUID userId, UUID id) {
         return equipment.findByIdAndUserId(id, userId).orElseThrow(EquipmentNotFoundException::new);
+    }
+
+    private Equipment loadForUpdate(UUID userId, UUID id) {
+        return equipment.findByIdAndUserIdForUpdate(id, userId).orElseThrow(EquipmentNotFoundException::new);
     }
 
     private EquipmentDetails details(Equipment item) {
