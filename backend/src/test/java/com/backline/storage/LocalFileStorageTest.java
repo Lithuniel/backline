@@ -25,7 +25,7 @@ class LocalFileStorageTest extends FileStorageContractTest {
 
     @BeforeEach
     void setUp() {
-        storage = new LocalFileStorage(new StorageProperties(baseDir));
+        storage = new LocalFileStorage(new StorageProperties(baseDir.toString()));
     }
 
     @Override
@@ -68,7 +68,7 @@ class LocalFileStorageTest extends FileStorageContractTest {
     @Test
     @DisplayName("It requires a base directory")
     void testMissingBasePath() {
-        assertThrows(IllegalArgumentException.class, () -> new StorageProperties(null));
+        assertThrows(IllegalArgumentException.class, () -> new StorageProperties(" "));
     }
 
     private static List<Path> filesUnder(Path dir) throws IOException {
