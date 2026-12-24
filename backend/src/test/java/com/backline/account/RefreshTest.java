@@ -1,6 +1,8 @@
 package com.backline.account;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -11,9 +13,13 @@ import com.backline.support.AuthTestSupport.TestUser;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
+@ExtendWith(OutputCaptureExtension.class)
 class RefreshTest extends AbstractApiTest {
 
     @Test
@@ -44,6 +50,19 @@ class RefreshTest extends AbstractApiTest {
         refresh(rotated)
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("INVALID_REFRESH_TOKEN"));
+    }
+
+    @Test
+    @DisplayName("It logs a reused token without its value")
+    void testReuseLogged(CapturedOutput output) throws Exception {
+        TestUser user = AuthTestSupport.userWithToken(mvc, "reuse.log@backline.test");
+        refresh(user.refreshToken());
+
+        refresh(user.refreshToken()).andExpect(status().isUnauthorized());
+
+        assertTrue(output.getAll().contains("Refresh token reuse detected for user "));
+        assertFalse(output.getAll().contains(user.refreshToken()));
+        assertFalse(output.getAll().contains("reuse.log@backline.test"));
     }
 
     @Test
