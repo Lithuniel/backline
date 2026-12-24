@@ -16,6 +16,7 @@ import com.backline.equipment.domain.EquipmentDetails;
 import com.backline.equipment.domain.EquipmentType;
 import com.backline.equipment.domain.OwnershipStatus;
 import com.backline.equipment.repository.EquipmentRepository;
+import com.backline.equipment.service.exception.EquipmentLimitReachedException;
 import com.backline.equipment.service.exception.EquipmentNotFoundException;
 import com.backline.equipment.service.exception.InvalidEquipmentDetailsException;
 import com.backline.equipment.service.exception.InvalidStatusTransitionException;
@@ -41,6 +42,7 @@ class EquipmentServiceTest {
 
     private static final UUID USER = UUID.randomUUID();
     private static final UUID ID = UUID.randomUUID();
+    private static final int LIMIT = 3;
     private static final PageRequest PAGE = PageRequest.of(0, 20);
     private static final Instant NOW = Instant.parse("2026-06-15T10:00:00Z");
     private static final Clock CLOCK = Clock.fixed(NOW, ZoneOffset.UTC);
@@ -58,7 +60,8 @@ class EquipmentServiceTest {
     void setUp() {
         guitars = spy(new FakeHandler(Set.of(EquipmentType.ELECTRIC_GUITAR)));
         FakeHandler basses = new FakeHandler(Set.of(EquipmentType.BASS_GUITAR));
-        service = new EquipmentService(repository, List.of(guitars, basses), events, CLOCK);
+        service = new EquipmentService(
+                repository, List.of(guitars, basses), events, CLOCK, new EquipmentProperties(LIMIT));
     }
 
     @Test
@@ -69,6 +72,17 @@ class EquipmentServiceTest {
         assertThrows(
                 InvalidEquipmentDetailsException.class,
                 () -> service.create(USER, data(EquipmentType.ELECTRIC_GUITAR)));
+
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("It rejects new equipment over the limit of the account")
+    void testLimitReached() {
+        when(repository.countByUserId(USER)).thenReturn((long) LIMIT);
+
+        assertThrows(
+                EquipmentLimitReachedException.class, () -> service.create(USER, data(EquipmentType.ELECTRIC_GUITAR)));
 
         verify(repository, never()).save(any());
     }
