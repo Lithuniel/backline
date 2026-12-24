@@ -1,6 +1,7 @@
 package com.backline.common.web;
 
 import com.backline.common.error.ApiException;
+import com.backline.common.error.RetryLaterException;
 import com.backline.common.error.VersionConflictException;
 import java.util.List;
 import java.util.Map;
@@ -87,6 +88,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setTitle(ex.getStatus().getReasonPhrase());
         problem.setProperty("code", ex.getCode());
         return problem;
+    }
+
+    @ExceptionHandler(RetryLaterException.class)
+    public ResponseEntity<ProblemDetail> handleRetryLater(RetryLaterException ex) {
+        return ResponseEntity.status(ex.getStatus())
+                .header(
+                        HttpHeaders.RETRY_AFTER,
+                        String.valueOf(ex.getRetryAfter().toSeconds()))
+                .body(handleApiException(ex));
     }
 
     @ExceptionHandler(OptimisticLockingFailureException.class)
