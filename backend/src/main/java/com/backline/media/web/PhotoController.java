@@ -3,12 +3,14 @@ package com.backline.media.web;
 import com.backline.common.security.CurrentUser;
 import com.backline.media.service.PhotoFile;
 import com.backline.media.service.PhotoService;
+import com.backline.media.service.PhotoUploadSlots;
 import com.backline.media.web.dto.CaptionRequest;
 import com.backline.media.web.dto.PhotoOrderRequest;
 import com.backline.media.web.dto.PhotoResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
@@ -40,18 +42,20 @@ public class PhotoController {
 
     private final PhotoService service;
     private final CurrentUser currentUser;
+    private final PhotoUploadSlots uploadSlots;
 
-    public PhotoController(PhotoService service, CurrentUser currentUser) {
+    public PhotoController(PhotoService service, CurrentUser currentUser, PhotoUploadSlots uploadSlots) {
         this.service = service;
         this.currentUser = currentUser;
+        this.uploadSlots = uploadSlots;
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public PhotoResponse upload(@PathVariable UUID equipmentId, @RequestPart("file") MultipartFile file)
-            throws IOException {
+    public PhotoResponse upload(@PathVariable UUID equipmentId, @RequestPart("file") MultipartFile file) {
+        UUID userId = currentUser.id();
         return PhotoResponse.from(
-                service.upload(currentUser.id(), equipmentId, file.getOriginalFilename(), file.getBytes()));
+                uploadSlots.run(() -> service.upload(userId, equipmentId, file.getOriginalFilename(), read(file))));
     }
 
     @GetMapping
@@ -91,5 +95,13 @@ public class PhotoController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID equipmentId, @PathVariable UUID photoId) {
         service.delete(currentUser.id(), equipmentId, photoId);
+    }
+
+    private static byte[] read(MultipartFile file) {
+        try {
+            return file.getBytes();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 }
