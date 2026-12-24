@@ -8,7 +8,7 @@ Aplicación web para que un músico registre su equipo (guitarras y bajos primer
 
 ## Pila tecnológica
 
-- Java 25, Spring Boot 4.1
+- Java 25, Spring Boot 4.2
 - Spring Security (servidor de recursos OAuth2, JWT HS256)
 - Spring Data JPA, MySQL 8.4, Flyway
 - JUnit 5, MockMvc, Testcontainers, ArchUnit
@@ -34,6 +34,7 @@ Aplicación web para que un músico registre su equipo (guitarras y bajos primer
 
 | Variable                   | Descripción                                        | Ejemplo                 |
 | -------------------------- | -------------------------------------------------- | ----------------------- |
+| `DB_SSL_MODE`              | Cifrado con MySQL (`REQUIRED`, `VERIFY_IDENTITY`…) | `REQUIRED`              |
 | `JWT_SECRET`               | Clave HS256, mínimo 32 bytes en Base64             | (generada, ver abajo)   |
 | `JWT_ACCESS_TTL`           | Duración del access token                          | `15m`                   |
 | `JWT_REFRESH_TTL`          | Duración del refresh token                         | `14d`                   |
