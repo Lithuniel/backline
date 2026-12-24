@@ -1,0 +1,26 @@
+package com.backline.account.service;
+
+import com.backline.account.service.AttemptLimitProperties.Limit;
+import java.time.Clock;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@EnableConfigurationProperties(AttemptLimitProperties.class)
+public class AttemptLimitConfig {
+
+    @Bean
+    public AttemptLimiter loginLimiter(AttemptLimitProperties properties, Clock clock) {
+        return limiter(properties.login(), properties, clock);
+    }
+
+    @Bean
+    public AttemptLimiter registerLimiter(AttemptLimitProperties properties, Clock clock) {
+        return limiter(properties.register(), properties, clock);
+    }
+
+    private static AttemptLimiter limiter(Limit limit, AttemptLimitProperties properties, Clock clock) {
+        return new AttemptLimiter(limit.max(), limit.window(), properties.maxKeys(), clock);
+    }
+}
