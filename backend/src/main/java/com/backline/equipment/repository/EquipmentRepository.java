@@ -22,6 +22,8 @@ public interface EquipmentRepository extends Repository<Equipment, UUID> {
 
     Optional<Equipment> findByIdAndUserId(UUID id, UUID userId);
 
+    long countByUserId(UUID userId);
+
     boolean existsByIdAndUserId(UUID id, UUID userId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
