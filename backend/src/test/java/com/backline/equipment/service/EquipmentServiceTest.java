@@ -125,7 +125,7 @@ class EquipmentServiceTest {
     @DisplayName("It announces, then deletes details and equipment")
     void testDeleteOrder() {
         Equipment guitar = guitar();
-        when(repository.findByIdAndUserId(ID, USER)).thenReturn(Optional.of(guitar));
+        when(repository.findByIdAndUserIdForUpdate(ID, USER)).thenReturn(Optional.of(guitar));
 
         service.delete(USER, ID);
 
@@ -138,7 +138,7 @@ class EquipmentServiceTest {
     @Test
     @DisplayName("It does not publish anything for a missing equipment")
     void testDeleteMissing() {
-        when(repository.findByIdAndUserId(ID, USER)).thenReturn(Optional.empty());
+        when(repository.findByIdAndUserIdForUpdate(ID, USER)).thenReturn(Optional.empty());
 
         assertThrows(EquipmentNotFoundException.class, () -> service.delete(USER, ID));
 
