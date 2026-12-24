@@ -13,9 +13,11 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.UUID;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 public class RefreshTokenService {
 
@@ -62,6 +64,7 @@ public class RefreshTokenService {
     }
 
     private InvalidRefreshTokenException reuseDetected(UUID userId, Instant now) {
+        log.warn("Refresh token reuse detected for user {}", userId);
         tokens.revokeAllForUser(userId, now);
         return new InvalidRefreshTokenException();
     }
