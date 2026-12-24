@@ -9,6 +9,7 @@ import com.backline.equipment.domain.OwnershipStatus;
 import com.backline.equipment.domain.OwnershipTransitions;
 import com.backline.equipment.repository.EquipmentRepository;
 import com.backline.equipment.service.EquipmentResult.Warning;
+import com.backline.equipment.service.exception.EquipmentLimitReachedException;
 import com.backline.equipment.service.exception.EquipmentNotFoundException;
 import com.backline.equipment.service.exception.InvalidEquipmentDetailsException;
 import com.backline.equipment.service.exception.InvalidStatusTransitionException;
@@ -30,22 +31,28 @@ public class EquipmentService {
     private final List<EquipmentFamilyHandler> handlers;
     private final ApplicationEventPublisher events;
     private final Clock clock;
+    private final EquipmentProperties properties;
 
     public EquipmentService(
             EquipmentRepository equipment,
             List<EquipmentFamilyHandler> handlers,
             ApplicationEventPublisher events,
-            Clock clock) {
+            Clock clock,
+            EquipmentProperties properties) {
         this.equipment = equipment;
         this.handlers = handlers;
         this.events = events;
         this.clock = clock;
+        this.properties = properties;
     }
 
     @Transactional
     public EquipmentResult create(UUID userId, EquipmentData data) {
         EquipmentFamilyHandler handler = handlerFor(data.equipmentType());
         handler.validate(data);
+        if (equipment.countByUserId(userId) >= properties.maxPerUser()) {
+            throw new EquipmentLimitReachedException();
+        }
         List<Warning> warnings = warnings(userId, data, null);
         Equipment item = new Equipment(userId, data.equipmentType(), data.brand(), data.model());
         apply(item, data);
