@@ -36,4 +36,14 @@ class JwtPropertiesTest {
     void testMissingSecret() {
         assertThrows(IllegalArgumentException.class, () -> new JwtProperties(null, ACCESS, REFRESH));
     }
+
+    @Test
+    @DisplayName("It rejects the example secret without showing it")
+    void testExampleSecret() {
+        String secret = "change-me-to-a-random-secret-of-at-least-32-characters";
+        IllegalArgumentException ex =
+                assertThrows(IllegalArgumentException.class, () -> new JwtProperties(secret, ACCESS, REFRESH));
+
+        assertFalse(ex.getMessage().contains(secret));
+    }
 }
