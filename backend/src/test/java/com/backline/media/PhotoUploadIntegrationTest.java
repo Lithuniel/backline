@@ -8,10 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
+import com.backline.equipment.service.EquipmentService;
 import com.backline.media.domain.Photo;
 import com.backline.media.service.PhotoService;
 import com.backline.media.service.exception.PhotoLimitReachedException;
@@ -50,6 +52,9 @@ class PhotoUploadIntegrationTest extends AbstractMySqlIntegrationTest {
 
     @Autowired
     private PhotoService photoService;
+
+    @Autowired
+    private EquipmentService equipmentService;
 
     @MockitoSpyBean
     private FileStorage storage;
@@ -173,6 +178,38 @@ class PhotoUploadIntegrationTest extends AbstractMySqlIntegrationTest {
 
         assertEquals(1, results.stream().filter(Boolean::booleanValue).count());
         assertEquals(LIMIT, photoRows());
+    }
+
+    @Test
+    @DisplayName("It leaves no files when the equipment is deleted during an upload")
+    void testDeleteDuringUpload() throws Exception {
+        byte[] content = image("tiny.jpg");
+        CountDownLatch saving = new CountDownLatch(1);
+        CountDownLatch resume = new CountDownLatch(1);
+        doAnswer(call -> {
+                    saving.countDown();
+                    resume.await(30, TimeUnit.SECONDS);
+                    return call.callRealMethod();
+                })
+                .doCallRealMethod()
+                .when(storage)
+                .save(anyString(), any(), anyString(), anyLong());
+
+        try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
+            Future<Photo> upload =
+                    executor.submit(() -> photoService.upload(ownerId, equipmentId, "tele.jpg", content));
+            assertTrue(saving.await(30, TimeUnit.SECONDS));
+            Future<?> deletion = executor.submit(() -> equipmentService.delete(ownerId, equipmentId));
+            assertThrows(TimeoutException.class, () -> deletion.get(1, TimeUnit.SECONDS));
+            resume.countDown();
+            upload.get(30, TimeUnit.SECONDS);
+            deletion.get(30, TimeUnit.SECONDS);
+        }
+
+        List<String> keys = savedKeys();
+        assertEquals(0, photoRows());
+        assertFalse(storage.exists(keys.get(0)));
+        assertFalse(storage.exists(keys.get(1)));
     }
 
     private void insertPhoto(int sortOrder) {
