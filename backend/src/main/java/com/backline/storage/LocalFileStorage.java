@@ -28,7 +28,7 @@ public class LocalFileStorage implements FileStorage {
     private final Path baseDir;
 
     public LocalFileStorage(StorageProperties properties) {
-        this.baseDir = properties.basePath().toAbsolutePath().normalize();
+        this.baseDir = properties.directory();
         try {
             Files.createDirectories(baseDir);
         } catch (IOException e) {
