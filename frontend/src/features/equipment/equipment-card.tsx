@@ -1,4 +1,6 @@
+import Image from 'next/image';
 import Link from 'next/link';
+import { photoSrc } from '@/features/photos/photo-src';
 import { texts } from '@/shared/messages/texts';
 import { StatusBadge } from './status-badge';
 import type { EquipmentSummary } from './types';
@@ -15,11 +17,19 @@ export function EquipmentCard({ equipment }: { equipment: EquipmentSummary }) {
         href={`/equipment/${equipment.id}`}
         className="group flex h-full flex-col gap-2 rounded-card"
       >
-        <div
-          aria-hidden="true"
-          className="flex aspect-3/4 items-center justify-center rounded-card border border-line bg-muted text-sm text-ink-soft"
-        >
-          {texts.equipment.noPhotos}
+        <div className="relative flex aspect-3/4 items-center justify-center overflow-hidden rounded-card border border-line bg-muted text-sm text-ink-soft">
+          {equipment.coverPhotoId ? (
+            <Image
+              src={photoSrc(equipment.id, equipment.coverPhotoId, 'thumb')}
+              alt=""
+              fill
+              unoptimized
+              sizes="(min-width: 64rem) 20vw, (min-width: 40rem) 33vw, 50vw"
+              className="object-cover"
+            />
+          ) : (
+            <span aria-hidden="true">{texts.equipment.noPhotos}</span>
+          )}
         </div>
         <div className="flex flex-col gap-0.5 px-0.5">
           <span className="font-mono text-xs tracking-[0.12em] text-link uppercase">
