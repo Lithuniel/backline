@@ -3,11 +3,6 @@ import { defineConfig, devices } from '@playwright/test';
 const APP_PORT = 3100;
 const FAKE_BACKEND_PORT = 8099;
 
-/**
- * Browser tests of the session against the production build (`npm run build` first) and a fake
- * backend, so they run in CI without Java or MySQL. Ports apart from 3000 and 8080 to avoid
- * clashing with a local dev server.
- */
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
