@@ -9,6 +9,7 @@ const KNOWN_BRANDS = ['Fender', 'Gibson', 'Gretsch', 'Ibanez', 'PRS'];
 const refreshOwners = new Map();
 const accessOwners = new Map();
 const equipmentById = new Map();
+const photosByEquipment = new Map();
 let refreshCalls = 0;
 
 function sendJson(response, status, body) {
@@ -28,10 +29,29 @@ function issueTokens(email) {
   return { tokenType: 'Bearer', accessToken, expiresIn: 900, refreshToken };
 }
 
-async function readJson(request) {
-  let rawBody = '';
-  for await (const chunk of request) rawBody += chunk;
-  return rawBody ? JSON.parse(rawBody) : {};
+async function readRaw(request) {
+  const chunks = [];
+  for await (const chunk of request) chunks.push(chunk);
+  return Buffer.concat(chunks);
+}
+
+function isMultipart(request) {
+  return (request.headers['content-type'] ?? '').startsWith('multipart/form-data');
+}
+
+function fileFrom(request, raw) {
+  const match = /boundary=(?:"([^"]+)"|([^;]+))/.exec(request.headers['content-type'] ?? '');
+  const marker = `--${match?.[1] ?? match?.[2]}`;
+  const start = raw.indexOf(marker);
+  const headersEnd = raw.indexOf('\r\n\r\n', start);
+  const end = raw.indexOf(`\r\n${marker}`, headersEnd);
+  if (start === -1 || headersEnd === -1 || end === -1) return undefined;
+  const headers = raw.subarray(start, headersEnd).toString('utf8');
+  return {
+    bytes: raw.subarray(headersEnd + 4, end),
+    filename: /filename="([^"]*)"/.exec(headers)?.[1] ?? 'photo.jpg',
+    contentType: /content-type: *([^\r\n]+)/i.exec(headers)?.[1] ?? 'application/octet-stream',
+  };
 }
 
 function ownerOf(request) {
@@ -50,7 +70,7 @@ function summaryOf(equipment) {
     manufactureYear,
     ownershipStatus,
     createdAt,
-    coverPhotoId: null,
+    coverPhotoId: photosByEquipment.get(id)?.[0]?.id ?? null,
   };
 }
 
@@ -85,8 +105,75 @@ function publicView(equipment, warnings = []) {
 
 const MANUAL = { OWNED: ['STOLEN', 'LOST'], STOLEN: ['OWNED'], LOST: ['OWNED'] };
 
+function photoView(photo, index) {
+  const { id, originalFilename, contentType, sizeBytes, caption, createdAt } = photo;
+  return { id, originalFilename, contentType, sizeBytes, caption, sortOrder: index, createdAt };
+}
+
+function handlePhotos(request, url, body, raw, owner, response) {
+  const match = url.pathname.match(
+    /^\/api\/v1\/equipment\/([^/]+)\/photos(?:\/([^/]+))?(\/file)?$/,
+  );
+  const equipmentId = match?.[1];
+  const equipment = equipmentById.get(equipmentId);
+  if (!match || equipment?.owner !== owner) {
+    return sendProblem(response, 404, 'EQUIPMENT_NOT_FOUND');
+  }
+  const photos = photosByEquipment.get(equipmentId) ?? [];
+  photosByEquipment.set(equipmentId, photos);
+  const listView = () => photos.map(photoView);
+  const method = request.method;
+  const target = match[2];
+
+  if (method === 'GET' && !target) return sendJson(response, 200, listView());
+  if (method === 'POST' && !target) {
+    if (photos.length >= 15) return sendProblem(response, 409, 'PHOTO_LIMIT_REACHED');
+    const file = fileFrom(request, raw);
+    if (!file || !['image/jpeg', 'image/png'].includes(file.contentType)) {
+      return sendProblem(response, 415, 'UNSUPPORTED_IMAGE');
+    }
+    const photo = {
+      id: randomUUID(),
+      originalFilename: file.filename,
+      contentType: file.contentType,
+      sizeBytes: file.bytes.length,
+      caption: null,
+      createdAt: new Date().toISOString(),
+      bytes: Buffer.from(file.bytes),
+    };
+    photos.push(photo);
+    return sendJson(response, 201, photoView(photo, photos.length - 1));
+  }
+  if (method === 'PUT' && target === 'order') {
+    const ids = body.photoIds ?? [];
+    const same = ids.length === photos.length && photos.every((photo) => ids.includes(photo.id));
+    if (!same) return sendProblem(response, 400, 'INVALID_PHOTO_ORDER');
+    photos.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+    return sendJson(response, 200, listView());
+  }
+  const index = photos.findIndex((photo) => photo.id === target);
+  const photo = photos[index];
+  if (!photo) return sendProblem(response, 404, 'PHOTO_NOT_FOUND');
+  if (method === 'GET' && match[3]) {
+    response.writeHead(200, {
+      'Content-Type': photo.contentType,
+      'Content-Length': String(photo.bytes.length),
+    });
+    return response.end(photo.bytes);
+  }
+  if (method === 'PATCH' && !match[3]) {
+    photo.caption = body.caption ?? null;
+    return sendJson(response, 200, photoView(photo, index));
+  }
+  if (method === 'DELETE' && !match[3]) {
+    photos.splice(index, 1);
+    return sendJson(response, 204);
+  }
+  return sendProblem(response, 404, 'NOT_FOUND');
+}
+
 function handleEquipment(method, url, body, owner, response) {
-  const match = url.pathname.match(/^\/api\/v1\/equipment(?:\/([^/]+))?(\/status|\/photos)?$/);
+  const match = url.pathname.match(/^\/api\/v1\/equipment(?:\/([^/]+))?(\/status)?$/);
   const id = match?.[1];
   const equipment = id ? equipmentById.get(id) : undefined;
   if (id && equipment?.owner !== owner) return sendProblem(response, 404, 'EQUIPMENT_NOT_FOUND');
@@ -115,7 +202,6 @@ function handleEquipment(method, url, body, owner, response) {
     });
   }
   if (method === 'GET' && id && !match[2]) return sendJson(response, 200, publicView(equipment));
-  if (method === 'GET' && id && match[2] === '/photos') return sendJson(response, 200, []);
 
   if (method === 'POST' && !id) {
     const errors = validationErrors(body);
@@ -157,6 +243,7 @@ function handleEquipment(method, url, body, owner, response) {
   }
   if (method === 'DELETE' && id && !match[2]) {
     equipmentById.delete(id);
+    photosByEquipment.delete(id);
     return sendJson(response, 204);
   }
   return sendProblem(response, 404, 'NOT_FOUND');
@@ -206,6 +293,7 @@ const routes = {
   },
   'POST /__test/reset-equipment': (_body, response) => {
     equipmentById.clear();
+    photosByEquipment.clear();
     sendJson(response, 204);
   },
   'GET /__test/stats': (_body, response) => sendJson(response, 200, { refreshCalls }),
@@ -214,7 +302,8 @@ const routes = {
 createServer(async (request, response) => {
   const url = new URL(request.url, 'http://x');
   try {
-    const body = await readJson(request);
+    const raw = await readRaw(request);
+    const body = !isMultipart(request) && raw.length ? JSON.parse(raw.toString('utf8')) : {};
     const handleRoute = routes[`${request.method} ${url.pathname}`];
     if (handleRoute) return handleRoute(body, response);
 
@@ -231,6 +320,9 @@ createServer(async (request, response) => {
           200,
           KNOWN_BRANDS.filter((brand) => brand.toLowerCase().startsWith(q)),
         );
+      }
+      if (/^\/api\/v1\/equipment\/[^/]+\/photos(\/|$)/.test(url.pathname)) {
+        return handlePhotos(request, url, body, raw, owner, response);
       }
       return handleEquipment(request.method, url, body, owner, response);
     }
