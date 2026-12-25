@@ -11,7 +11,6 @@ export class ApiError extends Error {
   readonly fieldErrors: FieldErrors;
 
   constructor(code: string, status: number, fieldErrors: FieldErrors = {}) {
-    // Only the code and the status: the backend detail can contain personal data.
     super(`API error ${code} (${status})`);
     this.name = 'ApiError';
     this.code = code;
@@ -40,7 +39,6 @@ export async function toApiError(response: Response): Promise<ApiError> {
     return new ApiError(UNKNOWN_ERROR, response.status);
   }
 
-  // A Map, not an object literal: a field called "__proto__" must not touch any prototype.
   const fieldErrors = new Map<string, string>();
   for (const item of problem.data.errors ?? []) {
     const parsed = fieldErrorSchema.safeParse(item);
