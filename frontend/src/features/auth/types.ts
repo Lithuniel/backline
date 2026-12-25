@@ -1,7 +1,3 @@
-/**
- * Hand-written types of the authentication API (backend /api/v1/auth).
- */
-
 export type RegisterRequest = {
   email: string;
   password: string;
