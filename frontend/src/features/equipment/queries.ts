@@ -1,6 +1,8 @@
 import 'server-only';
 import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
+import { listPhotos } from '@/features/photos/photos-api';
+import type { Photo } from '@/features/photos/types';
 import { ApiError } from '@/shared/api/problem';
 import { getEquipment, listEquipment } from './equipment-api';
 import { type ListFilters, toEquipmentQuery } from './list-filters';
@@ -31,6 +33,14 @@ export const loadEquipment = cache(async (id: string): Promise<Equipment> => {
 export async function loadEquipmentPage(filters: ListFilters): Promise<Page<EquipmentSummary>> {
   try {
     return await listEquipment(toEquipmentQuery(filters));
+  } catch (error) {
+    return handleLoadError(error);
+  }
+}
+
+export async function loadEquipmentPhotos(id: string): Promise<Photo[]> {
+  try {
+    return await listPhotos(id);
   } catch (error) {
     return handleLoadError(error);
   }
