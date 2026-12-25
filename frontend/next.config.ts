@@ -1,6 +1,5 @@
 import type { NextConfig } from 'next';
 
-// Only directives that need no per-request nonce; the full script policy (CSP) arrives with APP-18.
 const contentSecurityPolicy = [
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -20,6 +19,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
+  },
+  experimental: {
+    proxyClientMaxBodySize: 11 * 1024 * 1024,
   },
   poweredByHeader: false,
   reactStrictMode: true,
