@@ -4,11 +4,10 @@ import { cache } from 'react';
 import { listPhotos } from '@/features/photos/photos-api';
 import type { Photo } from '@/features/photos/types';
 import { ApiError } from '@/shared/api/problem';
+import { SESSION_EXPIRED_PATH } from '@/shared/navigation/paths';
 import { getEquipment, listEquipment } from './equipment-api';
 import { type ListFilters, toEquipmentQuery } from './list-filters';
 import type { Equipment, EquipmentSummary, Page } from './types';
-
-export const SESSION_EXPIRED_PATH = '/session-expired';
 
 function handleLoadError(error: unknown): never {
   if (error instanceof ApiError) {
