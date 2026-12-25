@@ -30,7 +30,7 @@ function datum(label: string) {
 
 describe('EquipmentDetail', () => {
   test('It shows the data grouped, with the model as the page title', () => {
-    render(<EquipmentDetail equipment={equipment} actions={null} />);
+    render(<EquipmentDetail equipment={equipment} coverPhotoId={null} actions={null} />);
 
     expect(screen.getByRole('heading', { level: 1, name: 'Modern Eagle V' })).toBeInTheDocument();
     expect(datum('Tipo')).toHaveTextContent('Guitarra eléctrica');
@@ -42,7 +42,7 @@ describe('EquipmentDetail', () => {
   });
 
   test('It shows a missing serial number as not recorded, with a link to add it', () => {
-    render(<EquipmentDetail equipment={equipment} actions={null} />);
+    render(<EquipmentDetail equipment={equipment} coverPhotoId={null} actions={null} />);
 
     expect(datum('Año de fabricación')).toHaveTextContent('Sin registrar');
     expect(screen.getByRole('link', { name: 'Añadir' })).toHaveAttribute(
@@ -53,10 +53,32 @@ describe('EquipmentDetail', () => {
 
   test('It shows the serial number when there is one', () => {
     render(
-      <EquipmentDetail equipment={{ ...equipment, serialNumber: '24012345' }} actions={null} />,
+      <EquipmentDetail
+        equipment={{ ...equipment, serialNumber: '24012345' }}
+        coverPhotoId={null}
+        actions={null}
+      />,
     );
 
     expect(screen.getByText('24012345')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Añadir' })).toBeNull();
+  });
+
+  test('It shows the cover photo when there is one', () => {
+    const photoId = '9a8b7c6d-5e4f-4a3b-9c1d-0e9f8a7b6c5d';
+    render(<EquipmentDetail equipment={equipment} coverPhotoId={photoId} actions={null} />);
+
+    expect(screen.getByRole('img', { name: 'Foto de PRS Modern Eagle V' })).toHaveAttribute(
+      'src',
+      `/photos/${equipment.id}/${photoId}?size=full`,
+    );
+    expect(screen.queryByText('Sin fotos')).not.toBeInTheDocument();
+  });
+
+  test('It says there are no photos when there is no cover', () => {
+    render(<EquipmentDetail equipment={equipment} coverPhotoId={null} actions={null} />);
+
+    expect(screen.getByText('Sin fotos')).toBeInTheDocument();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 });
