@@ -19,6 +19,12 @@ describe('messageFor', () => {
     ['TOO_MANY_ATTEMPTS', 'Demasiados intentos. Espera un rato y vuelve a probar.'],
     ['SERVER_BUSY', 'El servidor está ocupado. Inténtalo en unos segundos.'],
     ['EQUIPMENT_LIMIT_REACHED', 'Has llegado al máximo de equipos de tu cuenta.'],
+    ['FILE_TOO_LARGE', 'La foto pesa demasiado. El máximo es 10 MB.'],
+    ['IMAGE_TOO_LARGE', 'La foto tiene demasiados píxeles. Prueba con una más pequeña.'],
+    ['UNSUPPORTED_IMAGE', 'Formato no admitido. Sube una foto JPEG o PNG.'],
+    ['PHOTO_LIMIT_REACHED', 'Este equipo ya tiene 15 fotos, el máximo permitido.'],
+    ['PHOTO_NOT_FOUND', 'Esta foto no existe o no es tuya.'],
+    ['INVALID_PHOTO_ORDER', 'Las fotos han cambiado en otra sesión. Recarga la página.'],
   ])('It maps %s to its Spanish message', (code, message) => {
     expect(messageFor(code)).toBe(message);
   });
