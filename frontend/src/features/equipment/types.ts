@@ -95,6 +95,7 @@ export type EquipmentSummary = {
   manufactureYear: number | null;
   ownershipStatus: OwnershipStatus;
   createdAt: string;
+  coverPhotoId: string | null;
 };
 
 export type Page<T> = {
