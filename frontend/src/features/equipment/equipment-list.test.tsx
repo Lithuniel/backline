@@ -12,6 +12,7 @@ function summary(overrides: Partial<EquipmentSummary> = {}): EquipmentSummary {
     manufactureYear: 2008,
     ownershipStatus: 'OWNED',
     createdAt: '2026-12-01T10:00:00Z',
+    coverPhotoId: null,
     ...overrides,
   };
 }
@@ -30,6 +31,28 @@ describe('EquipmentList', () => {
     expect(card).toHaveTextContent('Gibson Custom Shop');
     expect(card).toHaveTextContent('R9 1959 Les Paul Reissue');
     expect(card).toHaveTextContent('Eléctrica · 2008');
+  });
+
+  test('It shows the cover thumbnail of the equipment that has one', () => {
+    const photoId = '9a8b7c6d-5e4f-4a3b-9c1d-0e9f8a7b6c5d';
+    render(
+      <EquipmentList
+        page={pageOf([
+          summary({ id: 'a', coverPhotoId: photoId }),
+          summary({ id: 'b', coverPhotoId: null }),
+        ])}
+        filters={{ page: 1 }}
+      />,
+    );
+
+    const [withCover, withoutCover] = screen.getAllByRole('link');
+    expect(withCover?.querySelector('img')).toHaveAttribute(
+      'src',
+      `/photos/a/${photoId}?size=thumb`,
+    );
+    expect(withCover).not.toHaveTextContent('Sin fotos');
+    expect(withoutCover?.querySelector('img')).toBeNull();
+    expect(withoutCover).toHaveTextContent('Sin fotos');
   });
 
   test('It marks only the equipment that is not owned', () => {
