@@ -1,5 +1,7 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { photoSrc } from '@/features/photos/photo-src';
 import { texts } from '@/shared/messages/texts';
 import { StatusBadge } from './status-badge';
 import type { Equipment } from './types';
@@ -13,19 +15,32 @@ function Datum({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-type EquipmentDetailProps = { equipment: Equipment; actions: ReactNode };
+type EquipmentDetailProps = {
+  equipment: Equipment;
+  coverPhotoId: string | null;
+  actions: ReactNode;
+};
 
-export function EquipmentDetail({ equipment, actions }: EquipmentDetailProps) {
+export function EquipmentDetail({ equipment, coverPhotoId, actions }: EquipmentDetailProps) {
   const none = texts.equipment.notRecorded;
   const strings = equipment.stringDetails;
 
   return (
     <article className="flex flex-col gap-6 rounded-[1.375rem] border-[1.5px] border-ink bg-surface p-5 sm:flex-row sm:p-7">
-      <div
-        aria-hidden="true"
-        className="flex aspect-3/4 w-full max-w-70 items-center justify-center self-center rounded-card border border-line bg-muted text-sm text-ink-soft sm:self-start"
-      >
-        {texts.equipment.noPhotos}
+      <div className="relative flex aspect-3/4 w-full max-w-70 items-center justify-center self-center overflow-hidden rounded-card border border-line bg-muted text-sm text-ink-soft sm:self-start">
+        {coverPhotoId ? (
+          <Image
+            src={photoSrc(equipment.id, coverPhotoId, 'full')}
+            alt={texts.photos.coverAlt(`${equipment.brand} ${equipment.model}`)}
+            fill
+            unoptimized
+            loading="eager"
+            sizes="17.5rem"
+            className="object-cover"
+          />
+        ) : (
+          <span aria-hidden="true">{texts.equipment.noPhotos}</span>
+        )}
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-4">
