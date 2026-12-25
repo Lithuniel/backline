@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { backendFetch } from '@/shared/api/backend';
+import { backendFetch, backendStream, backendUpload } from '@/shared/api/backend';
 import { ApiError, NETWORK_ERROR, UNKNOWN_ERROR } from '@/shared/api/problem';
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -130,5 +130,107 @@ describe('backendFetch', () => {
     await backendFetch('/api/v1/things');
 
     expect(lastRequest().url.href).toBe('http://localhost:8080/api/v1/things');
+  });
+});
+
+describe('backendUpload', () => {
+  function photoForm(): FormData {
+    const form = new FormData();
+    form.append('file', new Blob(['jpeg'], { type: 'image/jpeg' }), 'photo.jpg');
+    return form;
+  }
+
+  test('It posts the form with the token and parses the JSON answer', async () => {
+    fetchMock.mockResolvedValue(Response.json({ id: 'p1' }, { status: 201 }));
+    const form = photoForm();
+
+    const result = await backendUpload<{ id: string }>(
+      '/api/v1/equipment/e1/photos',
+      form,
+      'abc.def.ghi',
+    );
+
+    expect(result).toEqual({ id: 'p1' });
+    const { url, init } = lastRequest();
+    const headers = new Headers(init.headers);
+    expect(url.href).toBe('http://backend.test:8080/api/v1/equipment/e1/photos');
+    expect(init.method).toBe('POST');
+    expect(init.body).toBe(form);
+    expect(init.redirect).toBe('error');
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(headers.get('Authorization')).toBe('Bearer abc.def.ghi');
+  });
+
+  test('It lets fetch set the multipart content type', async () => {
+    fetchMock.mockResolvedValue(Response.json({}, { status: 201 }));
+
+    await backendUpload('/api/v1/equipment/e1/photos', photoForm(), 'abc.def.ghi');
+
+    expect(new Headers(lastRequest().init.headers).has('Content-Type')).toBe(false);
+  });
+
+  test('It throws an ApiError with the backend code', async () => {
+    fetchMock.mockResolvedValue(Response.json({ code: 'SERVER_BUSY' }, { status: 503 }));
+
+    await expect(
+      backendUpload('/api/v1/equipment/e1/photos', photoForm(), 'abc.def.ghi'),
+    ).rejects.toMatchObject({ code: 'SERVER_BUSY', status: 503 });
+  });
+
+  test('It throws NETWORK_ERROR when the backend cannot be reached', async () => {
+    fetchMock.mockRejectedValue(new TypeError('fetch failed'));
+
+    await expect(
+      backendUpload('/api/v1/equipment/e1/photos', photoForm(), 'abc.def.ghi'),
+    ).rejects.toMatchObject({ code: NETWORK_ERROR });
+  });
+
+  test('It rejects a path outside /api/', async () => {
+    await expect(
+      backendUpload('//evil.example/api/v1', photoForm(), 'abc.def.ghi'),
+    ).rejects.toThrow('Backend path must start with /api/');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('backendStream', () => {
+  test('It returns the backend response without reading the body', async () => {
+    const answer = new Response('jpeg-bytes', { headers: { 'Content-Type': 'image/jpeg' } });
+    fetchMock.mockResolvedValue(answer);
+
+    const result = await backendStream('/api/v1/equipment/e1/photos/p1/file', 'abc.def.ghi');
+
+    expect(result).toBe(answer);
+    expect(result.bodyUsed).toBe(false);
+    const { url, init } = lastRequest();
+    expect(url.href).toBe('http://backend.test:8080/api/v1/equipment/e1/photos/p1/file');
+    expect(init.method).toBe('GET');
+    expect(init.cache).toBe('no-store');
+    expect(init.redirect).toBe('error');
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer abc.def.ghi');
+  });
+
+  test('It throws an ApiError when the photo is not found', async () => {
+    fetchMock.mockResolvedValue(Response.json({ code: 'PHOTO_NOT_FOUND' }, { status: 404 }));
+
+    await expect(
+      backendStream('/api/v1/equipment/e1/photos/p1/file', 'abc.def.ghi'),
+    ).rejects.toMatchObject({ code: 'PHOTO_NOT_FOUND', status: 404 });
+  });
+
+  test('It throws NETWORK_ERROR when the backend cannot be reached', async () => {
+    fetchMock.mockRejectedValue(new TypeError('fetch failed'));
+
+    await expect(
+      backendStream('/api/v1/equipment/e1/photos/p1/file', 'abc.def.ghi'),
+    ).rejects.toMatchObject({ code: NETWORK_ERROR });
+  });
+
+  test('It rejects a path outside /api/', async () => {
+    await expect(backendStream('https://evil.example/api/v1', 'abc.def.ghi')).rejects.toThrow(
+      'Backend path must start with /api/',
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
