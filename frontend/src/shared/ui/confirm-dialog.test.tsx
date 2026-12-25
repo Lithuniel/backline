@@ -83,6 +83,20 @@ describe('ConfirmDialog', () => {
     await waitFor(() => expect(action).toHaveBeenCalledTimes(1));
   });
 
+  test('It closes and gives the focus back when the action ends without leaving the page', async () => {
+    renderDialog(vi.fn().mockResolvedValue(undefined));
+    const trigger = screen.getByRole('button', { name: 'Cerrar sesión' });
+
+    await userEvent.click(trigger);
+    const confirm = Array.from(screen.getByRole('dialog').querySelectorAll('button')).find(
+      (button) => button.type === 'submit',
+    );
+    await userEvent.click(confirm!);
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(trigger).toHaveFocus();
+  });
+
   test('It can show a quieter trigger than the confirmation', () => {
     render(
       <ConfirmDialog
