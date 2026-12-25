@@ -36,18 +36,26 @@ export function ConfirmDialog({
   const [isOpen, setIsOpen] = useState(false);
   const triggerButtonRef = useRef<HTMLButtonElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
+  const wasOpenRef = useRef(false);
   const titleId = useId();
   const descriptionId = useId();
 
   useEffect(() => {
     if (isOpen) {
       cancelButtonRef.current?.focus();
+    } else if (wasOpenRef.current) {
+      triggerButtonRef.current?.focus();
     }
+    wasOpenRef.current = isOpen;
   }, [isOpen]);
 
   function closeDialog() {
     setIsOpen(false);
-    triggerButtonRef.current?.focus();
+  }
+
+  async function confirm(formData: FormData) {
+    await action(formData);
+    setIsOpen(false);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -98,7 +106,7 @@ export function ConfirmDialog({
               {description}
             </p>
             <form
-              action={action}
+              action={confirm}
               className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"
             >
               <Button ref={cancelButtonRef} variant="secondary" onClick={closeDialog}>
