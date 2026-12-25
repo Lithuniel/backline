@@ -47,6 +47,27 @@ describe('proxy · access', () => {
     expect(location(response)).toBe('/login?next=%2Fcuenta%3Ftab%3D1');
   });
 
+  test.each(['/photos/e1/p1', '/photos/e1'])(
+    'It answers 401 without session on %s instead of redirecting',
+    async (path) => {
+      const response = await proxy(request(path));
+
+      expect(response.status).toBe(401);
+      expect(location(response)).toBeNull();
+      expect(await response.json()).toEqual({ code: 'UNAUTHENTICATED' });
+    },
+  );
+
+  test('It lets a user with session open a photo', async () => {
+    expect(continues(await proxy(request('/photos/e1/p1', { cookie: ACCESS })))).toBe(true);
+  });
+
+  test('It does not treat a page that only starts like photos as a photo route', async () => {
+    const response = await proxy(request('/photosx'));
+
+    expect(response.status).toBe(307);
+  });
+
   test.each(['/login', '/register'])('It lets a visitor without session open %s', async (path) => {
     expect(continues(await proxy(request(path)))).toBe(true);
   });
