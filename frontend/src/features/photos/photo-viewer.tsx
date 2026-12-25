@@ -4,6 +4,7 @@ import Image from 'next/image';
 import {
   type FormEvent,
   type KeyboardEvent,
+  type TouchEvent,
   useEffect,
   useId,
   useRef,
@@ -23,6 +24,8 @@ import {
 import { movePhoto } from './photo-order';
 import { photoSrc } from './photo-src';
 import { MAX_CAPTION_LENGTH, type Photo } from './types';
+
+const SWIPE_DISTANCE = 50;
 
 type Feedback = { tone: 'success' | 'error'; text: string } | null;
 
@@ -78,6 +81,7 @@ export function PhotoViewer({ equipmentId, photos, photoId, onClose }: PhotoView
   const [pending, startTransition] = useTransition();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const titleId = useId();
 
   const index = photos.findIndex((photo) => photo.id === currentId);
@@ -97,6 +101,23 @@ export function PhotoViewer({ equipmentId, photos, photoId, onClose }: PhotoView
   }, [index]);
 
   useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, []);
+
+  useEffect(() => {
+    for (const neighbour of [photos[index - 1], photos[index + 1]]) {
+      if (neighbour) {
+        const preload = new window.Image();
+        preload.src = photoSrc(equipmentId, neighbour.id, 'full');
+      }
+    }
+  }, [equipmentId, photos, index]);
+
+  useEffect(() => {
     if (index === -1) {
       onClose(currentId);
     }
@@ -112,6 +133,26 @@ export function PhotoViewer({ equipmentId, photos, photoId, onClose }: PhotoView
       setCurrentId(next.id);
       setFeedback(null);
     }
+  }
+
+  function handleTouchStart(event: TouchEvent<HTMLDivElement>) {
+    const touch = event.touches[0];
+    touchStartRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+  }
+
+  function handleTouchEnd(event: TouchEvent<HTMLDivElement>) {
+    const start = touchStartRef.current;
+    const touch = event.changedTouches[0];
+    touchStartRef.current = null;
+    if (!start || !touch) {
+      return;
+    }
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) <= Math.abs(dy)) {
+      return;
+    }
+    show(dx < 0 ? index + 1 : index - 1);
   }
 
   function run(action: () => Promise<PhotoActionResult>, success: string) {
@@ -143,7 +184,10 @@ export function PhotoViewer({ equipmentId, photos, photoId, onClose }: PhotoView
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.defaultPrevented) {
+    const inOtherDialog =
+      event.target instanceof Element &&
+      event.target.closest('[role="dialog"]') !== event.currentTarget;
+    if (event.defaultPrevented || inOtherDialog) {
       return;
     }
     if (event.key === 'Escape') {
@@ -196,7 +240,11 @@ export function PhotoViewer({ equipmentId, photos, photoId, onClose }: PhotoView
           </Button>
         </div>
 
-        <div className="relative h-[55vh] w-full overflow-hidden rounded-control bg-muted">
+        <div
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="relative h-[55vh] w-full touch-pan-y overflow-hidden rounded-control bg-muted"
+        >
           <Image
             src={photoSrc(equipmentId, photo.id, 'full')}
             alt={texts.photos.alt(position, photo.caption)}
