@@ -8,8 +8,12 @@ const EQUIPMENT_PATH = '/api/v1/equipment';
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SIZES = new Set(['thumb', 'full']);
 
+export function isUuid(id: string): boolean {
+  return UUID_PATTERN.test(id);
+}
+
 function requireUuid(id: string, code: string): string {
-  if (!UUID_PATTERN.test(id)) {
+  if (!isUuid(id)) {
     throw new ApiError(code, 404);
   }
   return id;
@@ -19,15 +23,17 @@ export function photosBackendPath(equipmentId: string): string {
   return `${EQUIPMENT_PATH}/${requireUuid(equipmentId, 'EQUIPMENT_NOT_FOUND')}/photos`;
 }
 
+export function photoBackendPath(equipmentId: string, photoId: string): string {
+  return `${photosBackendPath(equipmentId)}/${requireUuid(photoId, 'PHOTO_NOT_FOUND')}`;
+}
+
 export function photoFileBackendPath(
   equipmentId: string,
   photoId: string,
   size: string | null,
 ): string {
-  const photos = photosBackendPath(equipmentId);
-  const id = requireUuid(photoId, 'PHOTO_NOT_FOUND');
   const safeSize = size !== null && SIZES.has(size) ? size : 'full';
-  return `${photos}/${id}/file?size=${safeSize}`;
+  return `${photoBackendPath(equipmentId, photoId)}/file?size=${safeSize}`;
 }
 
 export function errorResponse(error: unknown): NextResponse {
