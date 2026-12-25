@@ -82,11 +82,7 @@ export async function logoutAction(): Promise<void> {
   const store = await cookies();
   const refreshToken = readRefreshToken(store);
   if (refreshToken) {
-    try {
-      await logout(refreshToken);
-    } catch {
-      // The session is closed in this browser anyway; the token expires on its own in the backend.
-    }
+    await logout(refreshToken).catch(() => undefined);
   }
   clearSession(store);
   redirect(LOGIN_PATH);
