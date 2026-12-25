@@ -42,7 +42,16 @@ function ownerOf(request) {
 function summaryOf(equipment) {
   const { id, equipmentType, brand, model, manufactureYear, ownershipStatus, createdAt } =
     equipment;
-  return { id, equipmentType, brand, model, manufactureYear, ownershipStatus, createdAt };
+  return {
+    id,
+    equipmentType,
+    brand,
+    model,
+    manufactureYear,
+    ownershipStatus,
+    createdAt,
+    coverPhotoId: null,
+  };
 }
 
 function validationErrors(body) {
@@ -77,7 +86,7 @@ function publicView(equipment, warnings = []) {
 const MANUAL = { OWNED: ['STOLEN', 'LOST'], STOLEN: ['OWNED'], LOST: ['OWNED'] };
 
 function handleEquipment(method, url, body, owner, response) {
-  const match = url.pathname.match(/^\/api\/v1\/equipment(?:\/([^/]+))?(\/status)?$/);
+  const match = url.pathname.match(/^\/api\/v1\/equipment(?:\/([^/]+))?(\/status|\/photos)?$/);
   const id = match?.[1];
   const equipment = id ? equipmentById.get(id) : undefined;
   if (id && equipment?.owner !== owner) return sendProblem(response, 404, 'EQUIPMENT_NOT_FOUND');
@@ -106,6 +115,7 @@ function handleEquipment(method, url, body, owner, response) {
     });
   }
   if (method === 'GET' && id && !match[2]) return sendJson(response, 200, publicView(equipment));
+  if (method === 'GET' && id && match[2] === '/photos') return sendJson(response, 200, []);
 
   if (method === 'POST' && !id) {
     const errors = validationErrors(body);
@@ -137,7 +147,7 @@ function handleEquipment(method, url, body, owner, response) {
     });
     return sendJson(response, 200, publicView(equipment, warnings));
   }
-  if (method === 'PATCH' && id && match[2]) {
+  if (method === 'PATCH' && id && match[2] === '/status') {
     if (body.version !== equipment.version) return sendProblem(response, 409, 'VERSION_CONFLICT');
     if (!MANUAL[equipment.ownershipStatus]?.includes(body.status)) {
       return sendProblem(response, 409, 'INVALID_STATUS_TRANSITION');
