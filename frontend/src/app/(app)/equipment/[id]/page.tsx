@@ -2,11 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { EquipmentActions } from '@/features/equipment/equipment-actions';
 import { EquipmentDetail } from '@/features/equipment/equipment-detail';
-import { loadEquipment } from '@/features/equipment/queries';
+import { loadEquipment, loadEquipmentPhotos } from '@/features/equipment/queries';
 import { EQUIPMENT_WARNINGS } from '@/features/equipment/types';
+import { PhotoGallery } from '@/features/photos/photo-gallery';
+import { PhotoUploader } from '@/features/photos/photo-uploader';
 import { messageFor } from '@/shared/messages/errors';
 import { texts } from '@/shared/messages/texts';
 import { Alert } from '@/shared/ui/alert';
+import { Card } from '@/shared/ui/card';
 import type { SearchParams } from '@/features/equipment/list-filters';
 
 const STATUS_ERRORS = ['VERSION_CONFLICT', 'INVALID_STATUS_TRANSITION', 'EQUIPMENT_NOT_FOUND'];
@@ -26,7 +29,8 @@ export async function generateMetadata({ params }: EquipmentPageProps): Promise<
 }
 
 export default async function EquipmentPage({ params, searchParams }: EquipmentPageProps) {
-  const equipment = await loadEquipment((await params).id);
+  const { id } = await params;
+  const [equipment, photos] = await Promise.all([loadEquipment(id), loadEquipmentPhotos(id)]);
   const query = await searchParams;
   const warnings = EQUIPMENT_WARNINGS.filter((warning) => all(query.warning).includes(warning));
   const error = STATUS_ERRORS.find((code) => code === query.error);
@@ -43,7 +47,18 @@ export default async function EquipmentPage({ params, searchParams }: EquipmentP
         </Alert>
       ))}
       {error && <Alert tone="error">{messageFor(error)}</Alert>}
-      <EquipmentDetail equipment={equipment} actions={<EquipmentActions equipment={equipment} />} />
+      <EquipmentDetail
+        equipment={equipment}
+        coverPhotoId={photos[0]?.id ?? null}
+        actions={<EquipmentActions equipment={equipment} />}
+      />
+      <Card aria-labelledby="photos-title" className="flex flex-col gap-4">
+        <h2 id="photos-title" className="text-xl font-bold text-ink">
+          {texts.photos.title}
+        </h2>
+        <PhotoUploader equipmentId={equipment.id} photoCount={photos.length} />
+        <PhotoGallery equipmentId={equipment.id} photos={photos} />
+      </Card>
     </div>
   );
 }
