@@ -2,7 +2,12 @@
 import { notFound, redirect } from 'next/navigation';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { getEquipment, listEquipment } from '@/features/equipment/equipment-api';
-import { loadEquipment, loadEquipmentPage } from '@/features/equipment/queries';
+import {
+  loadEquipment,
+  loadEquipmentPage,
+  loadEquipmentPhotos,
+} from '@/features/equipment/queries';
+import { listPhotos } from '@/features/photos/photos-api';
 import { ApiError } from '@/shared/api/problem';
 
 vi.mock('next/navigation', () => ({
@@ -17,12 +22,14 @@ vi.mock('@/features/equipment/equipment-api', () => ({
   getEquipment: vi.fn(),
   listEquipment: vi.fn(),
 }));
+vi.mock('@/features/photos/photos-api', () => ({ listPhotos: vi.fn() }));
 
 const ID = '0192f5a4-7c1e-7a3b-9d2e-5f6a7b8c9d0e';
 
 beforeEach(() => {
   vi.mocked(getEquipment).mockReset();
   vi.mocked(listEquipment).mockReset();
+  vi.mocked(listPhotos).mockReset();
   vi.mocked(notFound).mockClear();
   vi.mocked(redirect).mockClear();
 });
@@ -67,5 +74,26 @@ describe('loadEquipmentPage', () => {
       page: 1,
       size: 20,
     });
+  });
+});
+
+describe('loadEquipmentPhotos', () => {
+  test('It returns the photos of the equipment', async () => {
+    vi.mocked(listPhotos).mockResolvedValue([]);
+
+    await expect(loadEquipmentPhotos(ID)).resolves.toEqual([]);
+    expect(listPhotos).toHaveBeenCalledWith(ID);
+  });
+
+  test('It shows "not found" when the equipment is gone', async () => {
+    vi.mocked(listPhotos).mockRejectedValue(new ApiError('EQUIPMENT_NOT_FOUND', 404));
+
+    await expect(loadEquipmentPhotos(ID)).rejects.toThrow('NEXT_NOT_FOUND');
+  });
+
+  test('It sends a rejected session to the expiry route', async () => {
+    vi.mocked(listPhotos).mockRejectedValue(new ApiError('UNAUTHENTICATED', 401));
+
+    await expect(loadEquipmentPhotos(ID)).rejects.toThrow('NEXT_REDIRECT /session-expired');
   });
 });
