@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
@@ -72,6 +72,58 @@ describe('PhotoViewer', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Foto anterior' }));
     expect(screen.getByRole('dialog', { name: 'Foto 1 de 3' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Foto anterior' })).toBeDisabled();
+  });
+
+  test('It goes to the next and previous photo with a horizontal swipe', () => {
+    renderViewer('b');
+    const area = screen.getByRole('img').parentElement as HTMLElement;
+
+    fireEvent.touchStart(area, { touches: [{ clientX: 300, clientY: 200 }] });
+    fireEvent.touchEnd(area, { changedTouches: [{ clientX: 100, clientY: 210 }] });
+    expect(screen.getByRole('dialog', { name: 'Foto 3 de 3' })).toBeInTheDocument();
+
+    fireEvent.touchStart(area, { touches: [{ clientX: 100, clientY: 200 }] });
+    fireEvent.touchEnd(area, { changedTouches: [{ clientX: 300, clientY: 190 }] });
+    expect(screen.getByRole('dialog', { name: 'Foto 2 de 3' })).toBeInTheDocument();
+  });
+
+  test('It ignores short and vertical swipes', () => {
+    renderViewer('b');
+    const area = screen.getByRole('img').parentElement as HTMLElement;
+
+    fireEvent.touchStart(area, { touches: [{ clientX: 300, clientY: 200 }] });
+    fireEvent.touchEnd(area, { changedTouches: [{ clientX: 270, clientY: 200 }] });
+    fireEvent.touchStart(area, { touches: [{ clientX: 300, clientY: 100 }] });
+    fireEvent.touchEnd(area, { changedTouches: [{ clientX: 200, clientY: 400 }] });
+
+    expect(screen.getByRole('dialog', { name: 'Foto 2 de 3' })).toBeInTheDocument();
+  });
+
+  test('It loads the neighbour photos in advance', () => {
+    const loaded: string[] = [];
+    vi.stubGlobal(
+      'Image',
+      class {
+        set src(value: string) {
+          loaded.push(value);
+        }
+      },
+    );
+
+    renderViewer('b');
+
+    expect(loaded).toEqual([
+      `/photos/${EQUIPMENT}/a?size=full`,
+      `/photos/${EQUIPMENT}/c?size=full`,
+    ]);
+  });
+
+  test('It stops the page behind from scrolling while it is open', () => {
+    const { unmount } = renderViewer('b');
+
+    expect(document.body.style.overflow).toBe('hidden');
+    unmount();
+    expect(document.body.style.overflow).toBe('');
   });
 
   test('It closes with Escape and with the close button, saying which photo was shown', async () => {
@@ -172,6 +224,20 @@ describe('PhotoViewer', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledWith('b'));
   });
 
+  test('It closes the confirmation and shows the error when the deletion fails', async () => {
+    vi.mocked(deletePhotoAction).mockResolvedValue({ ok: false, message: 'Algo ha fallado.' });
+    const { onClose } = renderViewer('b');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Borrar foto' }));
+    const confirm = screen.getByRole('dialog', { name: '¿Borrar esta foto?' });
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Borrar foto' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Algo ha fallado.');
+    expect(screen.queryByRole('dialog', { name: '¿Borrar esta foto?' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Borrar foto' })).toHaveFocus();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   test('It closes only the confirmation with Escape', async () => {
     const { onClose } = renderViewer('b');
 
@@ -181,6 +247,17 @@ describe('PhotoViewer', () => {
     expect(screen.queryByRole('dialog', { name: '¿Borrar esta foto?' })).not.toBeInTheDocument();
     expect(screen.getByRole('dialog', { name: 'Foto 2 de 3' })).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  test('It does not change the photo with the arrow keys while the deletion is being confirmed', async () => {
+    renderViewer('b');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Borrar foto' }));
+    await userEvent.keyboard('{ArrowRight}');
+    const confirm = screen.getByRole('dialog', { name: '¿Borrar esta foto?' });
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Borrar foto' }));
+
+    await waitFor(() => expect(deletePhotoAction).toHaveBeenCalledWith(EQUIPMENT, 'b'));
   });
 
   test('It closes when the photo shown is no longer in the list', async () => {
