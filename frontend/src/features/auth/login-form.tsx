@@ -13,7 +13,6 @@ export function LoginForm({ next }: { next?: string }) {
   const [state, formAction, isPending] = useActionState(loginAction, initialState);
 
   return (
-    // noValidate: the Spanish messages come from the same validation as the server, not from the browser.
     <form action={formAction} noValidate className="flex flex-col gap-4">
       {state.message && <Alert tone="error">{state.message}</Alert>}
       {next && <input type="hidden" name="next" value={next} />}
