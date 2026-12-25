@@ -1,6 +1,5 @@
 // @vitest-environment node
 import { cookies } from 'next/headers';
-import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { GET } from '@/app/session-expired/route';
 import { listEquipment } from '@/features/equipment/equipment-api';
@@ -10,7 +9,6 @@ vi.mock('next/headers', () => ({ cookies: vi.fn() }));
 vi.mock('@/features/equipment/equipment-api', () => ({ listEquipment: vi.fn() }));
 
 const setCookie = vi.fn();
-const request = new NextRequest('http://localhost:3000/session-expired');
 
 beforeEach(() => {
   setCookie.mockReset();
@@ -24,9 +22,9 @@ describe('GET /session-expired', () => {
   test('It clears the session and goes to login when the backend rejects the token', async () => {
     vi.mocked(listEquipment).mockRejectedValue(new ApiError('UNAUTHENTICATED', 401));
 
-    const response = await GET(request);
+    const response = await GET();
 
-    expect(response.headers.get('location')).toBe('http://localhost:3000/login');
+    expect(response.headers.get('location')).toBe('/login');
     expect(setCookie).toHaveBeenCalledTimes(2);
   });
 
@@ -39,18 +37,18 @@ describe('GET /session-expired', () => {
       totalPages: 0,
     });
 
-    const response = await GET(request);
+    const response = await GET();
 
-    expect(response.headers.get('location')).toBe('http://localhost:3000/');
+    expect(response.headers.get('location')).toBe('/');
     expect(setCookie).not.toHaveBeenCalled();
   });
 
   test('It keeps the session when the backend cannot be reached', async () => {
     vi.mocked(listEquipment).mockRejectedValue(networkError());
 
-    const response = await GET(request);
+    const response = await GET();
 
-    expect(response.headers.get('location')).toBe('http://localhost:3000/');
+    expect(response.headers.get('location')).toBe('/');
     expect(setCookie).not.toHaveBeenCalled();
   });
 });
