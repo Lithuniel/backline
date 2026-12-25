@@ -1,14 +1,13 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { type ChangeEvent, useState } from 'react';
+import { type ChangeEvent, useState, useTransition } from 'react';
 import { messageFor } from '@/shared/messages/errors';
 import { texts } from '@/shared/messages/texts';
+import { SESSION_EXPIRED_PATH } from '@/shared/navigation/paths';
 import { prepareImage, UnreadableImageError } from './resize-image';
 import { MAX_PHOTOS } from './types';
 import { uploadPhoto } from './upload-photo';
-
-const SESSION_EXPIRED_PATH = '/session-expired';
 
 type ItemState =
   | { kind: 'waiting' }
@@ -50,10 +49,11 @@ export function PhotoUploader({
   const [items, setItems] = useState<Item[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [refreshing, startRefresh] = useTransition();
 
   const free = Math.max(0, MAX_PHOTOS - photoCount);
   const full = free === 0;
-  const disabled = full || busy;
+  const disabled = full || busy || refreshing;
 
   function update(key: string, state: ItemState) {
     setItems((current) => current.map((item) => (item.key === key ? { ...item, state } : item)));
@@ -101,7 +101,7 @@ export function PhotoUploader({
       setBusy(false);
     }
     if (uploaded > 0) {
-      router.refresh();
+      startRefresh(() => router.refresh());
     }
   }
 
