@@ -3,7 +3,9 @@ import { describe, expect, test } from 'vitest';
 import nextConfig from '../../../next.config';
 import {
   errorResponse,
+  isUuid,
   MAX_UPLOAD_BYTES,
+  photoBackendPath,
   photoFileBackendPath,
   photosBackendPath,
 } from '@/features/photos/photo-routes';
@@ -25,6 +27,31 @@ describe('photosBackendPath', () => {
       );
     },
   );
+});
+
+describe('isUuid', () => {
+  test('It accepts a UUID in any case', () => {
+    expect(isUuid(PHOTO)).toBe(true);
+    expect(isUuid(PHOTO.toUpperCase())).toBe(true);
+  });
+
+  test.each(['', 'order', `${PHOTO}x`, ` ${PHOTO}`])('It rejects %s', (id) => {
+    expect(isUuid(id)).toBe(false);
+  });
+});
+
+describe('photoBackendPath', () => {
+  test('It builds the path of one photo', () => {
+    expect(photoBackendPath(EQUIPMENT, PHOTO)).toBe(
+      `/api/v1/equipment/${EQUIPMENT}/photos/${PHOTO}`,
+    );
+  });
+
+  test('It rejects an invalid photo id', () => {
+    expect(() => photoBackendPath(EQUIPMENT, '../order')).toThrow(
+      expect.objectContaining({ code: 'PHOTO_NOT_FOUND', status: 404 }),
+    );
+  });
 });
 
 describe('photoFileBackendPath', () => {
