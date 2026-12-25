@@ -1,9 +1,23 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import type { DragEndEvent } from '@dnd-kit/core';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, test, vi } from 'vitest';
-import { deletePhotoAction } from '@/features/photos/actions';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { deletePhotoAction, reorderPhotosAction } from '@/features/photos/actions';
 import { PhotoGallery } from '@/features/photos/photo-gallery';
 import type { Photo } from '@/features/photos/types';
+
+let dragEnd: ((event: DragEndEvent) => void) | undefined;
+
+vi.mock('@dnd-kit/core', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@dnd-kit/core')>();
+  return {
+    ...original,
+    DndContext: (props: Parameters<typeof original.DndContext>[0]) => {
+      dragEnd = props.onDragEnd;
+      return <original.DndContext {...props} />;
+    },
+  };
+});
 
 vi.mock('@/features/photos/actions', () => ({
   changeCaptionAction: vi.fn(),
@@ -26,6 +40,25 @@ function photo(id: string, sortOrder: number): Photo {
 }
 
 const PHOTOS = [photo('a', 0), photo('b', 1)];
+const THREE = [photo('a', 0), photo('b', 1), photo('c', 2)];
+
+function drop(active: string, over: string | null) {
+  act(() => {
+    dragEnd?.({ active: { id: active }, over: over ? { id: over } : null } as DragEndEvent);
+  });
+}
+
+function shownOrder(): string[] {
+  return screen
+    .getAllByRole('listitem')
+    .map(
+      (item) => item.querySelector('img')?.getAttribute('src')?.split('/')[3]?.split('?')[0] ?? '',
+    );
+}
+
+beforeEach(() => {
+  vi.mocked(reorderPhotosAction).mockReset().mockResolvedValue({ ok: true });
+});
 
 describe('PhotoGallery', () => {
   test('It says so when the equipment has no photos', () => {
@@ -94,5 +127,70 @@ describe('PhotoGallery', () => {
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(screen.getByRole('button', { name: 'Abrir foto 2' })).toHaveFocus();
+  });
+
+  test('It explains how to reorder by dragging', () => {
+    render(<PhotoGallery equipmentId={EQUIPMENT} photos={PHOTOS} />);
+
+    expect(
+      screen.getByText('Mantén pulsada una foto y arrástrala para cambiar el orden.'),
+    ).toBeInTheDocument();
+  });
+
+  test('It does not explain how to reorder a single photo', () => {
+    render(<PhotoGallery equipmentId={EQUIPMENT} photos={[photo('a', 0)]} />);
+
+    expect(screen.queryByText(/arrástrala/)).not.toBeInTheDocument();
+  });
+
+  test('It saves the new order when a photo is dropped on another one', async () => {
+    render(<PhotoGallery equipmentId={EQUIPMENT} photos={THREE} />);
+
+    drop('c', 'a');
+
+    expect(shownOrder()).toEqual(['c', 'a', 'b']);
+    await waitFor(() =>
+      expect(reorderPhotosAction).toHaveBeenCalledWith(EQUIPMENT, ['c', 'a', 'b']),
+    );
+    expect(
+      within(screen.getAllByRole('listitem')[0] as HTMLElement).getByText('Portada'),
+    ).toBeInTheDocument();
+  });
+
+  test('It does nothing when a photo is dropped on itself or outside', () => {
+    render(<PhotoGallery equipmentId={EQUIPMENT} photos={THREE} />);
+
+    drop('b', 'b');
+    drop('b', null);
+
+    expect(shownOrder()).toEqual(['a', 'b', 'c']);
+    expect(reorderPhotosAction).not.toHaveBeenCalled();
+  });
+
+  test('It puts the photos back and shows the error when the order cannot be saved', async () => {
+    vi.mocked(reorderPhotosAction).mockResolvedValue({
+      ok: false,
+      message: 'Las fotos han cambiado en otra sesión. Recarga la página.',
+    });
+    render(<PhotoGallery equipmentId={EQUIPMENT} photos={THREE} />);
+
+    drop('c', 'a');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Las fotos han cambiado');
+    expect(shownOrder()).toEqual(['a', 'b', 'c']);
+  });
+
+  test('It shows the order that arrives from the server', () => {
+    const { rerender } = render(<PhotoGallery equipmentId={EQUIPMENT} photos={THREE} />);
+
+    drop('c', 'a');
+    rerender(
+      <PhotoGallery
+        equipmentId={EQUIPMENT}
+        photos={[photo('b', 0), photo('a', 1), photo('c', 2)]}
+      />,
+    );
+
+    expect(shownOrder()).toEqual(['b', 'a', 'c']);
   });
 });
