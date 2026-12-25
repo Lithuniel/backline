@@ -2,7 +2,6 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import type { TokenResponse } from './types';
 
-/** Same lifetime as the backend refresh token (ADR-1, JWT_REFRESH_TTL = 14 days). */
 export const REFRESH_MAX_AGE_SECONDS = 14 * 24 * 60 * 60;
 
 const ACCESS_EXPIRY_MARGIN_SECONDS = 30;
