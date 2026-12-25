@@ -13,6 +13,7 @@ import { safeNextPath } from '@/shared/navigation/safe-path';
 const LOGIN_PATH = '/login';
 const AUTH_PAGES = new Set([LOGIN_PATH, '/register']);
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+const PHOTO_ROUTES_PREFIX = '/photos/';
 
 function isCrossOriginWrite(request: NextRequest): boolean {
   if (SAFE_METHODS.has(request.method)) {
@@ -22,7 +23,6 @@ function isCrossOriginWrite(request: NextRequest): boolean {
   if (!origin) {
     return true;
   }
-  // Behind several proxies the header is a list ("public, internal"): the first one is the public host.
   const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
   const host = forwardedHost || request.headers.get('host');
   try {
@@ -61,7 +61,9 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const onAuthPage = AUTH_PAGES.has(pathname);
 
   let response: NextResponse;
-  if (!authenticated && !onAuthPage) {
+  if (!authenticated && pathname.startsWith(PHOTO_ROUTES_PREFIX)) {
+    response = NextResponse.json({ code: 'UNAUTHENTICATED' }, { status: 401 });
+  } else if (!authenticated && !onAuthPage) {
     const login = new URL(LOGIN_PATH, request.url);
     login.searchParams.set('next', `${pathname}${search}`);
     response = NextResponse.redirect(login);
