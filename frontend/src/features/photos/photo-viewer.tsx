@@ -34,6 +34,7 @@ type PhotoViewerProps = {
   photos: Photo[];
   photoId: string;
   onClose: (photoId: string) => void;
+  readOnly?: boolean;
 };
 
 function CaptionForm({
@@ -75,7 +76,13 @@ function CaptionForm({
   );
 }
 
-export function PhotoViewer({ equipmentId, photos, photoId, onClose }: PhotoViewerProps) {
+export function PhotoViewer({
+  equipmentId,
+  photos,
+  photoId,
+  onClose,
+  readOnly = false,
+}: PhotoViewerProps) {
   const [currentId, setCurrentId] = useState(photoId);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [pending, startTransition] = useTransition();
@@ -266,36 +273,50 @@ export function PhotoViewer({ equipmentId, photos, photoId, onClose }: PhotoView
 
         {feedback && <Alert tone={feedback.tone}>{feedback.text}</Alert>}
 
-        <CaptionForm
-          key={photo.id}
-          photo={photo}
-          pending={pending}
-          onSave={(caption) =>
-            run(
-              () => changeCaptionAction(equipmentId, photo.id, caption),
-              texts.photos.captionSaved,
-            )
-          }
-        />
+        {readOnly ? (
+          photo.caption && <p className="wrap-break-word text-ink">{photo.caption}</p>
+        ) : (
+          <>
+            <CaptionForm
+              key={photo.id}
+              photo={photo}
+              pending={pending}
+              onSave={(caption) =>
+                run(
+                  () => changeCaptionAction(equipmentId, photo.id, caption),
+                  texts.photos.captionSaved,
+                )
+              }
+            />
 
-        <div className="flex flex-wrap gap-3">
-          <Button variant="secondary" disabled={isFirst || pending} onClick={() => move(index - 1)}>
-            {texts.photos.moveBefore}
-          </Button>
-          <Button variant="secondary" disabled={isLast || pending} onClick={() => move(index + 1)}>
-            {texts.photos.moveAfter}
-          </Button>
-          <Button variant="secondary" disabled={isFirst || pending} onClick={() => move(0)}>
-            {texts.photos.makeCover}
-          </Button>
-          <ConfirmDialog
-            triggerLabel={texts.photos.delete}
-            title={texts.photos.deleteTitle}
-            description={texts.photos.deleteBody}
-            confirmLabel={texts.photos.deleteConfirm}
-            action={remove}
-          />
-        </div>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                variant="secondary"
+                disabled={isFirst || pending}
+                onClick={() => move(index - 1)}
+              >
+                {texts.photos.moveBefore}
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={isLast || pending}
+                onClick={() => move(index + 1)}
+              >
+                {texts.photos.moveAfter}
+              </Button>
+              <Button variant="secondary" disabled={isFirst || pending} onClick={() => move(0)}>
+                {texts.photos.makeCover}
+              </Button>
+              <ConfirmDialog
+                triggerLabel={texts.photos.delete}
+                title={texts.photos.deleteTitle}
+                description={texts.photos.deleteBody}
+                confirmLabel={texts.photos.deleteConfirm}
+                action={remove}
+              />
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
