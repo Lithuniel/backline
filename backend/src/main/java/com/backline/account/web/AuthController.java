@@ -1,6 +1,8 @@
 package com.backline.account.web;
 
 import com.backline.account.service.AuthService;
+import com.backline.account.service.DemoAccountService;
+import com.backline.account.web.dto.DemoSessionResponse;
 import com.backline.account.web.dto.LoginRequest;
 import com.backline.account.web.dto.RefreshRequest;
 import com.backline.account.web.dto.RegisterRequest;
@@ -19,9 +21,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+    private final DemoAccountService demoAccount;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, DemoAccountService demoAccount) {
         this.authService = authService;
+        this.demoAccount = demoAccount;
     }
 
     @PostMapping("/register")
@@ -44,5 +48,10 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout(@Valid @RequestBody RefreshRequest request) {
         authService.logout(request.refreshToken());
+    }
+
+    @PostMapping("/demo")
+    public DemoSessionResponse demo() {
+        return DemoSessionResponse.from(demoAccount.startSession());
     }
 }
