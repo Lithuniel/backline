@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { isReadOnlySession } from '@/features/auth/demo-session';
 import { EquipmentList } from '@/features/equipment/equipment-list';
 import { type SearchParams, parseListFilters } from '@/features/equipment/list-filters';
 import { ListToolbar } from '@/features/equipment/list-toolbar';
@@ -11,7 +12,7 @@ type HomePageProps = { searchParams: Promise<SearchParams> };
 
 export default async function HomePage({ searchParams }: HomePageProps) {
   const filters = parseListFilters(await searchParams);
-  const page = await loadEquipmentPage(filters);
+  const [page, readOnly] = await Promise.all([loadEquipmentPage(filters), isReadOnlySession()]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -20,7 +21,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <p className="text-ink-soft">{texts.equipment.count(page.totalElements)}</p>
       </div>
       <ListToolbar filters={filters} />
-      <EquipmentList page={page} filters={filters} />
+      <EquipmentList page={page} filters={filters} readOnly={readOnly} />
     </div>
   );
 }
