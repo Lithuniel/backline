@@ -2,8 +2,8 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { loginAction, logoutAction, registerAction } from '@/features/auth/actions';
-import { login, logout, register } from '@/features/auth/auth-api';
+import { demoAction, loginAction, logoutAction, registerAction } from '@/features/auth/actions';
+import { login, logout, register, startDemo } from '@/features/auth/auth-api';
 import type { TokenResponse } from '@/features/auth/types';
 import { ApiError, networkError } from '@/shared/api/problem';
 import { messageFor } from '@/shared/messages/errors';
@@ -19,6 +19,7 @@ vi.mock('@/features/auth/auth-api', () => ({
   login: vi.fn(),
   logout: vi.fn(),
   register: vi.fn(),
+  startDemo: vi.fn(),
 }));
 
 const tokens: TokenResponse = {
@@ -45,6 +46,7 @@ beforeEach(() => {
   vi.mocked(login).mockReset();
   vi.mocked(logout).mockReset();
   vi.mocked(register).mockReset();
+  vi.mocked(startDemo).mockReset();
   store = fakeCookieStore();
   vi.mocked(cookies).mockResolvedValue(store as unknown as Awaited<ReturnType<typeof cookies>>);
 });
@@ -198,5 +200,32 @@ describe('logoutAction', () => {
     await expect(logoutAction()).rejects.toThrow('NEXT_REDIRECT /login');
 
     expect(logout).not.toHaveBeenCalled();
+  });
+});
+
+describe('demoAction', () => {
+  test('It stores the demo session, revokes an old refresh token and goes home', async () => {
+    store.values.set('__Host-bl_refresh', 'old-refresh');
+    vi.mocked(logout).mockResolvedValue(undefined);
+    vi.mocked(startDemo).mockResolvedValue({
+      tokenType: 'Bearer',
+      accessToken: 'demo-value',
+      expiresIn: 7200,
+    });
+
+    await expect(demoAction()).rejects.toThrow('NEXT_REDIRECT /');
+
+    expect(logout).toHaveBeenCalledWith('old-refresh');
+    expect(store.values.get('__Host-bl_access')).toBe('demo-value');
+    expect(store.values.get('__Host-bl_refresh')).toBe('');
+  });
+
+  test('It explains that the demo is not available', async () => {
+    vi.mocked(startDemo).mockRejectedValue(new ApiError('DEMO_NOT_AVAILABLE', 404));
+
+    const state = await demoAction();
+
+    expect(state.message).toBe(messageFor('DEMO_NOT_AVAILABLE'));
+    expect(store.set).not.toHaveBeenCalled();
   });
 });
