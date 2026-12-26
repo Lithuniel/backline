@@ -1,6 +1,7 @@
 import 'server-only';
 import { backendFetch } from '@/shared/api/backend';
 import type {
+  DemoSessionResponse,
   LoginRequest,
   RefreshRequest,
   RegisterRequest,
@@ -16,6 +17,10 @@ export function register(request: RegisterRequest): Promise<UserResponse> {
 
 export function login(request: LoginRequest): Promise<TokenResponse> {
   return backendFetch<TokenResponse>(`${AUTH_PATH}/login`, { method: 'POST', body: request });
+}
+
+export function startDemo(): Promise<DemoSessionResponse> {
+  return backendFetch<DemoSessionResponse>(`${AUTH_PATH}/demo`, { method: 'POST' });
 }
 
 export function refresh(refreshToken: string): Promise<TokenResponse> {
