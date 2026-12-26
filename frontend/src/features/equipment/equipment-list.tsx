@@ -8,9 +8,13 @@ import type { EquipmentSummary, Page } from './types';
 const linkButton =
   'inline-flex min-h-touch items-center justify-center rounded-control px-5 font-semibold';
 
-type EquipmentListProps = { page: Page<EquipmentSummary>; filters: ListFilters };
+type EquipmentListProps = {
+  page: Page<EquipmentSummary>;
+  filters: ListFilters;
+  readOnly?: boolean;
+};
 
-export function EquipmentList({ page, filters }: EquipmentListProps) {
+export function EquipmentList({ page, filters, readOnly = false }: EquipmentListProps) {
   if (page.totalElements === 0) {
     return hasFilters(filters) ? (
       <EmptyState
@@ -27,9 +31,11 @@ export function EquipmentList({ page, filters }: EquipmentListProps) {
         title={texts.home.emptyTitle}
         description={texts.home.emptyBody}
         action={
-          <Link href="/equipment/new" className={`${linkButton} bg-primary text-on-primary`}>
-            {texts.equipment.addFirst}
-          </Link>
+          !readOnly && (
+            <Link href="/equipment/new" className={`${linkButton} bg-primary text-on-primary`}>
+              {texts.equipment.addFirst}
+            </Link>
+          )
         }
       />
     );
