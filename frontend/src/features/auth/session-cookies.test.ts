@@ -7,6 +7,7 @@ import {
   readRefreshToken,
   REFRESH_MAX_AGE_SECONDS,
   sessionCookieNames,
+  writeDemoSession,
   writeSession,
 } from '@/features/auth/session-cookies';
 import type { TokenResponse } from '@/features/auth/types';
@@ -130,5 +131,22 @@ describe('session cookies', () => {
     expect(readAccessToken(request.cookies)).toBe('access-value');
     expect(readRefreshToken(request.cookies)).toBe('refresh-value');
     expect(request.headers.get('cookie')).toContain('__Host-bl_access=access-value');
+  });
+
+  test('It keeps the demo without a refresh cookie, even over an old session', () => {
+    const response = NextResponse.next();
+
+    writeDemoSession(response.cookies, {
+      tokenType: 'Bearer',
+      accessToken: 'demo-value',
+      expiresIn: 7200,
+    });
+
+    const [access, refresh] = setCookies(response);
+    expect(access).toContain('__Host-bl_access=demo-value');
+    expect(access).toContain('Max-Age=7170');
+    expect(access).toContain('HttpOnly');
+    expect(refresh).toContain('__Host-bl_refresh=;');
+    expect(refresh).toContain('Max-Age=0');
   });
 });
