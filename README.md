@@ -91,6 +91,21 @@ GitHub Actions ejecuta en cada push y pull request `mvn verify` (trabajo `build`
 
 En los pull requests a `main` y al fusionar, el trabajo `images` construye las dos imágenes de Docker, las arranca juntas con MySQL, comprueba que la demo funciona y busca vulnerabilidades altas o críticas con arreglo disponible. En `main`, el trabajo `publish` sube esas mismas imágenes a GitHub Container Registry con las etiquetas `sha-<commit>` y `main`.
 
+## Despliegue
+
+`deploy/compose.yaml` arranca en producción MySQL, el backend y el frontend con las imágenes publicadas. No publica ningún puerto: delante va un proxy inverso con HTTPS que envía el tráfico al frontend (puerto 3000). MySQL y el backend solo son accesibles desde la red interna.
+
+| Variable                | Descripción                                                        |
+| ----------------------- | ------------------------------------------------------------------ |
+| `IMAGE_TAG`             | Versión que se despliega, con la etiqueta `sha-<commit>`           |
+| `DB_PASSWORD`           | Contraseña del usuario de la aplicación en MySQL                   |
+| `DB_ROOT_PASSWORD`      | Contraseña de administración de MySQL                              |
+| `JWT_SECRET`            | Clave HS256, mínimo 32 bytes en Base64                             |
+| `PUBLIC_URL`            | Dirección pública de la aplicación, con `https://` y sin `/` final |
+| `REGISTER_MAX_PER_HOUR` | Registros máximos por hora, en total                               |
+
+Todas son obligatorias: si falta alguna, el despliegue no arranca. Para volver a una versión anterior se cambia `IMAGE_TAG` y se despliega de nuevo; las migraciones de la base de datos no se deshacen.
+
 ## Autenticación
 
 | Método | Ruta                    | Respuesta                        |
@@ -136,6 +151,7 @@ En el frontend, `app/` solo contiene las rutas; cada funcionalidad vive en `feat
 
     backend/    API Spring Boot
     frontend/   Next.js
+    deploy/     Docker Compose de producción
 
 ## License
 
