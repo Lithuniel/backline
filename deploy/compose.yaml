@@ -1,0 +1,84 @@
+services:
+    mysql:
+        image: mysql:8.4
+        restart: unless-stopped
+        environment:
+            MYSQL_DATABASE: backline
+            MYSQL_USER: backline
+            MYSQL_PASSWORD: ${DB_PASSWORD:?}
+            MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?}
+        command:
+            - --character-set-server=utf8mb4
+            - --collation-server=utf8mb4_0900_ai_ci
+            - --default-time-zone=+00:00
+            - --innodb-buffer-pool-size=256M
+            - --performance-schema=OFF
+        volumes:
+            - mysql-data:/var/lib/mysql
+        healthcheck:
+            test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+            interval: 10s
+            timeout: 5s
+            retries: 12
+            start_period: 60s
+        security_opt:
+            - no-new-privileges:true
+        mem_limit: 768m
+        pids_limit: 256
+        logging: &logging
+            driver: json-file
+            options:
+                max-size: 10m
+                max-file: "3"
+
+    backend:
+        image: ghcr.io/lithuniel/backline-backend:${IMAGE_TAG:?}
+        restart: unless-stopped
+        depends_on:
+            mysql:
+                condition: service_healthy
+        environment:
+            DB_HOST: mysql
+            DB_NAME: backline
+            DB_USER: backline
+            DB_PASSWORD: ${DB_PASSWORD:?}
+            JWT_SECRET: ${JWT_SECRET:?}
+            CORS_ALLOWED_ORIGIN: ${PUBLIC_URL:?}
+            REGISTER_MAX_PER_HOUR: ${REGISTER_MAX_PER_HOUR:?}
+            DEMO_ENABLED: "true"
+        volumes:
+            - storage:/data/storage
+        read_only: true
+        tmpfs:
+            - /tmp
+        cap_drop:
+            - ALL
+        security_opt:
+            - no-new-privileges:true
+        mem_limit: 768m
+        pids_limit: 256
+        logging: *logging
+
+    frontend:
+        image: ghcr.io/lithuniel/backline-frontend:${IMAGE_TAG:?}
+        restart: unless-stopped
+        depends_on:
+            backend:
+                condition: service_healthy
+        environment:
+            BACKEND_URL: http://backend:8080
+            DEMO_ENABLED: "true"
+        read_only: true
+        tmpfs:
+            - /tmp
+        cap_drop:
+            - ALL
+        security_opt:
+            - no-new-privileges:true
+        mem_limit: 384m
+        pids_limit: 256
+        logging: *logging
+
+volumes:
+    mysql-data:
+    storage:
