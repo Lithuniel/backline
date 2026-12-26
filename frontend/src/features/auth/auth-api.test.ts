@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { login, logout, refresh, register } from '@/features/auth/auth-api';
+import { login, logout, refresh, register, startDemo } from '@/features/auth/auth-api';
 import type { TokenResponse } from '@/features/auth/types';
 import { backendFetch } from '@/shared/api/backend';
 
@@ -65,5 +65,14 @@ describe('auth api', () => {
       method: 'POST',
       body: { refreshToken: 'refresh-value' },
     });
+  });
+
+  test('It starts the demo with an empty POST to /demo', async () => {
+    const session = { tokenType: 'Bearer', accessToken: 'demo', expiresIn: 7200 };
+    backendFetchMock.mockResolvedValue(session);
+
+    await expect(startDemo()).resolves.toEqual(session);
+
+    expect(backendFetchMock).toHaveBeenCalledWith('/api/v1/auth/demo', { method: 'POST' });
   });
 });
