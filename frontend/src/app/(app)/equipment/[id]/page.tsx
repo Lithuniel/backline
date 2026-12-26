@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { isReadOnlySession } from '@/features/auth/demo-session';
 import { EquipmentActions } from '@/features/equipment/equipment-actions';
 import { EquipmentDetail } from '@/features/equipment/equipment-detail';
 import { loadEquipment, loadEquipmentPhotos } from '@/features/equipment/queries';
@@ -30,7 +31,11 @@ export async function generateMetadata({ params }: EquipmentPageProps): Promise<
 
 export default async function EquipmentPage({ params, searchParams }: EquipmentPageProps) {
   const { id } = await params;
-  const [equipment, photos] = await Promise.all([loadEquipment(id), loadEquipmentPhotos(id)]);
+  const [equipment, photos, readOnly] = await Promise.all([
+    loadEquipment(id),
+    loadEquipmentPhotos(id),
+    isReadOnlySession(),
+  ]);
   const query = await searchParams;
   const warnings = EQUIPMENT_WARNINGS.filter((warning) => all(query.warning).includes(warning));
   const error = STATUS_ERRORS.find((code) => code === query.error);
@@ -50,14 +55,15 @@ export default async function EquipmentPage({ params, searchParams }: EquipmentP
       <EquipmentDetail
         equipment={equipment}
         coverPhotoId={photos[0]?.id ?? null}
-        actions={<EquipmentActions equipment={equipment} />}
+        actions={readOnly ? null : <EquipmentActions equipment={equipment} />}
+        readOnly={readOnly}
       />
       <Card aria-labelledby="photos-title" className="flex flex-col gap-4">
         <h2 id="photos-title" className="text-xl font-bold text-ink">
           {texts.photos.title}
         </h2>
-        <PhotoUploader equipmentId={equipment.id} photoCount={photos.length} />
-        <PhotoGallery equipmentId={equipment.id} photos={photos} />
+        {!readOnly && <PhotoUploader equipmentId={equipment.id} photoCount={photos.length} />}
+        <PhotoGallery equipmentId={equipment.id} photos={photos} readOnly={readOnly} />
       </Card>
     </div>
   );
