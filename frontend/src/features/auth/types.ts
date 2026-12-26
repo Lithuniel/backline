@@ -20,6 +20,8 @@ export type TokenResponse = {
   refreshToken: string;
 };
 
+export type DemoSessionResponse = Omit<TokenResponse, 'refreshToken'>;
+
 export type UserResponse = {
   id: string;
   email: string;
