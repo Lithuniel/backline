@@ -27,7 +27,7 @@ class ArchitectureTest {
     private static final String BASE_PACKAGE = "com.backline";
 
     private static final List<String> FEATURES =
-            List.of("counterparty", "equipment", "transfer", "media", "document", "insurance", "storage");
+            List.of("counterparty", "equipment", "transfer", "media", "document", "insurance", "storage", "demo");
 
     private static final JavaClasses CLASSES = new ClassFileImporter()
             .withImportOption(new ImportOption.DoNotIncludeTests())
@@ -187,6 +187,24 @@ class ArchitectureTest {
     @DisplayName("It keeps storage independent of every feature")
     void testStorageDependencies() {
         onlyDependsOn("storage");
+    }
+
+    @Test
+    @DisplayName("It lets demo depend only on account, equipment and media")
+    void testDemoDependencies() {
+        onlyDependsOn("demo", "account", "equipment", "media");
+    }
+
+    @Test
+    @DisplayName("It keeps every package independent of demo")
+    void testNothingDependsOnDemo() {
+        noClasses()
+                .that()
+                .resideOutsideOfPackage("com.backline.demo..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAPackage("com.backline.demo..")
+                .check(CLASSES);
     }
 
     @Test
