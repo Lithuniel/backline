@@ -19,6 +19,8 @@ const errorMessages = {
   PHOTO_LIMIT_REACHED: 'Este equipo ya tiene 15 fotos, el máximo permitido.',
   PHOTO_NOT_FOUND: 'Esta foto no existe o no es tuya.',
   INVALID_PHOTO_ORDER: 'Las fotos han cambiado en otra sesión. Recarga la página.',
+  DEMO_READ_ONLY: 'La demo es de solo lectura: no se pueden guardar cambios.',
+  DEMO_NOT_AVAILABLE: 'La demo no está disponible ahora mismo.',
 } as const satisfies Record<string, string>;
 
 export type KnownErrorCode = keyof typeof errorMessages;
