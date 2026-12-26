@@ -267,4 +267,24 @@ describe('PhotoViewer', () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalledWith('b'));
   });
+
+  test('It shows the caption and only the browsing buttons in read-only mode', () => {
+    render(
+      <PhotoViewer
+        equipmentId={EQUIPMENT}
+        photos={PHOTOS}
+        photoId="a"
+        onClose={vi.fn()}
+        readOnly
+      />,
+    );
+
+    expect(screen.getByText('Golpe en el clavijero')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Cerrar',
+      'Foto anterior',
+      'Foto siguiente',
+    ]);
+  });
 });
