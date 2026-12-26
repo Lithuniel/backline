@@ -1,62 +1,53 @@
 @import 'tailwindcss';
 
+@custom-variant dark {
+  &:where([data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
 :root {
   color-scheme: light dark;
 
-  --bl-page: #f3ede8;
-  --bl-surface: #faf7f5;
-  --bl-muted: #e6dbd1;
-  --bl-line: #d4c2af;
-  --bl-ink: #292624;
-  --bl-ink-soft: #5a544e;
+  --bl-page: light-dark(#f3ede8, #191715);
+  --bl-surface: light-dark(#faf7f5, #292624);
+  --bl-muted: light-dark(#e6dbd1, #413d39);
+  --bl-line: light-dark(#d4c2af, #5a544e);
+  --bl-ink: light-dark(#292624, #f3ede8);
+  --bl-ink-soft: light-dark(#5a544e, #c6c2be);
   --bl-brand: #292624;
   --bl-on-brand: #f3ede8;
-  --bl-primary: #7a532f;
-  --bl-primary-hover: #593c22;
-  --bl-on-primary: #faf7f5;
-  --bl-nav-active: #f5ede5;
-  --bl-on-nav-active: #593c22;
-  --bl-link: #7a532f;
-  --bl-focus: #9b693b;
-  --bl-ok: #256b41;
-  --bl-ok-bg: #e3f1e8;
-  --bl-danger: #b42318;
-  --bl-danger-bg: #fbe7e5;
-  --bl-on-danger: #faf7f5;
-  --bl-field: #faf7f5;
+  --bl-primary: light-dark(#7a532f, #c6966a);
+  --bl-primary-hover: light-dark(#593c22, #ddc1a6);
+  --bl-on-primary: light-dark(#faf7f5, #191715);
+  --bl-nav-active: light-dark(#f5ede5, #372615);
+  --bl-on-nav-active: light-dark(#593c22, #ebdbcb);
+  --bl-link: light-dark(#7a532f, #ddc1a6);
+  --bl-focus: light-dark(#9b693b, #c6966a);
+  --bl-ok: light-dark(#256b41, #7fd3a0);
+  --bl-ok-bg: light-dark(#e3f1e8, #16301f);
+  --bl-danger: light-dark(#b42318, #f4a39a);
+  --bl-danger-bg: light-dark(#fbe7e5, #3a1714);
+  --bl-on-danger: light-dark(#faf7f5, #191715);
+  --bl-field: light-dark(#faf7f5, #191715);
   --bl-accent: #c6966a;
   --bl-on-accent: #191715;
   --bl-brand-soft: #c6c2be;
-  --bl-rule: #bfa388;
-  --bl-tag: #292624;
+  --bl-rule: light-dark(#bfa388, #5a544e);
+  --bl-tag: light-dark(#292624, #191715);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bl-page: #191715;
-    --bl-surface: #292624;
-    --bl-muted: #413d39;
-    --bl-line: #5a544e;
-    --bl-ink: #f3ede8;
-    --bl-ink-soft: #c6c2be;
-    --bl-brand: #292624;
-    --bl-on-brand: #f3ede8;
-    --bl-primary: #c6966a;
-    --bl-primary-hover: #ddc1a6;
-    --bl-on-primary: #191715;
-    --bl-nav-active: #372615;
-    --bl-on-nav-active: #ebdbcb;
-    --bl-link: #ddc1a6;
-    --bl-focus: #c6966a;
-    --bl-ok: #7fd3a0;
-    --bl-ok-bg: #16301f;
-    --bl-danger: #f4a39a;
-    --bl-danger-bg: #3a1714;
-    --bl-on-danger: #191715;
-    --bl-field: #191715;
-    --bl-rule: #5a544e;
-    --bl-tag: #191715;
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 @theme inline {
