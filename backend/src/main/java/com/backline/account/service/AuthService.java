@@ -49,7 +49,7 @@ public class AuthService {
     public AppUser register(String email, String password, String displayName) {
         registerLimiter.acquire(REGISTER_KEY);
         String normalized = normalize(email);
-        if (users.existsByEmail(normalized)) {
+        if (normalized.equals(DemoAccountService.EMAIL) || users.existsByEmail(normalized)) {
             throw new EmailAlreadyRegisteredException();
         }
         try {
