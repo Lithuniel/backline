@@ -49,6 +49,7 @@ export const texts = {
   },
   equipment: {
     add: 'Añadir equipo',
+    addShort: 'Añadir',
     addFirst: 'Añadir el primero',
     newTitle: 'Nuevo equipo',
     editTitle: 'Editar equipo',
@@ -185,6 +186,19 @@ export const texts = {
     logout: 'Cerrar sesión',
     logoutTitle: '¿Cerrar sesión?',
     logoutBody: 'Tendrás que volver a entrar con tu correo y tu contraseña.',
+  },
+  demo: {
+    enter: 'Ver la demo',
+    enterHint: 'Sin registro, con datos de muestra y en solo lectura.',
+    bannerLabel: 'Demo',
+    banner: 'Demo de solo lectura',
+    exit: 'Salir de la demo',
+    logoutBody: 'Podrás volver a entrar cuando quieras con «Ver la demo».',
+    portfolioNotice: 'Proyecto personal de portfolio: no introduzcas datos reales.',
+  },
+  theme: {
+    toDark: 'Cambiar a modo oscuro',
+    toLight: 'Cambiar a modo claro',
   },
   dialog: {
     cancel: 'Cancelar',
