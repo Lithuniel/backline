@@ -81,4 +81,13 @@ describe('EquipmentDetail', () => {
     expect(screen.getByText('Sin fotos')).toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
+
+  test('It does not offer to add the serial number in read-only mode', () => {
+    render(<EquipmentDetail equipment={equipment} coverPhotoId={null} actions={null} readOnly />);
+
+    expect(screen.getByText('Número de serie').nextElementSibling).toHaveTextContent(
+      'Sin registrar',
+    );
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
 });
