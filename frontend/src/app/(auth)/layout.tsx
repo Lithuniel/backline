@@ -9,6 +9,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         {texts.app.name}
       </p>
       <Card>{children}</Card>
+      <p className="text-center text-sm text-ink-soft">{texts.demo.portfolioNotice}</p>
     </main>
   );
 }
