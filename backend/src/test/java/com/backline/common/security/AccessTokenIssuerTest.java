@@ -1,6 +1,8 @@
 package com.backline.common.security;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -46,6 +48,17 @@ class AccessTokenIssuerTest {
         Jwt jwt = decoder.decode(issuer.issue(USER_ID));
 
         assertEquals(Instant.parse("2030-01-01T10:15:00Z"), jwt.getExpiresAt());
+    }
+
+    @Test
+    @DisplayName("It marks only the read-only token as read-only")
+    void testReadOnlyClaim() {
+        Jwt normal = decoder.decode(issuer.issue(USER_ID));
+        Jwt readOnly = decoder.decode(issuer.issueReadOnly(USER_ID, Duration.ofHours(2)));
+
+        assertFalse(normal.hasClaim("read_only"));
+        assertTrue(readOnly.getClaimAsBoolean("read_only"));
+        assertEquals(Instant.parse("2030-01-01T12:00:00Z"), readOnly.getExpiresAt());
     }
 
     @Test
