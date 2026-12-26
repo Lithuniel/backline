@@ -6,6 +6,12 @@ const PASSWORD = 'correct-password';
 const TAKEN_EMAIL = 'taken@example.com';
 const KNOWN_BRANDS = ['Fender', 'Gibson', 'Gretsch', 'Ibanez', 'PRS'];
 
+const DEMO_OWNER = 'demo';
+const DEMO_PHOTO = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+);
+
 const refreshOwners = new Map();
 const accessOwners = new Map();
 const equipmentById = new Map();
@@ -27,6 +33,46 @@ function issueTokens(email) {
   accessOwners.set(accessToken, email);
   refreshOwners.set(refreshToken, email);
   return { tokenType: 'Bearer', accessToken, expiresIn: 900, refreshToken };
+}
+
+function issueDemoToken() {
+  const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const claims = { sub: DEMO_OWNER, jti: randomUUID(), read_only: true };
+  const accessToken = `${encode({ alg: 'HS256' })}.${encode(claims)}.signature`;
+  accessOwners.set(accessToken, DEMO_OWNER);
+  return { tokenType: 'Bearer', accessToken, expiresIn: 7200 };
+}
+
+function seedDemo() {
+  const now = new Date().toISOString();
+  const id = randomUUID();
+  equipmentById.set(id, {
+    id,
+    owner: DEMO_OWNER,
+    equipmentType: 'ELECTRIC_GUITAR',
+    brand: 'Fender',
+    model: 'Demo Stratocaster',
+    serialNumber: null,
+    manufactureYear: 2019,
+    color: 'Sunburst',
+    notes: null,
+    stringDetails: { numberOfStrings: 6, handedness: 'RIGHT' },
+    ownershipStatus: 'OWNED',
+    version: 0,
+    createdAt: now,
+    updatedAt: now,
+  });
+  photosByEquipment.set(id, [
+    {
+      id: randomUUID(),
+      originalFilename: 'demo.png',
+      contentType: 'image/png',
+      sizeBytes: DEMO_PHOTO.length,
+      caption: 'Vista frontal',
+      createdAt: now,
+      bytes: DEMO_PHOTO,
+    },
+  ]);
 }
 
 async function readRaw(request) {
@@ -262,6 +308,11 @@ const routes = {
     sendJson(response, 200, issueTokens(body.email));
   },
 
+  'POST /api/v1/auth/demo': (_body, response) => {
+    if (![...equipmentById.values()].some((item) => item.owner === DEMO_OWNER)) seedDemo();
+    sendJson(response, 200, issueDemoToken());
+  },
+
   'POST /api/v1/auth/refresh': (body, response) => {
     refreshCalls += 1;
     const email = refreshOwners.get(body.refreshToken);
@@ -313,6 +364,9 @@ createServer(async (request, response) => {
     ) {
       const owner = ownerOf(request);
       if (!owner) return sendProblem(response, 401, 'UNAUTHENTICATED');
+      if (owner === DEMO_OWNER && request.method !== 'GET') {
+        return sendProblem(response, 403, 'DEMO_READ_ONLY');
+      }
       if (url.pathname === '/api/v1/brands/suggestions') {
         const q = (url.searchParams.get('q') ?? '').toLowerCase();
         return sendJson(
