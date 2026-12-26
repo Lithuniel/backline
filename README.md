@@ -89,6 +89,8 @@ En `frontend/`:
 
 GitHub Actions ejecuta en cada push y pull request `mvn verify` (trabajo `build`) y, en el frontend, lint, formato, tipos, pruebas, `next build` y Playwright (trabajo `frontend`).
 
+En los pull requests a `main` y al fusionar, el trabajo `images` construye las dos imágenes de Docker, las arranca juntas con MySQL, comprueba que la demo funciona y busca vulnerabilidades altas o críticas con arreglo disponible. En `main`, el trabajo `publish` sube esas mismas imágenes a GitHub Container Registry con las etiquetas `sha-<commit>` y `main`.
+
 ## Autenticación
 
 | Método | Ruta                    | Respuesta                        |
