@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { isReadOnlySession } from '@/features/auth/demo-session';
 import { updateEquipmentAction } from '@/features/equipment/actions';
 import { EquipmentForm } from '@/features/equipment/equipment-form';
 import { toFormValues } from '@/features/equipment/schemas';
@@ -10,7 +12,11 @@ export const metadata: Metadata = { title: texts.equipment.editTitle };
 type EditEquipmentPageProps = { params: Promise<{ id: string }> };
 
 export default async function EditEquipmentPage({ params }: EditEquipmentPageProps) {
-  const equipment = await loadEquipment((await params).id);
+  const { id } = await params;
+  if (await isReadOnlySession()) {
+    redirect(`/equipment/${id}`);
+  }
+  const equipment = await loadEquipment(id);
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-5">
