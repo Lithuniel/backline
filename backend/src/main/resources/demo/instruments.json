@@ -1,0 +1,379 @@
+[
+  {
+    "equipment": {
+      "equipmentType": "ELECTRIC_GUITAR",
+      "brand": "Gibson",
+      "model": "Les Paul Standard 1959 R9",
+      "serialNumber": "DEMO-0001",
+      "manufactureYear": 2019,
+      "countryOfManufacture": "Estados Unidos",
+      "color": "Honeyburst",
+      "physicalCondition": "GOOD",
+      "usualLocation": "Casa",
+      "hasCase": true,
+      "notes": "Custom Shop. Con estuche original.",
+      "stringDetails": {
+        "numberOfStrings": 6,
+        "handedness": "RIGHT"
+      }
+    },
+    "photos": [
+      {
+        "file": "les-paul-r9-front.jpg",
+        "caption": "Frontal"
+      },
+      {
+        "file": "les-paul-r9-closeup.jpg",
+        "caption": "Tapa de arce flameado"
+      },
+      {
+        "file": "les-paul-r9-case.jpg",
+        "caption": "En su estuche"
+      },
+      {
+        "file": "les-paul-r9-headstock.jpg",
+        "caption": "Pala"
+      },
+      {
+        "file": "les-paul-r9-neck.jpg",
+        "caption": "Mástil"
+      },
+      {
+        "file": "les-paul-r9-back.jpg",
+        "caption": "Trasera"
+      }
+    ]
+  },
+  {
+    "equipment": {
+      "equipmentType": "ELECTRIC_GUITAR",
+      "brand": "Nik Huber",
+      "model": "Orca",
+      "serialNumber": "DEMO-0002",
+      "manufactureYear": 2008,
+      "countryOfManufacture": "Alemania",
+      "color": "Amber Sunburst",
+      "physicalCondition": "GOOD",
+      "usualLocation": "Casa",
+      "hasCase": true,
+      "notes": "Tapa de arce flameado e incrustaciones de delfines.",
+      "stringDetails": {
+        "numberOfStrings": 6,
+        "handedness": "RIGHT"
+      }
+    },
+    "photos": [
+      {
+        "file": "nik-huber-orca-front.jpg",
+        "caption": "Frontal"
+      },
+      {
+        "file": "nik-huber-orca-top.jpg",
+        "caption": "Tapa de arce flameado"
+      },
+      {
+        "file": "nik-huber-orca-inlays.jpg",
+        "caption": "Incrustaciones del diapasón"
+      },
+      {
+        "file": "nik-huber-orca-headstock.jpg",
+        "caption": "Pala"
+      },
+      {
+        "file": "nik-huber-orca-logo.jpg",
+        "caption": "Tapa del alma"
+      }
+    ]
+  },
+  {
+    "equipment": {
+      "equipmentType": "ELECTRIC_GUITAR",
+      "brand": "Fender",
+      "model": "Custom Shop Stratocaster 1963 Relic",
+      "serialNumber": "DEMO-0003",
+      "manufactureYear": 2015,
+      "countryOfManufacture": "Estados Unidos",
+      "color": "3-Color Sunburst",
+      "physicalCondition": "GOOD",
+      "usualLocation": "Casa",
+      "hasCase": true,
+      "notes": "Acabado envejecido y pickguard menta. Estuche marrón original.",
+      "stringDetails": {
+        "numberOfStrings": 6,
+        "handedness": "RIGHT"
+      }
+    },
+    "photos": [
+      {
+        "file": "stratocaster-1963-front.jpg",
+        "caption": "Cuerpo y pastillas"
+      },
+      {
+        "file": "stratocaster-1963-full.jpg",
+        "caption": "En su estuche"
+      },
+      {
+        "file": "stratocaster-1963-controls.jpg",
+        "caption": "Puente y controles"
+      },
+      {
+        "file": "stratocaster-1963-wear.jpg",
+        "caption": "Desgaste del acabado"
+      },
+      {
+        "file": "stratocaster-1963-back.jpg",
+        "caption": "Trasera"
+      },
+      {
+        "file": "stratocaster-1963-headstock.jpg",
+        "caption": "Pala"
+      },
+      {
+        "file": "stratocaster-1963-logo.jpg",
+        "caption": "Sello de la Custom Shop"
+      }
+    ]
+  },
+  {
+    "equipment": {
+      "equipmentType": "ELECTRIC_GUITAR",
+      "brand": "Suhr",
+      "model": "Modern Bengal Burst",
+      "serialNumber": "DEMO-0004",
+      "manufactureYear": 2018,
+      "countryOfManufacture": "Estados Unidos",
+      "color": "Bengal Burst",
+      "physicalCondition": "GOOD",
+      "usualLocation": "Casa",
+      "hasCase": true,
+      "notes": "Tapa de arce acolchado y mástil atornillado. Cuerdas 9-42.",
+      "stringDetails": {
+        "numberOfStrings": 6,
+        "handedness": "RIGHT"
+      }
+    },
+    "photos": [
+      {
+        "file": "suhr-modern-bengal-side.jpg",
+        "caption": "Cuerpo con luz lateral"
+      },
+      {
+        "file": "suhr-modern-bengal-front.jpg",
+        "caption": "Frontal"
+      },
+      {
+        "file": "suhr-modern-bengal-top.jpg",
+        "caption": "Tapa de arce acolchado"
+      },
+      {
+        "file": "suhr-modern-bengal-full.jpg",
+        "caption": "De cuerpo entero"
+      },
+      {
+        "file": "suhr-modern-bengal-back.jpg",
+        "caption": "Trasera"
+      }
+    ]
+  },
+  {
+    "equipment": {
+      "equipmentType": "ELECTRIC_GUITAR",
+      "brand": "Suhr",
+      "model": "Modern Blue Burst",
+      "serialNumber": "DEMO-0005",
+      "manufactureYear": 2021,
+      "countryOfManufacture": "Estados Unidos",
+      "color": "Blue Burst",
+      "physicalCondition": "GOOD",
+      "usualLocation": "Casa",
+      "hasCase": true,
+      "notes": "Tapa flameada, mástil tostado y herrajes dorados.",
+      "stringDetails": {
+        "numberOfStrings": 6,
+        "handedness": "RIGHT"
+      }
+    },
+    "photos": [
+      {
+        "file": "suhr-modern-blue-front.jpg",
+        "caption": "Frontal"
+      },
+      {
+        "file": "suhr-modern-blue-back.jpg",
+        "caption": "Trasera"
+      },
+      {
+        "file": "suhr-modern-blue-heel.jpg",
+        "caption": "Unión del mástil"
+      },
+      {
+        "file": "suhr-modern-blue-full.jpg",
+        "caption": "Trasera de cuerpo entero"
+      }
+    ]
+  },
+  {
+    "equipment": {
+      "equipmentType": "ELECTRIC_GUITAR",
+      "brand": "PRS",
+      "model": "P24 Piezo",
+      "serialNumber": "DEMO-0006",
+      "manufactureYear": 2014,
+      "countryOfManufacture": "Estados Unidos",
+      "color": "Amber Sunburst",
+      "physicalCondition": "GOOD",
+      "usualLocation": "Casa",
+      "hasCase": true,
+      "notes": "Piezo en el puente para sonidos acústicos. Con estuche original y papeles.",
+      "stringDetails": {
+        "numberOfStrings": 6,
+        "handedness": "RIGHT"
+      }
+    },
+    "photos": [
+      {
+        "file": "prs-p24-full.jpg",
+        "caption": "De cuerpo entero"
+      },
+      {
+        "file": "prs-p24-front.jpg",
+        "caption": "Tapa de arce flameado"
+      },
+      {
+        "file": "prs-p24-neck.jpg",
+        "caption": "Mástil y pala"
+      },
+      {
+        "file": "prs-p24-back.jpg",
+        "caption": "Trasera"
+      }
+    ]
+  },
+  {
+    "equipment": {
+      "equipmentType": "ACOUSTIC_GUITAR",
+      "brand": "Taylor",
+      "model": "712ce 12-Fret",
+      "serialNumber": "DEMO-0007",
+      "manufactureYear": 2016,
+      "countryOfManufacture": "Estados Unidos",
+      "color": "Sunburst",
+      "physicalCondition": "GOOD",
+      "usualLocation": "Casa",
+      "hasCase": true,
+      "notes": "Acústica electrificada. Cuerdas 12-53.",
+      "stringDetails": {
+        "numberOfStrings": 6,
+        "handedness": "RIGHT"
+      }
+    },
+    "photos": [
+      {
+        "file": "taylor-712ce-full.jpg",
+        "caption": "De cuerpo entero"
+      },
+      {
+        "file": "taylor-712ce-body.jpg",
+        "caption": "Tapa"
+      },
+      {
+        "file": "taylor-712ce-inlays.jpg",
+        "caption": "Incrustaciones del mástil"
+      },
+      {
+        "file": "taylor-712ce-headstock.jpg",
+        "caption": "Pala"
+      },
+      {
+        "file": "taylor-712ce-back.jpg",
+        "caption": "Trasera"
+      }
+    ]
+  },
+  {
+    "equipment": {
+      "equipmentType": "ELECTRIC_GUITAR",
+      "brand": "Music Man",
+      "model": "JP15",
+      "serialNumber": "DEMO-0008",
+      "manufactureYear": 2020,
+      "countryOfManufacture": "Estados Unidos",
+      "color": "Purple Sunset",
+      "physicalCondition": "GOOD",
+      "usualLocation": "Casa",
+      "hasCase": true,
+      "notes": "Tapa de arce veteado y mástil de arce tostado. Pastilla piezo en el puente.",
+      "stringDetails": {
+        "numberOfStrings": 6,
+        "handedness": "RIGHT"
+      }
+    },
+    "photos": [
+      {
+        "file": "music-man-jp15-tilted.jpg",
+        "caption": "Tapa veteada"
+      },
+      {
+        "file": "music-man-jp15-front.jpg",
+        "caption": "Frontal"
+      },
+      {
+        "file": "music-man-jp15-body.jpg",
+        "caption": "Cuerpo y mástil"
+      },
+      {
+        "file": "music-man-jp15-top.jpg",
+        "caption": "Veta de la tapa"
+      },
+      {
+        "file": "music-man-jp15-controls.jpg",
+        "caption": "Puente y controles"
+      },
+      {
+        "file": "music-man-jp15-back.jpg",
+        "caption": "Trasera"
+      },
+      {
+        "file": "music-man-jp15-headstock.jpg",
+        "caption": "Pala"
+      },
+      {
+        "file": "music-man-jp15-tuners.jpg",
+        "caption": "Clavijas"
+      }
+    ]
+  },
+  {
+    "equipment": {
+      "equipmentType": "ELECTRIC_GUITAR",
+      "brand": "Music Man",
+      "model": "JPX",
+      "serialNumber": "DEMO-0009",
+      "manufactureYear": 2013,
+      "countryOfManufacture": "Estados Unidos",
+      "color": "Purple Sparkle",
+      "physicalCondition": "GOOD",
+      "usualLocation": "Casa",
+      "hasCase": true,
+      "notes": "Acabado violeta con purpurina. Estuche rígido.",
+      "stringDetails": {
+        "numberOfStrings": 6,
+        "handedness": "RIGHT"
+      }
+    },
+    "photos": [
+      {
+        "file": "music-man-jpx-front.jpg",
+        "caption": "Frontal"
+      },
+      {
+        "file": "music-man-jpx-body.jpg",
+        "caption": "Cuerpo y puente"
+      },
+      {
+        "file": "music-man-jpx-case.jpg",
+        "caption": "En su estuche"
+      }
+    ]
+  }
+]
