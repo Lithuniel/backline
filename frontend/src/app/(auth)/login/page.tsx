@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { DemoButton } from '@/features/auth/demo-button';
+import { isDemoEnabled } from '@/features/auth/demo-session';
 import { LoginForm } from '@/features/auth/login-form';
 import { texts } from '@/shared/messages/texts';
 import { safeNextPath } from '@/shared/navigation/safe-path';
@@ -25,6 +27,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           {texts.auth.goToRegister}
         </Link>
       </p>
+      {isDemoEnabled() && <DemoButton />}
     </div>
   );
 }
