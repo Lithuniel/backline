@@ -1,6 +1,6 @@
 import 'server-only';
 import { cookies } from 'next/headers';
-import type { TokenResponse } from './types';
+import type { DemoSessionResponse, TokenResponse } from './types';
 
 export const REFRESH_MAX_AGE_SECONDS = 14 * 24 * 60 * 60;
 
@@ -31,11 +31,20 @@ function options(maxAge: number): CookieOptions {
   return { httpOnly: true, secure: isSecure(), sameSite: 'lax', path: '/', maxAge };
 }
 
+function accessMaxAge(expiresIn: number): number {
+  return Math.max(expiresIn - ACCESS_EXPIRY_MARGIN_SECONDS, 1);
+}
+
 export function writeSession(store: CookieWriter, tokens: TokenResponse): void {
   const names = sessionCookieNames();
-  const accessMaxAge = Math.max(tokens.expiresIn - ACCESS_EXPIRY_MARGIN_SECONDS, 1);
-  store.set(names.access, tokens.accessToken, options(accessMaxAge));
+  store.set(names.access, tokens.accessToken, options(accessMaxAge(tokens.expiresIn)));
   store.set(names.refresh, tokens.refreshToken, options(REFRESH_MAX_AGE_SECONDS));
+}
+
+export function writeDemoSession(store: CookieWriter, session: DemoSessionResponse): void {
+  const names = sessionCookieNames();
+  store.set(names.access, session.accessToken, options(accessMaxAge(session.expiresIn)));
+  store.set(names.refresh, '', options(0));
 }
 
 export function clearSession(store: CookieWriter): void {
