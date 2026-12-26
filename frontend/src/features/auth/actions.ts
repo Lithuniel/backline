@@ -6,9 +6,9 @@ import { ApiError } from '@/shared/api/problem';
 import { messageFor } from '@/shared/messages/errors';
 import { texts } from '@/shared/messages/texts';
 import { safeNextPath } from '@/shared/navigation/safe-path';
-import { login, logout, register } from './auth-api';
+import { login, logout, register, startDemo } from './auth-api';
 import { type FieldErrors, fieldErrorsOf, loginSchema, registerSchema } from './schemas';
-import { clearSession, readRefreshToken, writeSession } from './session-cookies';
+import { clearSession, readRefreshToken, writeDemoSession, writeSession } from './session-cookies';
 
 export type AuthFormState = {
   message?: string;
@@ -76,6 +76,20 @@ export async function registerAction(
     return failure(error, values);
   }
   redirect(safeNextPath(formData.get('next')));
+}
+
+export async function demoAction(): Promise<AuthFormState> {
+  const store = await cookies();
+  const oldRefreshToken = readRefreshToken(store);
+  try {
+    writeDemoSession(store, await startDemo());
+  } catch (error) {
+    return failure(error, undefined);
+  }
+  if (oldRefreshToken) {
+    await logout(oldRefreshToken).catch(() => undefined);
+  }
+  redirect('/');
 }
 
 export async function logoutAction(): Promise<void> {
