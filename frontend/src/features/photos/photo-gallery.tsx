@@ -29,13 +29,15 @@ type ThumbnailProps = {
   equipmentId: string;
   photo: Photo;
   position: number;
+  readOnly: boolean;
   register: (id: string, element: HTMLButtonElement | null) => void;
   onOpen: (id: string) => void;
 };
 
-function Thumbnail({ equipmentId, photo, position, register, onOpen }: ThumbnailProps) {
+function Thumbnail({ equipmentId, photo, position, readOnly, register, onOpen }: ThumbnailProps) {
   const { setNodeRef, listeners, transform, transition, isDragging } = useSortable({
     id: photo.id,
+    disabled: readOnly,
   });
 
   return (
@@ -71,7 +73,9 @@ function Thumbnail({ equipmentId, photo, position, register, onOpen }: Thumbnail
   );
 }
 
-export function PhotoGallery({ equipmentId, photos }: { equipmentId: string; photos: Photo[] }) {
+type PhotoGalleryProps = { equipmentId: string; photos: Photo[]; readOnly?: boolean };
+
+export function PhotoGallery({ equipmentId, photos, readOnly = false }: PhotoGalleryProps) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingOrder | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -149,7 +153,9 @@ export function PhotoGallery({ equipmentId, photos }: { equipmentId: string; pho
 
   return (
     <>
-      {photos.length > 1 && <p className="text-sm text-ink-soft">{texts.photos.reorderHint}</p>}
+      {photos.length > 1 && !readOnly && (
+        <p className="text-sm text-ink-soft">{texts.photos.reorderHint}</p>
+      )}
       {error && <Alert tone="error">{error}</Alert>}
       <DndContext
         sensors={sensors}
@@ -169,6 +175,7 @@ export function PhotoGallery({ equipmentId, photos }: { equipmentId: string; pho
                 equipmentId={equipmentId}
                 photo={photo}
                 position={index + 1}
+                readOnly={readOnly}
                 register={register}
                 onOpen={open}
               />
@@ -177,7 +184,13 @@ export function PhotoGallery({ equipmentId, photos }: { equipmentId: string; pho
         </SortableContext>
       </DndContext>
       {openId && (
-        <PhotoViewer equipmentId={equipmentId} photos={shown} photoId={openId} onClose={close} />
+        <PhotoViewer
+          equipmentId={equipmentId}
+          photos={shown}
+          photoId={openId}
+          onClose={close}
+          readOnly={readOnly}
+        />
       )}
     </>
   );
