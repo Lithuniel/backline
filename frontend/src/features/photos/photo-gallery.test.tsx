@@ -193,4 +193,14 @@ describe('PhotoGallery', () => {
 
     expect(shownOrder()).toEqual(['b', 'a', 'c']);
   });
+
+  test('It opens photos but offers no changes in read-only mode', async () => {
+    render(<PhotoGallery equipmentId={EQUIPMENT} photos={PHOTOS} readOnly />);
+
+    expect(screen.queryByText(/arrástrala/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir foto 1' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Foto 1 de 2' });
+    expect(within(dialog).queryByRole('button', { name: 'Borrar foto' })).not.toBeInTheDocument();
+  });
 });
