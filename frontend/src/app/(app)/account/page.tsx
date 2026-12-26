@@ -1,12 +1,15 @@
 import type { Metadata } from 'next';
 import { logoutAction } from '@/features/auth/actions';
+import { isReadOnlySession } from '@/features/auth/demo-session';
 import { texts } from '@/shared/messages/texts';
 import { Card } from '@/shared/ui/card';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 
 export const metadata: Metadata = { title: texts.account.title };
 
-export default function AccountPage() {
+export default async function AccountPage() {
+  const readOnly = await isReadOnlySession();
+
   return (
     <div className="flex flex-col gap-5">
       <h1 className="text-2xl font-bold text-ink">{texts.account.title}</h1>
@@ -14,7 +17,7 @@ export default function AccountPage() {
         <ConfirmDialog
           triggerLabel={texts.account.logout}
           title={texts.account.logoutTitle}
-          description={texts.account.logoutBody}
+          description={readOnly ? texts.demo.logoutBody : texts.account.logoutBody}
           confirmLabel={texts.account.logout}
           action={logoutAction}
           tone="primary"
