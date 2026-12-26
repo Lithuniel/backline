@@ -45,6 +45,8 @@ Aplicación web para que un músico registre su equipo (guitarras y bajos primer
 | `PHOTOS_MAX_CONCURRENT_UPLOADS` | Fotos que se procesan a la vez                     | `2`                     |
 | `EQUIPMENT_MAX_PER_USER`        | Equipos máximos por usuario                        | `200`                   |
 | `REGISTER_MAX_PER_HOUR`         | Registros máximos por hora, en total               | `30`                    |
+| `DEMO_ENABLED`                  | Carga los datos de muestra y abre la demo          | `false`                 |
+| `DEMO_SESSION_TTL`              | Duración de una sesión de la demo                  | `2h`                    |
 
 Generar `JWT_SECRET` en PowerShell:
 
@@ -60,6 +62,7 @@ El archivo `.env` no se sube al repositorio.
 | ----------------------- | ----------------------------------------------------------------------------------- | ----------------------- |
 | `BACKEND_URL`           | URL del backend. Solo la usa el servidor de Next.js: nunca llega al navegador       | `http://localhost:8080` |
 | `SESSION_COOKIE_SECURE` | Cookies de sesión con `Secure` y prefijo `__Host-`. `false` solo en local sin HTTPS | `true`                  |
+| `DEMO_ENABLED`          | Muestra el botón «Ver la demo». Necesita `DEMO_ENABLED=true` también en el backend  | `false`                 |
 
 El archivo `.env.local` no se sube al repositorio.
 
@@ -94,12 +97,21 @@ GitHub Actions ejecuta en cada push y pull request `mvn verify` (trabajo `build`
 | POST   | `/api/v1/auth/login`    | 200 con los tokens               |
 | POST   | `/api/v1/auth/refresh`  | 200 con tokens nuevos (rotación) |
 | POST   | `/api/v1/auth/logout`   | 204                              |
+| POST   | `/api/v1/auth/demo`     | 200 con un token de solo lectura |
 
 La contraseña tiene de 8 caracteres a 72 bytes (UTF-8). Los errores siguen RFC 9457 (ProblemDetail) con un `code` estable.
 
 ### Sesión en el navegador
 
 El navegador nunca habla con el backend. La parte de servidor de Next.js hace de intermediaria (BFF): guarda los tokens en dos cookies `httpOnly`, `Secure` y `SameSite=Lax` y los añade a cada llamada. JavaScript no puede leer los tokens. El access token se renueva solo en `proxy.ts` cuando caduca, con una única renovación aunque lleguen varias peticiones a la vez. Las peticiones que cambian datos solo se aceptan desde el propio origen.
+
+### Modo claro y oscuro
+
+Sin elección previa, la interfaz sigue el modo del sistema. El interruptor de la cabecera lo cambia y lo recuerda un año en la cookie `bl_theme` de ese navegador, también en la demo; las pantallas de entrada y registro no lo muestran, pero respetan el modo elegido. El servidor la lee antes de responder, así que la página llega ya con el modo elegido y no parpadea al cargar.
+
+### Demo
+
+Con `DEMO_ENABLED=true` en el backend y en el frontend, la pantalla de entrada muestra «Ver la demo»: entra sin registro en una cuenta de muestra. El token de la demo es de solo lectura y no se renueva; el backend rechaza cualquier escritura con 403 y `DEMO_READ_ONLY`. La cuenta no tiene contraseña conocida y su correo no se puede registrar. Los datos salen de `backend/src/main/resources/demo` y se cargan al arrancar, sin duplicarse; si cambian, el siguiente arranque sustituye los anteriores.
 
 ### Seguridad
 
