@@ -126,4 +126,11 @@ describe('EquipmentList', () => {
       '/?type=BASS_GUITAR',
     );
   });
+
+  test('It does not offer to add equipment in read-only mode', () => {
+    render(<EquipmentList page={pageOf([])} filters={{ page: 1 }} readOnly />);
+
+    expect(screen.getByText('Todavía no hay nada aquí')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
 });
