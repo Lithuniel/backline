@@ -28,6 +28,7 @@ export default defineConfig({
       env: {
         BACKEND_URL: `http://localhost:${FAKE_BACKEND_PORT}`,
         SESSION_COOKIE_SECURE: 'true',
+        DEMO_ENABLED: 'true',
       },
       reuseExistingServer: false,
       timeout: 60_000,
