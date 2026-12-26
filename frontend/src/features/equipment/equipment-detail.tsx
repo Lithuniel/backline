@@ -19,9 +19,15 @@ type EquipmentDetailProps = {
   equipment: Equipment;
   coverPhotoId: string | null;
   actions: ReactNode;
+  readOnly?: boolean;
 };
 
-export function EquipmentDetail({ equipment, coverPhotoId, actions }: EquipmentDetailProps) {
+export function EquipmentDetail({
+  equipment,
+  coverPhotoId,
+  actions,
+  readOnly = false,
+}: EquipmentDetailProps) {
   const none = texts.equipment.notRecorded;
   const strings = equipment.stringDetails;
 
@@ -63,12 +69,14 @@ export function EquipmentDetail({ equipment, coverPhotoId, actions }: EquipmentD
           ) : (
             <>
               <span className="flex-1 font-mono text-brand-soft">{none}</span>
-              <Link
-                href={`/equipment/${equipment.id}/edit`}
-                className="inline-flex min-h-touch items-center rounded-control bg-accent px-4 text-sm font-bold text-on-accent"
-              >
-                {texts.equipment.addSerial}
-              </Link>
+              {!readOnly && (
+                <Link
+                  href={`/equipment/${equipment.id}/edit`}
+                  className="inline-flex min-h-touch items-center rounded-control bg-accent px-4 text-sm font-bold text-on-accent"
+                >
+                  {texts.equipment.addSerial}
+                </Link>
+              )}
             </>
           )}
         </div>
