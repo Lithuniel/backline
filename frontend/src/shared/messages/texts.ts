@@ -194,7 +194,6 @@ export const texts = {
     banner: 'Demo de solo lectura',
     exit: 'Salir de la demo',
     logoutBody: 'Podrás volver a entrar cuando quieras con «Ver la demo».',
-    portfolioNotice: 'Proyecto personal de portfolio: no introduzcas datos reales.',
   },
   theme: {
     toDark: 'Cambiar a modo oscuro',
