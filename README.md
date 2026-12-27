@@ -106,6 +106,25 @@ En los pull requests a `main` y al fusionar, el trabajo `images` construye las d
 
 Todas son obligatorias: si falta alguna, el despliegue no arranca. Para volver a una versión anterior se cambia `IMAGE_TAG` y se despliega de nuevo; las migraciones de la base de datos no se deshacen.
 
+### Copias de seguridad
+
+`deploy/backup` contiene la copia nocturna, que se instala en el servidor con systemd. Vuelca MySQL, guarda el volcado y las fotos con [restic](https://restic.net) en un almacenamiento externo compatible con S3 y comprueba el resultado. Los datos salen del servidor ya cifrados, y se conservan 7 copias diarias y 4 semanales.
+
+| Archivo                   | Destino en el servidor                                        |
+| ------------------------- | ------------------------------------------------------------- |
+| `backup.sh`               | `/usr/local/sbin/backline-backup`, ejecutable                 |
+| `backline-backup.service` | `/etc/systemd/system/`                                        |
+| `backline-backup.timer`   | `/etc/systemd/system/`                                        |
+| `backup.env.example`      | `/etc/backline/backup.env`, con los valores reales y modo 600 |
+
+La contraseña de cifrado va en `/etc/backline/restic-password` (modo 600) y debe guardarse también fuera del servidor: sin ella las copias no se pueden abrir. `HEALTHCHECK_URL` es opcional y avisa a un servicio de monitorización si una copia falla o no llega.
+
+```bash
+systemctl enable --now backline-backup.timer
+systemctl start backline-backup.service
+journalctl -u backline-backup.service
+```
+
 ## Autenticación
 
 | Método | Ruta                    | Respuesta                        |
