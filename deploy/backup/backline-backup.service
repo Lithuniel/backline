@@ -1,0 +1,21 @@
+[Unit]
+Description=Backline encrypted off-site backup
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/backline/backup.env
+Environment=RESTIC_CACHE_DIR=/var/cache/backline-backup
+ExecStart=/usr/local/sbin/backline-backup
+TimeoutStartSec=2h
+Nice=10
+IOSchedulingClass=idle
+StateDirectory=backline-backup
+StateDirectoryMode=0700
+CacheDirectory=backline-backup
+CacheDirectoryMode=0700
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
