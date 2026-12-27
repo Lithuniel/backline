@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the Backline backup every night
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 Europe/Madrid
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
