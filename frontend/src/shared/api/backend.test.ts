@@ -60,6 +60,16 @@ describe('backendFetch', () => {
     expect(new Headers(lastRequest().init.headers).has('Authorization')).toBe(false);
   });
 
+  test('It tells the backend the client address only when given', async () => {
+    fetchMock.mockImplementation(async () => Response.json({}));
+
+    await backendFetch('/api/v1/things', { clientIp: '203.0.113.7' });
+    expect(new Headers(lastRequest().init.headers).get('X-Client-IP')).toBe('203.0.113.7');
+
+    await backendFetch('/api/v1/things');
+    expect(new Headers(lastRequest().init.headers).has('X-Client-IP')).toBe(false);
+  });
+
   test('It returns undefined for 204 No Content', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
 
