@@ -10,6 +10,7 @@ export type BackendRequest = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   token?: string;
+  clientIp?: string;
 };
 
 function backendBaseUrl(): string {
@@ -72,6 +73,9 @@ export async function backendFetch<T>(path: string, request: BackendRequest = {}
   const headers = baseHeaders('application/json', request.token);
   if (request.body !== undefined) {
     headers.set('Content-Type', 'application/json');
+  }
+  if (request.clientIp) {
+    headers.set('X-Client-IP', request.clientIp);
   }
   const response = await send(
     url,
