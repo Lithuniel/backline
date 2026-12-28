@@ -12,6 +12,9 @@ import org.springframework.validation.annotation.Validated;
 public record AttemptLimitProperties(
         @NotNull @Valid Limit login,
         @NotNull @Valid Limit register,
+        @NotNull @Valid Limit loginPerIp,
+        @NotNull @Valid Limit registerPerIp,
+        @NotNull @Valid Limit demoPerIp,
         @Min(1) int maxKeys) {
 
     public record Limit(@Min(1) int max, @NotNull Duration window) {}
