@@ -6,6 +6,14 @@
 
 Aplicación web para que un músico registre su equipo (guitarras y bajos primero).
 
+**[Ver la demo](https://backlineapp.es)**: pulsa «Ver la demo» en la pantalla de entrada. No hace falta registrarse; los datos son de muestra y de solo lectura.
+
+<p>
+  <img src="docs/images/login.jpg" alt="Pantalla de entrada en el móvil, con el botón de la demo" width="240">
+  <img src="docs/images/equipment-list.jpg" alt="Lista de guitarras con foto, marca y modelo" width="240">
+  <img src="docs/images/equipment-detail.jpg" alt="Ficha de una guitarra en modo oscuro" width="240">
+</p>
+
 ## Pila tecnológica
 
 - Java 25, Spring Boot 4.2
