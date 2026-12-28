@@ -68,15 +68,22 @@ describe('proxy · access', () => {
     expect(response.status).toBe(307);
   });
 
-  test.each(['/login', '/register'])('It lets a visitor without session open %s', async (path) => {
-    expect(continues(await proxy(request(path)))).toBe(true);
-  });
+  test.each(['/login', '/register', '/privacy'])(
+    'It lets a visitor without session open %s',
+    async (path) => {
+      expect(continues(await proxy(request(path)))).toBe(true);
+    },
+  );
 
   test('It lets a user with session through', async () => {
     const response = await proxy(request('/cuenta', { cookie: `${ACCESS}; ${REFRESH}` }));
 
     expect(continues(response)).toBe(true);
     expect(refreshMock).not.toHaveBeenCalled();
+  });
+
+  test('It lets a user with session read the privacy notice', async () => {
+    expect(continues(await proxy(request('/privacy', { cookie: ACCESS })))).toBe(true);
   });
 
   test('It sends a user with session away from login to the requested page', async () => {
