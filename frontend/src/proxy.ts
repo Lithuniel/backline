@@ -8,10 +8,12 @@ import {
 } from '@/features/auth/session-cookies';
 import { refreshSession } from '@/features/auth/session-refresh';
 import type { TokenResponse } from '@/features/auth/types';
+import { PRIVACY_PATH } from '@/shared/navigation/paths';
 import { safeNextPath } from '@/shared/navigation/safe-path';
 
 const LOGIN_PATH = '/login';
 const AUTH_PAGES = new Set([LOGIN_PATH, '/register']);
+const PUBLIC_PAGES = new Set([...AUTH_PAGES, PRIVACY_PATH]);
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const PHOTO_ROUTES_PREFIX = '/photos/';
 
@@ -63,7 +65,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   let response: NextResponse;
   if (!authenticated && pathname.startsWith(PHOTO_ROUTES_PREFIX)) {
     response = NextResponse.json({ code: 'UNAUTHENTICATED' }, { status: 401 });
-  } else if (!authenticated && !onAuthPage) {
+  } else if (!authenticated && !PUBLIC_PAGES.has(pathname)) {
     const login = new URL(LOGIN_PATH, request.url);
     login.searchParams.set('next', `${pathname}${search}`);
     response = NextResponse.redirect(login);
