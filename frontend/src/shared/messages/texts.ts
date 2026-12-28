@@ -22,6 +22,7 @@ export const texts = {
     goToRegister: 'Crea una',
     haveAccount: '¿Ya tienes cuenta?',
     goToLogin: 'Entra',
+    privacyNote: 'Tus datos se usan para darte el servicio y protegerlo.',
   },
   validation: {
     required: 'Este campo es obligatorio.',
@@ -180,6 +181,9 @@ export const texts = {
     alt: (position: number, caption: string | null) =>
       caption ? `Foto ${position}: ${caption}` : `Foto ${position}`,
     coverAlt: (name: string) => `Foto de ${name}`,
+  },
+  privacy: {
+    link: 'Aviso de privacidad',
   },
   account: {
     title: 'Cuenta',
