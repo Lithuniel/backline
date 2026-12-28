@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { RegisterForm } from '@/features/auth/register-form';
 import { texts } from '@/shared/messages/texts';
+import { PRIVACY_PATH } from '@/shared/navigation/paths';
 import { safeNextPath } from '@/shared/navigation/safe-path';
 
 export const metadata: Metadata = { title: texts.auth.registerTitle };
@@ -23,6 +24,12 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
         {texts.auth.haveAccount}{' '}
         <Link href={loginHref} className="font-semibold text-link underline">
           {texts.auth.goToLogin}
+        </Link>
+      </p>
+      <p className="text-sm text-ink-soft">
+        {texts.auth.privacyNote}{' '}
+        <Link href={PRIVACY_PATH} className="font-semibold text-link underline">
+          {texts.privacy.link}
         </Link>
       </p>
     </div>
