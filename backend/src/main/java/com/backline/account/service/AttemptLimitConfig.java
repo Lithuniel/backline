@@ -20,6 +20,21 @@ public class AttemptLimitConfig {
         return limiter(properties.register(), properties, clock);
     }
 
+    @Bean
+    public AttemptLimiter loginIpLimiter(AttemptLimitProperties properties, Clock clock) {
+        return limiter(properties.loginPerIp(), properties, clock);
+    }
+
+    @Bean
+    public AttemptLimiter registerIpLimiter(AttemptLimitProperties properties, Clock clock) {
+        return limiter(properties.registerPerIp(), properties, clock);
+    }
+
+    @Bean
+    public AttemptLimiter demoIpLimiter(AttemptLimitProperties properties, Clock clock) {
+        return limiter(properties.demoPerIp(), properties, clock);
+    }
+
     private static AttemptLimiter limiter(Limit limit, AttemptLimitProperties properties, Clock clock) {
         return new AttemptLimiter(limit.max(), limit.window(), properties.maxKeys(), clock);
     }
