@@ -4,6 +4,7 @@ import { DemoButton } from '@/features/auth/demo-button';
 import { isDemoEnabled } from '@/features/auth/demo-session';
 import { LoginForm } from '@/features/auth/login-form';
 import { texts } from '@/shared/messages/texts';
+import { PRIVACY_PATH } from '@/shared/navigation/paths';
 import { safeNextPath } from '@/shared/navigation/safe-path';
 
 export const metadata: Metadata = { title: texts.auth.loginTitle };
@@ -28,6 +29,11 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </Link>
       </p>
       {isDemoEnabled() && <DemoButton />}
+      <p className="text-sm">
+        <Link href={PRIVACY_PATH} className="font-semibold text-link underline">
+          {texts.privacy.link}
+        </Link>
+      </p>
     </div>
   );
 }
