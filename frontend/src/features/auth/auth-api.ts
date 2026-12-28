@@ -1,5 +1,6 @@
 import 'server-only';
 import { backendFetch } from '@/shared/api/backend';
+import { clientIp } from '@/shared/api/client-ip';
 import type {
   DemoSessionResponse,
   LoginRequest,
@@ -11,16 +12,27 @@ import type {
 
 const AUTH_PATH = '/api/v1/auth';
 
-export function register(request: RegisterRequest): Promise<UserResponse> {
-  return backendFetch<UserResponse>(`${AUTH_PATH}/register`, { method: 'POST', body: request });
+export async function register(request: RegisterRequest): Promise<UserResponse> {
+  return backendFetch<UserResponse>(`${AUTH_PATH}/register`, {
+    method: 'POST',
+    body: request,
+    clientIp: await clientIp(),
+  });
 }
 
-export function login(request: LoginRequest): Promise<TokenResponse> {
-  return backendFetch<TokenResponse>(`${AUTH_PATH}/login`, { method: 'POST', body: request });
+export async function login(request: LoginRequest): Promise<TokenResponse> {
+  return backendFetch<TokenResponse>(`${AUTH_PATH}/login`, {
+    method: 'POST',
+    body: request,
+    clientIp: await clientIp(),
+  });
 }
 
-export function startDemo(): Promise<DemoSessionResponse> {
-  return backendFetch<DemoSessionResponse>(`${AUTH_PATH}/demo`, { method: 'POST' });
+export async function startDemo(): Promise<DemoSessionResponse> {
+  return backendFetch<DemoSessionResponse>(`${AUTH_PATH}/demo`, {
+    method: 'POST',
+    clientIp: await clientIp(),
+  });
 }
 
 export function refresh(refreshToken: string): Promise<TokenResponse> {
