@@ -96,15 +96,18 @@ En los pull requests a `main` y al fusionar, el trabajo `images` construye las d
 `deploy/compose.yaml` arranca en producción MySQL, el backend y el frontend con las imágenes publicadas. No publica ningún puerto: delante va un proxy inverso con HTTPS que envía el tráfico al frontend (puerto 3000). MySQL y el backend solo son accesibles desde la red interna.
 
 | Variable                | Descripción                                                        |
-| ----------------------- | ------------------------------------------------------------------ |
+| ----------------------- | ------------------------------------------------------------------ | ---- |
 | `IMAGE_TAG`             | Versión que se despliega, con la etiqueta `sha-<commit>`           |
 | `DB_PASSWORD`           | Contraseña del usuario de la aplicación en MySQL                   |
 | `DB_ROOT_PASSWORD`      | Contraseña de administración de MySQL                              |
 | `JWT_SECRET`            | Clave HS256, mínimo 32 bytes en Base64                             |
 | `PUBLIC_URL`            | Dirección pública de la aplicación, con `https://` y sin `/` final |
 | `REGISTER_MAX_PER_HOUR` | Registros máximos por hora, en total                               |
+| `REGISTER_MAX_PER_IP`   | Registros máximos por hora desde una dirección                     | `5`  |
+| `LOGIN_MAX_PER_IP`      | Inicios de sesión por dirección cada 15 minutos                    | `30` |
+| `DEMO_MAX_PER_IP`       | Entradas a la demo por hora desde una dirección                    | `20` |
 
-Todas son obligatorias: si falta alguna, el despliegue no arranca. Para volver a una versión anterior se cambia `IMAGE_TAG` y se despliega de nuevo; las migraciones de la base de datos no se deshacen.
+Todas son obligatorias: si falta alguna, el despliegue no arranca. `REGISTER_MAX_PER_IP`, `LOGIN_MAX_PER_IP` y `DEMO_MAX_PER_IP` son opcionales. Para volver a una versión anterior se cambia `IMAGE_TAG` y se despliega de nuevo; las migraciones de la base de datos no se deshacen.
 
 ### Copias de seguridad
 
@@ -136,6 +139,8 @@ journalctl -u backline-backup.service
 | POST   | `/api/v1/auth/demo`     | 200 con un token de solo lectura |
 
 La contraseña tiene de 8 caracteres a 72 bytes (UTF-8). Los errores siguen RFC 9457 (ProblemDetail) con un `code` estable.
+
+El registro, el inicio de sesión y la demo tienen un límite de intentos por dirección IP; al superarlo responden `429 TOO_MANY_ATTEMPTS` con `Retry-After`. El frontend toma la dirección que añade el proxy inverso y la envía al backend en `X-Client-IP`. Por eso el backend no queda accesible desde fuera. Las direcciones solo se guardan en memoria.
 
 ### Sesión en el navegador
 
