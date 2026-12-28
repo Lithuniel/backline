@@ -117,6 +117,13 @@ En los pull requests a `main` y al fusionar, el trabajo `images` construye las d
 
 Todas son obligatorias: si falta alguna, el despliegue no arranca. `REGISTER_MAX_PER_IP`, `LOGIN_MAX_PER_IP` y `DEMO_MAX_PER_IP` son opcionales. Para volver a una versión anterior se cambia `IMAGE_TAG` y se despliega de nuevo; las migraciones de la base de datos no se deshacen.
 
+Para publicar una versión nueva:
+
+1. Fusiona el cambio en `main` y espera a que termine el CI, que publica las imágenes.
+2. Pon en `IMAGE_TAG` el valor `sha-<commit>`, con el identificador completo del commit.
+3. Vuelve a desplegar `deploy/compose.yaml`. Las migraciones se aplican al arrancar el backend.
+4. Comprueba que la web se abre y que se puede entrar en la demo.
+
 ### Copias de seguridad
 
 `deploy/backup` contiene la copia nocturna, que se instala en el servidor con systemd. Vuelca MySQL, guarda el volcado y las fotos con [restic](https://restic.net) en un almacenamiento externo compatible con S3 y comprueba el resultado. Los datos salen del servidor ya cifrados, y se conservan 7 copias diarias y 4 semanales.
