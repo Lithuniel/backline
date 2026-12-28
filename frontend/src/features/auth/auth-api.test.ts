@@ -4,6 +4,7 @@ import type { TokenResponse } from '@/features/auth/types';
 import { backendFetch } from '@/shared/api/backend';
 
 vi.mock('@/shared/api/backend', () => ({ backendFetch: vi.fn() }));
+vi.mock('@/shared/api/client-ip', () => ({ clientIp: async () => '203.0.113.7' }));
 
 const backendFetchMock = vi.mocked(backendFetch);
 
@@ -29,6 +30,7 @@ describe('auth api', () => {
     expect(backendFetchMock).toHaveBeenCalledWith('/api/v1/auth/register', {
       method: 'POST',
       body: request,
+      clientIp: '203.0.113.7',
     });
   });
 
@@ -42,6 +44,7 @@ describe('auth api', () => {
     expect(backendFetchMock).toHaveBeenCalledWith('/api/v1/auth/login', {
       method: 'POST',
       body: { email: 'ana@example.com', password: 'secret-123' },
+      clientIp: '203.0.113.7',
     });
   });
 
@@ -73,6 +76,9 @@ describe('auth api', () => {
 
     await expect(startDemo()).resolves.toEqual(session);
 
-    expect(backendFetchMock).toHaveBeenCalledWith('/api/v1/auth/demo', { method: 'POST' });
+    expect(backendFetchMock).toHaveBeenCalledWith('/api/v1/auth/demo', {
+      method: 'POST',
+      clientIp: '203.0.113.7',
+    });
   });
 });
