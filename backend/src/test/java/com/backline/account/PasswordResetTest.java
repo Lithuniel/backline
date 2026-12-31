@@ -73,6 +73,19 @@ class PasswordResetTest extends AbstractApiTest {
     }
 
     @Test
+    @DisplayName("It keeps the first link when another one is requested")
+    void testSecondRequest() throws Exception {
+        register(email);
+        String first = tokenFor(email);
+        forgot(email).andExpect(status().isAccepted());
+        ArgumentCaptor<String> sent = ArgumentCaptor.forClass(String.class);
+        verify(mailer, timeout(WAIT_MS).times(2)).sendPasswordReset(eq(email), sent.capture());
+
+        reset(first, NEW_PASSWORD).andExpect(status().isNoContent());
+        reset(sent.getAllValues().getLast(), "another-Pa55word").andExpect(status().isBadRequest());
+    }
+
+    @Test
     @DisplayName("It keeps the link after a password that is not valid")
     void testInvalidPassword() throws Exception {
         register(email);
