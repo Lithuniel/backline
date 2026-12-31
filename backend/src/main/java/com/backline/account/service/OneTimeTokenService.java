@@ -9,6 +9,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -22,7 +23,8 @@ public class OneTimeTokenService {
         this.clock = clock;
     }
 
-    @Transactional
+    // With the default isolation of MySQL, two users asking at once could block each other.
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public String issue(UUID userId, TokenPurpose purpose, Duration ttl) {
         Instant now = Instant.now(clock);
         tokens.invalidateAll(userId, purpose, now);
