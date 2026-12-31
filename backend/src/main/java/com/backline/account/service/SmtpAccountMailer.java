@@ -48,7 +48,7 @@ public class SmtpAccountMailer implements AccountMailer {
         send(email, "Tu contraseña de Backline ha cambiado", """
                 Hola:
 
-                La contraseña de tu cuenta de Backline acaba de cambiar y se han cerrado todas las sesiones.
+                La contraseña de tu cuenta de Backline acaba de cambiar. Las sesiones abiertas se cierran en unos minutos.
 
                 Si no has sido tú, pide una contraseña nueva cuanto antes desde %s
                 """.formatted(
