@@ -58,6 +58,16 @@ Aplicación web para que un músico registre su equipo (guitarras y bajos primer
 | `DEMO_MAX_PER_IP`               | Entradas a la demo por hora desde una dirección    | `20`                    |
 | `DEMO_ENABLED`                  | Carga los datos de muestra y abre la demo          | `false`                 |
 | `DEMO_SESSION_TTL`              | Duración de una sesión de la demo                  | `2h`                    |
+| `PUBLIC_URL`                    | Dirección de la web en los enlaces de los correos  | `http://localhost:3000` |
+| `PASSWORD_RESET_TTL`            | Duración del enlace para cambiar la contraseña     | `1h`                    |
+| `FORGOT_MAX_PER_IP`             | Enlaces pedidos por hora desde una dirección       | `10`                    |
+| `RESET_MAX_PER_IP`              | Cambios intentados por hora desde una dirección    | `20`                    |
+| `RESET_MAILS_MAX_PER_DAY`       | Enlaces enviados al día, en total                  | `150`                   |
+| `MAIL_HOST`                     | Servidor SMTP. Vacío: no se envían correos         | (vacío)                 |
+| `MAIL_PORT`                     | Puerto SMTP, con STARTTLS obligatorio              | `587`                   |
+| `MAIL_USERNAME`                 | Usuario SMTP                                       | (vacío)                 |
+| `MAIL_PASSWORD`                 | Contraseña SMTP                                    | (vacío)                 |
+| `MAIL_FROM`                     | Remitente. Obligatorio si hay `MAIL_HOST`          | (vacío)                 |
 
 Generar `JWT_SECRET` en PowerShell:
 
@@ -115,7 +125,7 @@ En los pull requests a `main` y al fusionar, el trabajo `images` construye las d
 | `PUBLIC_URL`            | Dirección pública de la aplicación, con `https://` y sin `/` final |
 | `REGISTER_MAX_PER_HOUR` | Registros máximos por hora, en total                               |
 
-Todas son obligatorias: si falta alguna, el despliegue no arranca. `REGISTER_MAX_PER_IP`, `LOGIN_MAX_PER_IP` y `DEMO_MAX_PER_IP` son opcionales. Para volver a una versión anterior se cambia `IMAGE_TAG` y se despliega de nuevo; las migraciones de la base de datos no se deshacen.
+Todas son obligatorias: si falta alguna, el despliegue no arranca. `REGISTER_MAX_PER_IP`, `LOGIN_MAX_PER_IP`, `DEMO_MAX_PER_IP`, `RESET_MAILS_MAX_PER_DAY` y las variables `MAIL_*` son opcionales; sin `MAIL_HOST` no se envían correos. Para volver a una versión anterior se cambia `IMAGE_TAG` y se despliega de nuevo; las migraciones de la base de datos no se deshacen.
 
 Para publicar una versión nueva:
 
@@ -145,17 +155,25 @@ journalctl -u backline-backup.service
 
 ## Autenticación
 
-| Método | Ruta                    | Respuesta                        |
-| ------ | ----------------------- | -------------------------------- |
-| POST   | `/api/v1/auth/register` | 201 con el usuario               |
-| POST   | `/api/v1/auth/login`    | 200 con los tokens               |
-| POST   | `/api/v1/auth/refresh`  | 200 con tokens nuevos (rotación) |
-| POST   | `/api/v1/auth/logout`   | 204                              |
-| POST   | `/api/v1/auth/demo`     | 200 con un token de solo lectura |
+| Método | Ruta                           | Respuesta                        |
+| ------ | ------------------------------ | -------------------------------- |
+| POST   | `/api/v1/auth/register`        | 201 con el usuario               |
+| POST   | `/api/v1/auth/login`           | 200 con los tokens               |
+| POST   | `/api/v1/auth/refresh`         | 200 con tokens nuevos (rotación) |
+| POST   | `/api/v1/auth/logout`          | 204                              |
+| POST   | `/api/v1/auth/demo`            | 200 con un token de solo lectura |
+| POST   | `/api/v1/auth/password/forgot` | 202, exista o no la cuenta       |
+| POST   | `/api/v1/auth/password/reset`  | 204                              |
 
 La contraseña tiene de 8 caracteres a 72 bytes (UTF-8). Los errores siguen RFC 9457 (ProblemDetail) con un `code` estable.
 
-El registro, el inicio de sesión y la demo tienen un límite de intentos por dirección IP; al superarlo responden `429 TOO_MANY_ATTEMPTS` con `Retry-After`. El frontend toma la dirección que añade el proxy inverso y la envía al backend en `X-Client-IP`. Por eso el backend no queda accesible desde fuera. Las direcciones solo se guardan en memoria.
+El registro, el inicio de sesión, la demo y la recuperación de la contraseña tienen un límite de intentos por dirección IP; al superarlo responden `429 TOO_MANY_ATTEMPTS` con `Retry-After`. El frontend toma la dirección que añade el proxy inverso y la envía al backend en `X-Client-IP`. Por eso el backend no queda accesible desde fuera. Las direcciones solo se guardan en memoria.
+
+### Recuperar la contraseña
+
+`forgot` envía un enlace de un solo uso que caduca en una hora; pedir otro anula el anterior. El token va en el fragmento del enlace (`#token=`), que el navegador no envía al servidor, y en la base de datos solo se guarda su hash. `reset` cambia la contraseña, cierra todas las sesiones y avisa por correo.
+
+Los correos salen por SMTP en segundo plano, con hilos, cola y tiempos limitados. Si el proveedor falla, ese correo se pierde y el resto de la aplicación sigue funcionando.
 
 ### Sesión en el navegador
 
