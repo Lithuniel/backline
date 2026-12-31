@@ -42,12 +42,12 @@ class OneTimeTokenServiceTest {
     }
 
     @Test
-    @DisplayName("It stores only the hash and cancels the previous tokens")
+    @DisplayName("It stores only the hash and keeps the previous tokens")
     void testIssue() {
         String value = service.issue(userId, PURPOSE, Duration.ofHours(1));
 
         ArgumentCaptor<UserToken> saved = ArgumentCaptor.forClass(UserToken.class);
-        verify(tokens).invalidateAll(userId, PURPOSE, NOW);
+        verify(tokens, never()).invalidateAll(any(), any(), any());
         verify(tokens).save(saved.capture());
         assertNotEquals(value, saved.getValue().getTokenHash());
         assertEquals(SecretTokens.hash(value), saved.getValue().getTokenHash());
@@ -55,12 +55,13 @@ class OneTimeTokenServiceTest {
     }
 
     @Test
-    @DisplayName("It accepts a valid token")
+    @DisplayName("It accepts a valid token and cancels the others")
     void testConsume() {
         find(NOW.plusSeconds(1));
         when(tokens.useIfUnused(any(), eq(NOW))).thenReturn(1);
 
         assertEquals(userId, service.consume("value", PURPOSE));
+        verify(tokens).invalidateAll(userId, PURPOSE, NOW);
     }
 
     @Test
