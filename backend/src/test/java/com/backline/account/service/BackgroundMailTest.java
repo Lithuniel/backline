@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.net.ConnectException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,10 +22,11 @@ class BackgroundMailTest {
         BackgroundMail background = new BackgroundMail(Runnable::run);
 
         assertDoesNotThrow(() -> background.run(() -> {
-            throw new MailSendException("550 player@backline.test rejected");
+            throw new MailSendException(
+                    "550 player@backline.test rejected", new ConnectException("player@backline.test"));
         }));
 
-        assertTrue(output.getAll().contains("Email not sent: MailSendException"));
+        assertTrue(output.getAll().contains("Email not sent: MailSendException < ConnectException"));
         assertFalse(output.getAll().contains("player@backline.test"));
     }
 
