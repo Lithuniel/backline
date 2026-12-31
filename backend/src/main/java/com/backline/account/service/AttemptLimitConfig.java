@@ -35,6 +35,26 @@ public class AttemptLimitConfig {
         return limiter(properties.demoPerIp(), properties, clock);
     }
 
+    @Bean
+    public AttemptLimiter forgotLimiter(AttemptLimitProperties properties, Clock clock) {
+        return limiter(properties.forgot(), properties, clock);
+    }
+
+    @Bean
+    public AttemptLimiter forgotIpLimiter(AttemptLimitProperties properties, Clock clock) {
+        return limiter(properties.forgotPerIp(), properties, clock);
+    }
+
+    @Bean
+    public AttemptLimiter resetIpLimiter(AttemptLimitProperties properties, Clock clock) {
+        return limiter(properties.resetPerIp(), properties, clock);
+    }
+
+    @Bean
+    public AttemptLimiter resetMailLimiter(AttemptLimitProperties properties, Clock clock) {
+        return limiter(properties.resetMail(), properties, clock);
+    }
+
     private static AttemptLimiter limiter(Limit limit, AttemptLimitProperties properties, Clock clock) {
         return new AttemptLimiter(limit.max(), limit.window(), properties.maxKeys(), clock);
     }
