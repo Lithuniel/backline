@@ -7,7 +7,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.backline.account.domain.AppUser;
 import com.backline.account.domain.RefreshToken;
+import com.backline.account.repository.AppUserRepository;
 import com.backline.account.repository.RefreshTokenRepository;
 import com.backline.account.service.exception.InvalidRefreshTokenException;
 import com.backline.common.security.JwtProperties;
@@ -32,9 +34,11 @@ class RefreshTokenServiceTest {
     @BeforeEach
     void setUp() {
         tokens = mock(RefreshTokenRepository.class);
+        AppUserRepository users = mock(AppUserRepository.class);
+        when(users.lockById(userId)).thenReturn(Optional.of(mock(AppUser.class)));
         JwtProperties properties = new JwtProperties(
                 "unit-test-secret-with-at-least-32-chars", Duration.ofMinutes(15), Duration.ofDays(14));
-        service = new RefreshTokenService(tokens, properties, Clock.fixed(NOW, ZoneOffset.UTC));
+        service = new RefreshTokenService(tokens, users, properties, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @Test
