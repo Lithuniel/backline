@@ -9,6 +9,8 @@ import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Slf4j
@@ -37,7 +39,7 @@ public class PasswordResetService {
             AccountMailer mailer,
             BackgroundMail background,
             PasswordResetProperties properties,
-            TransactionTemplate transaction,
+            PlatformTransactionManager transactionManager,
             AttemptLimiter loginLimiter,
             AttemptLimiter forgotLimiter,
             AttemptLimiter resetMailLimiter) {
@@ -48,7 +50,9 @@ public class PasswordResetService {
         this.mailer = mailer;
         this.background = background;
         this.properties = properties;
-        this.transaction = transaction;
+        this.transaction = new TransactionTemplate(transactionManager);
+        // Avoids deadlocks with a session that is being renewed at the same time.
+        this.transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
         this.loginLimiter = loginLimiter;
         this.forgotLimiter = forgotLimiter;
         this.resetMailLimiter = resetMailLimiter;
@@ -87,10 +91,12 @@ public class PasswordResetService {
 
     private String changePassword(String token, String newPassword) {
         UUID userId = oneTimeTokens.consume(token, TokenPurpose.PASSWORD_RESET);
-        AppUser user = users.findById(userId).orElseThrow(InvalidTokenException::new);
-        user.changePassword(passwordEncoder.encode(newPassword));
-        users.saveAndFlush(user);
+        String newHash = passwordEncoder.encode(newPassword);
+        // Same order as a session renewal: first the sessions, then the user.
         refreshTokens.revokeAll(userId);
+        AppUser user = users.findById(userId).orElseThrow(InvalidTokenException::new);
+        user.changePassword(newHash);
+        users.saveAndFlush(user);
         log.info("Password reset for user {}", userId);
         return user.getEmail();
     }
