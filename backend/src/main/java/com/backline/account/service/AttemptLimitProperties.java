@@ -15,6 +15,10 @@ public record AttemptLimitProperties(
         @NotNull @Valid Limit loginPerIp,
         @NotNull @Valid Limit registerPerIp,
         @NotNull @Valid Limit demoPerIp,
+        @NotNull @Valid Limit forgot,
+        @NotNull @Valid Limit forgotPerIp,
+        @NotNull @Valid Limit resetPerIp,
+        @NotNull @Valid Limit resetMail,
         @Min(1) int maxKeys) {
 
     public record Limit(@Min(1) int max, @NotNull Duration window) {}
