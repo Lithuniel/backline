@@ -11,12 +11,20 @@ public class IpAttemptGuard {
     private final AttemptLimiter loginIpLimiter;
     private final AttemptLimiter registerIpLimiter;
     private final AttemptLimiter demoIpLimiter;
+    private final AttemptLimiter forgotIpLimiter;
+    private final AttemptLimiter resetIpLimiter;
 
     public IpAttemptGuard(
-            AttemptLimiter loginIpLimiter, AttemptLimiter registerIpLimiter, AttemptLimiter demoIpLimiter) {
+            AttemptLimiter loginIpLimiter,
+            AttemptLimiter registerIpLimiter,
+            AttemptLimiter demoIpLimiter,
+            AttemptLimiter forgotIpLimiter,
+            AttemptLimiter resetIpLimiter) {
         this.loginIpLimiter = loginIpLimiter;
         this.registerIpLimiter = registerIpLimiter;
         this.demoIpLimiter = demoIpLimiter;
+        this.forgotIpLimiter = forgotIpLimiter;
+        this.resetIpLimiter = resetIpLimiter;
     }
 
     public void login(String ip) {
@@ -29,6 +37,14 @@ public class IpAttemptGuard {
 
     public void demo(String ip) {
         acquire(demoIpLimiter, ip, "Demo");
+    }
+
+    public void forgot(String ip) {
+        acquire(forgotIpLimiter, ip, "Password reset request");
+    }
+
+    public void reset(String ip) {
+        acquire(resetIpLimiter, ip, "Password reset");
     }
 
     private static void acquire(AttemptLimiter limiter, String ip, String action) {
