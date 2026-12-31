@@ -98,7 +98,7 @@ public class AuthService {
         return new AuthTokens(accessTokens.issue(refresh.userId()), accessTokens.accessTtlSeconds(), refresh.value());
     }
 
-    private static String normalize(String email) {
+    static String normalize(String email) {
         return email.strip().toLowerCase(Locale.ROOT);
     }
 
