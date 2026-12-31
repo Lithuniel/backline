@@ -7,6 +7,7 @@ import com.backline.account.domain.TokenPurpose;
 import com.backline.account.service.AuthService;
 import com.backline.account.service.OneTimeTokenService;
 import com.backline.account.service.PasswordResetService;
+import com.backline.account.service.exception.InvalidCredentialsException;
 import com.backline.account.service.exception.InvalidRefreshTokenException;
 import com.backline.account.service.exception.InvalidTokenException;
 import com.backline.support.AbstractMySqlIntegrationTest;
@@ -81,6 +82,34 @@ class PasswordResetConcurrencyTest extends AbstractMySqlIntegrationTest {
             for (String session : results) {
                 assertThrows(InvalidRefreshTokenException.class, () -> auth.refresh(session));
             }
+        }
+    }
+
+    @Test
+    @DisplayName("It closes the session opened with the old password at the same time")
+    void testParallelLogin() throws Exception {
+        for (int i = 0; i < ROUNDS; i++) {
+            String email = email();
+            String token = issue(register(email));
+
+            List<String> sessions = together(
+                    () -> {
+                        passwordReset.reset(token, NEW_PASSWORD);
+                        return "";
+                    },
+                    () -> tryLogin(email));
+
+            for (String session : sessions) {
+                assertThrows(InvalidRefreshTokenException.class, () -> auth.refresh(session));
+            }
+        }
+    }
+
+    private String tryLogin(String email) {
+        try {
+            return auth.login(email, PASSWORD).refreshToken();
+        } catch (InvalidCredentialsException ex) {
+            return "";
         }
     }
 
