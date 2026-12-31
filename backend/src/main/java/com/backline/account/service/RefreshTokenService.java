@@ -1,6 +1,7 @@
 package com.backline.account.service;
 
 import com.backline.account.domain.RefreshToken;
+import com.backline.account.repository.AppUserRepository;
 import com.backline.account.repository.RefreshTokenRepository;
 import com.backline.account.service.exception.InvalidRefreshTokenException;
 import com.backline.common.security.JwtProperties;
@@ -16,11 +17,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class RefreshTokenService {
 
     private final RefreshTokenRepository tokens;
+    private final AppUserRepository users;
     private final JwtProperties properties;
     private final Clock clock;
 
-    public RefreshTokenService(RefreshTokenRepository tokens, JwtProperties properties, Clock clock) {
+    public RefreshTokenService(
+            RefreshTokenRepository tokens, AppUserRepository users, JwtProperties properties, Clock clock) {
         this.tokens = tokens;
+        this.users = users;
         this.properties = properties;
         this.clock = clock;
     }
@@ -43,6 +47,7 @@ public class RefreshTokenService {
         if (current.isExpired(now)) {
             throw new InvalidRefreshTokenException();
         }
+        users.lockById(userId).orElseThrow(InvalidRefreshTokenException::new);
         if (tokens.revokeIfActive(current.getId(), now) == 0) {
             throw reuseDetected(userId, now);
         }
