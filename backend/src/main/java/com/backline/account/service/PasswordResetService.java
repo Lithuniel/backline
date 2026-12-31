@@ -51,7 +51,7 @@ public class PasswordResetService {
         this.background = background;
         this.properties = properties;
         this.transaction = new TransactionTemplate(transactionManager);
-        // Avoids deadlocks with a session that is being renewed at the same time.
+        // Avoids deadlocks with the sessions that change at the same time.
         this.transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
         this.loginLimiter = loginLimiter;
         this.forgotLimiter = forgotLimiter;
@@ -92,11 +92,11 @@ public class PasswordResetService {
     private String changePassword(String token, String newPassword) {
         UUID userId = oneTimeTokens.consume(token, TokenPurpose.PASSWORD_RESET);
         String newHash = passwordEncoder.encode(newPassword);
-        // Same order as a session renewal: first the sessions, then the user.
-        refreshTokens.revokeAll(userId);
-        AppUser user = users.findById(userId).orElseThrow(InvalidTokenException::new);
+        // Same order as a login or a session renewal: first the user, then the sessions.
+        AppUser user = users.lockById(userId).orElseThrow(InvalidTokenException::new);
         user.changePassword(newHash);
         users.saveAndFlush(user);
+        refreshTokens.revokeAll(userId);
         log.info("Password reset for user {}", userId);
         return user.getEmail();
     }
