@@ -71,6 +71,8 @@ public class AuthService {
             log.warn("Failed login attempt for {}", mask(normalized));
             throw new InvalidCredentialsException();
         }
+        // The password can change while it is being checked.
+        users.lockByIdAndPasswordHash(user.get().getId(), hash).orElseThrow(InvalidCredentialsException::new);
         loginLimiter.reset(normalized);
         return tokensFor(refreshTokens.issue(user.get().getId()));
     }
