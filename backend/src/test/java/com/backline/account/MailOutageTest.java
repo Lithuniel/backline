@@ -32,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 @ExtendWith(OutputCaptureExtension.class)
 class MailOutageTest extends AbstractApiTest {
 
-    private static final Duration MAIL_TIMEOUT = Duration.ofSeconds(2);
+    private static final Duration MAIL_TIMEOUT = Duration.ofSeconds(4);
     private static final ServerSocket SILENT_SERVER = openServer();
 
     @DynamicPropertySource
