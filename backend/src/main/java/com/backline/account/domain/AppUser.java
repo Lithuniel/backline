@@ -50,4 +50,8 @@ public class AppUser {
         this.passwordHash = passwordHash;
         this.displayName = displayName;
     }
+
+    public void changePassword(String newPasswordHash) {
+        this.passwordHash = newPasswordHash;
+    }
 }
