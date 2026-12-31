@@ -171,7 +171,7 @@ El registro, el inicio de sesión, la demo y la recuperación de la contraseña 
 
 ### Recuperar la contraseña
 
-`forgot` envía un enlace de un solo uso que caduca en una hora; pedir otro anula el anterior. El token va en el fragmento del enlace (`#token=`), que el navegador no envía al servidor, y en la base de datos solo se guarda su hash. `reset` cambia la contraseña, anula todos los refresh tokens y avisa por correo; un access token ya emitido vale hasta que caduca (`JWT_ACCESS_TTL`).
+`forgot` envía un enlace de un solo uso que caduca en una hora; pedir otro no anula el anterior, pero al usar uno se anulan todos. El token va en el fragmento del enlace (`#token=`), que el navegador no envía al servidor, y en la base de datos solo se guarda su hash. `reset` cambia la contraseña, anula todos los refresh tokens y avisa por correo; un access token ya emitido vale hasta que caduca (`JWT_ACCESS_TTL`).
 
 Los correos salen por SMTP en segundo plano, con hilos, cola y tiempos limitados. Si el proveedor falla, ese correo se pierde y el resto de la aplicación sigue funcionando.
 
