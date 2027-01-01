@@ -10,6 +10,7 @@ public class IpAttemptGuard {
 
     private final AttemptLimiter loginIpLimiter;
     private final AttemptLimiter registerIpLimiter;
+    private final AttemptLimiter confirmIpLimiter;
     private final AttemptLimiter demoIpLimiter;
     private final AttemptLimiter forgotIpLimiter;
     private final AttemptLimiter resetIpLimiter;
@@ -17,11 +18,13 @@ public class IpAttemptGuard {
     public IpAttemptGuard(
             AttemptLimiter loginIpLimiter,
             AttemptLimiter registerIpLimiter,
+            AttemptLimiter confirmIpLimiter,
             AttemptLimiter demoIpLimiter,
             AttemptLimiter forgotIpLimiter,
             AttemptLimiter resetIpLimiter) {
         this.loginIpLimiter = loginIpLimiter;
         this.registerIpLimiter = registerIpLimiter;
+        this.confirmIpLimiter = confirmIpLimiter;
         this.demoIpLimiter = demoIpLimiter;
         this.forgotIpLimiter = forgotIpLimiter;
         this.resetIpLimiter = resetIpLimiter;
@@ -33,6 +36,10 @@ public class IpAttemptGuard {
 
     public void register(String ip) {
         acquire(registerIpLimiter, ip, "Registration");
+    }
+
+    public void confirm(String ip) {
+        acquire(confirmIpLimiter, ip, "Registration link");
     }
 
     public void demo(String ip) {
