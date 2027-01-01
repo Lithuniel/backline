@@ -17,6 +17,10 @@ function fitsInBcrypt(value: string): boolean {
   return new TextEncoder().encode(value).length <= PASSWORD_MAX_BYTES;
 }
 
+const newPassword = formText
+  .pipe(z.string().min(PASSWORD_MIN_LENGTH, texts.validation.passwordTooShort))
+  .refine(fitsInBcrypt, texts.validation.passwordTooLong);
+
 export const loginSchema = z.object({
   email,
   password: formText
@@ -26,13 +30,15 @@ export const loginSchema = z.object({
 
 export const registerSchema = z.object({
   email,
-  password: formText
-    .pipe(z.string().min(PASSWORD_MIN_LENGTH, texts.validation.passwordTooShort))
-    .refine(fitsInBcrypt, texts.validation.passwordTooLong),
+  password: newPassword,
   displayName: formText
     .pipe(z.string().trim().min(1, texts.validation.required))
     .pipe(z.string().max(DISPLAY_NAME_MAX_LENGTH, texts.validation.tooLong)),
 });
+
+export const forgotPasswordSchema = z.object({ email });
+
+export const resetPasswordSchema = z.object({ newPassword });
 
 export type FieldErrors = Partial<Record<string, string>>;
 
