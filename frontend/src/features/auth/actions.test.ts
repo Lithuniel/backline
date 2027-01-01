@@ -2,8 +2,22 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { demoAction, loginAction, logoutAction, registerAction } from '@/features/auth/actions';
-import { login, logout, register, startDemo } from '@/features/auth/auth-api';
+import {
+  demoAction,
+  forgotPasswordAction,
+  loginAction,
+  logoutAction,
+  registerAction,
+  resetPasswordAction,
+} from '@/features/auth/actions';
+import {
+  forgotPassword,
+  login,
+  logout,
+  register,
+  resetPassword,
+  startDemo,
+} from '@/features/auth/auth-api';
 import type { TokenResponse } from '@/features/auth/types';
 import { ApiError, networkError } from '@/shared/api/problem';
 import { messageFor } from '@/shared/messages/errors';
@@ -16,6 +30,8 @@ vi.mock('next/navigation', () => ({
   }),
 }));
 vi.mock('@/features/auth/auth-api', () => ({
+  forgotPassword: vi.fn(),
+  resetPassword: vi.fn(),
   login: vi.fn(),
   logout: vi.fn(),
   register: vi.fn(),
@@ -43,6 +59,8 @@ function fakeCookieStore(initial: Record<string, string> = {}) {
 let store: ReturnType<typeof fakeCookieStore>;
 
 beforeEach(() => {
+  vi.mocked(forgotPassword).mockReset();
+  vi.mocked(resetPassword).mockReset();
   vi.mocked(login).mockReset();
   vi.mocked(logout).mockReset();
   vi.mocked(register).mockReset();
@@ -170,6 +188,73 @@ describe('registerAction', () => {
 
     expect(state.fieldErrors).toEqual({ password: texts.validation.passwordTooShort });
     expect(register).not.toHaveBeenCalled();
+  });
+});
+
+describe('forgotPasswordAction', () => {
+  test('It asks for the link and confirms it', async () => {
+    const state = await forgotPasswordAction({}, form({ email: 'ana@example.com' }));
+
+    expect(state).toEqual({ done: true });
+    expect(forgotPassword).toHaveBeenCalledWith({ email: 'ana@example.com' });
+  });
+
+  test('It returns field errors without calling the backend', async () => {
+    const state = await forgotPasswordAction({}, form({ email: 'ana@' }));
+
+    expect(state.fieldErrors).toEqual({ email: texts.validation.email });
+    expect(forgotPassword).not.toHaveBeenCalled();
+  });
+
+  test('It explains that there were too many attempts and keeps the email', async () => {
+    vi.mocked(forgotPassword).mockRejectedValue(new ApiError('TOO_MANY_ATTEMPTS', 429));
+
+    const state = await forgotPasswordAction({}, form({ email: 'ana@example.com' }));
+
+    expect(state.message).toBe(messageFor('TOO_MANY_ATTEMPTS'));
+    expect(state.values).toEqual({ email: 'ana@example.com' });
+    expect(state.done).toBeUndefined();
+  });
+});
+
+describe('resetPasswordAction', () => {
+  const valid = { token: 'link-token', newPassword: 'secret-123' };
+
+  test('It changes the password and clears the session of this browser', async () => {
+    store.values.set('__Host-bl_access', 'a');
+    store.values.set('__Host-bl_refresh', 'r');
+
+    const state = await resetPasswordAction({}, form(valid));
+
+    expect(state).toEqual({ done: true });
+    expect(resetPassword).toHaveBeenCalledWith(valid);
+    expect(store.values.get('__Host-bl_access')).toBe('');
+    expect(store.values.get('__Host-bl_refresh')).toBe('');
+  });
+
+  test('It rejects a short password without spending the link', async () => {
+    const state = await resetPasswordAction({}, form({ ...valid, newPassword: 'short' }));
+
+    expect(state.fieldErrors).toEqual({ newPassword: texts.validation.passwordTooShort });
+    expect(resetPassword).not.toHaveBeenCalled();
+  });
+
+  test.each(['', 'x'.repeat(101)])('It rejects a broken link', async (token) => {
+    const state = await resetPasswordAction({}, form({ ...valid, token }));
+
+    expect(state.message).toBe(messageFor('INVALID_TOKEN'));
+    expect(resetPassword).not.toHaveBeenCalled();
+  });
+
+  test('It explains a used link, keeps the session and returns no secret', async () => {
+    vi.mocked(resetPassword).mockRejectedValue(new ApiError('INVALID_TOKEN', 400));
+
+    const state = await resetPasswordAction({}, form(valid));
+
+    expect(state.message).toBe(messageFor('INVALID_TOKEN'));
+    expect(store.set).not.toHaveBeenCalled();
+    expect(JSON.stringify(state)).not.toContain(valid.token);
+    expect(JSON.stringify(state)).not.toContain(valid.newPassword);
   });
 });
 
