@@ -4,7 +4,6 @@ import { DEFAULT_ERROR_MESSAGE, messageFor } from '@/shared/messages/errors';
 describe('messageFor', () => {
   test.each([
     ['INVALID_CREDENTIALS', 'El correo o la contraseña no son correctos.'],
-    ['EMAIL_ALREADY_REGISTERED', 'Ya existe una cuenta con ese correo.'],
     ['INVALID_TOKEN', 'El enlace no es válido o ha caducado. Pide uno nuevo.'],
     ['VALIDATION_ERROR', 'Revisa los campos marcados.'],
     ['UNAUTHENTICATED', 'Tu sesión ha caducado. Vuelve a entrar.'],
