@@ -51,15 +51,12 @@ public class PasswordResetService {
         this.background = background;
         this.properties = properties;
         this.transaction = new TransactionTemplate(transactionManager);
-        // Avoids deadlocks with the sessions that change at the same time.
         this.transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
         this.loginLimiter = loginLimiter;
         this.forgotLimiter = forgotLimiter;
         this.resetMailLimiter = resetMailLimiter;
     }
 
-    // The account is looked up in the background too, so the answer takes the same time
-    // whether it exists or not.
     public void forgot(String email) {
         String normalized = AuthService.normalize(email);
         forgotLimiter.acquire(normalized);
@@ -76,7 +73,6 @@ public class PasswordResetService {
         if (email.equals(DemoAccountService.EMAIL)) {
             return;
         }
-        // MySQL treats some accented letters as equal, so the exact address is checked again.
         users.findByEmail(email).filter(user -> user.getEmail().equals(email)).ifPresent(user -> {
             try {
                 resetMailLimiter.acquire(MAIL_KEY);
@@ -92,7 +88,6 @@ public class PasswordResetService {
     private String changePassword(String token, String newPassword) {
         UUID userId = oneTimeTokens.consume(token, TokenPurpose.PASSWORD_RESET);
         String newHash = passwordEncoder.encode(newPassword);
-        // Same order as a login or a session renewal: first the user, then the sessions.
         AppUser user = users.lockById(userId).orElseThrow(InvalidTokenException::new);
         user.changePassword(newHash);
         users.saveAndFlush(user);
