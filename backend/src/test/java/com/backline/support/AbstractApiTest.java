@@ -17,7 +17,7 @@ import org.springframework.web.context.WebApplicationContext;
 public abstract class AbstractApiTest {
 
     @Autowired
-    private WebApplicationContext context;
+    protected WebApplicationContext context;
 
     protected MockMvc mvc;
 
