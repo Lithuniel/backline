@@ -6,17 +6,26 @@ import { ApiError } from '@/shared/api/problem';
 import { messageFor } from '@/shared/messages/errors';
 import { texts } from '@/shared/messages/texts';
 import { safeNextPath } from '@/shared/navigation/safe-path';
-import { login, logout, register, startDemo } from './auth-api';
-import { type FieldErrors, fieldErrorsOf, loginSchema, registerSchema } from './schemas';
+import { forgotPassword, login, logout, register, resetPassword, startDemo } from './auth-api';
+import {
+  type FieldErrors,
+  fieldErrorsOf,
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+} from './schemas';
 import { clearSession, readRefreshToken, writeDemoSession, writeSession } from './session-cookies';
 
 export type AuthFormState = {
+  done?: boolean;
   message?: string;
   fieldErrors?: FieldErrors;
   values?: { email?: string; displayName?: string };
 };
 
 const LOGIN_PATH = '/login';
+const RESET_TOKEN_MAX_LENGTH = 100;
 
 function text(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -76,6 +85,46 @@ export async function registerAction(
     return failure(error, values);
   }
   redirect(safeNextPath(formData.get('next')));
+}
+
+export async function forgotPasswordAction(
+  _previous: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const values = { email: text(formData, 'email') };
+  const parsed = forgotPasswordSchema.safeParse({ email: formData.get('email') });
+  if (!parsed.success) {
+    return { fieldErrors: fieldErrorsOf(parsed.error), values };
+  }
+
+  try {
+    await forgotPassword(parsed.data);
+  } catch (error) {
+    return failure(error, values);
+  }
+  return { done: true };
+}
+
+export async function resetPasswordAction(
+  _previous: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const token = text(formData, 'token');
+  if (!token || token.length > RESET_TOKEN_MAX_LENGTH) {
+    return { message: messageFor('INVALID_TOKEN') };
+  }
+  const parsed = resetPasswordSchema.safeParse({ newPassword: formData.get('newPassword') });
+  if (!parsed.success) {
+    return { fieldErrors: fieldErrorsOf(parsed.error) };
+  }
+
+  try {
+    await resetPassword({ token, newPassword: parsed.data.newPassword });
+  } catch (error) {
+    return failure(error, undefined);
+  }
+  clearSession(await cookies());
+  return { done: true };
 }
 
 export async function demoAction(): Promise<AuthFormState> {
