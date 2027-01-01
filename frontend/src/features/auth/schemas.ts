@@ -28,12 +28,15 @@ export const loginSchema = z.object({
     .refine(fitsInBcrypt, texts.validation.passwordTooLong),
 });
 
-export const registerSchema = z.object({
-  email,
+export const registerSchema = z.object({ email });
+
+const displayName = formText
+  .pipe(z.string().trim().min(1, texts.validation.required))
+  .pipe(z.string().max(DISPLAY_NAME_MAX_LENGTH, texts.validation.tooLong));
+
+export const confirmRegistrationSchema = z.object({
   password: newPassword,
-  displayName: formText
-    .pipe(z.string().trim().min(1, texts.validation.required))
-    .pipe(z.string().max(DISPLAY_NAME_MAX_LENGTH, texts.validation.tooLong)),
+  displayName,
 });
 
 export const forgotPasswordSchema = z.object({ email });
