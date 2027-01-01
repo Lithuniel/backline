@@ -58,7 +58,7 @@ async function send(url: URL, init: RequestInit, timeoutMs: number): Promise<Res
 }
 
 async function readJson<T>(response: Response): Promise<T> {
-  if (response.status === 204) {
+  if (response.status === 202 || response.status === 204) {
     return undefined as T;
   }
   try {
