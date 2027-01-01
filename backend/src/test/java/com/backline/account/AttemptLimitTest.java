@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.backline.support.AbstractApiTest;
+import com.backline.support.AuthTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,7 +31,7 @@ class AttemptLimitTest extends AbstractApiTest {
     @Test
     @DisplayName("It blocks the login after too many failures")
     void testLoginBlocked() throws Exception {
-        register(EMAIL).andExpect(status().isCreated());
+        AuthTestSupport.createUser(context, EMAIL);
         failLogin(EMAIL, 3);
 
         login(EMAIL, PASSWORD)
@@ -52,7 +53,7 @@ class AttemptLimitTest extends AbstractApiTest {
     @Test
     @DisplayName("It forgets the failures after a good login")
     void testLoginResets() throws Exception {
-        register(EMAIL).andExpect(status().isCreated());
+        AuthTestSupport.createUser(context, EMAIL);
         failLogin(EMAIL, 2);
         login(EMAIL, PASSWORD).andExpect(status().isOk());
 
@@ -63,8 +64,8 @@ class AttemptLimitTest extends AbstractApiTest {
     @Test
     @DisplayName("It blocks the registration over the limit")
     void testRegisterBlocked() throws Exception {
-        register("one@backline.test").andExpect(status().isCreated());
-        register("two@backline.test").andExpect(status().isCreated());
+        register("one@backline.test").andExpect(status().isAccepted());
+        register("two@backline.test").andExpect(status().isAccepted());
 
         register("three@backline.test")
                 .andExpect(status().isTooManyRequests())
@@ -95,8 +96,8 @@ class AttemptLimitTest extends AbstractApiTest {
 
     private ResultActions register(String email) throws Exception {
         return send("/api/v1/auth/register", """
-                {"email":"%s","password":"%s","displayName":"Limit"}
-                """.formatted(email, PASSWORD));
+                {"email":"%s"}
+                """.formatted(email));
     }
 
     private ResultActions send(String path, String body) throws Exception {
