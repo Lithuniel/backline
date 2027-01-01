@@ -33,7 +33,6 @@ public class BackgroundMail {
         try {
             task.run();
         } catch (RuntimeException ex) {
-            // The message of a mail error can contain the address, so only the types are logged.
             log.warn("Email not sent: {}", typesOf(ex));
         }
     }
