@@ -11,6 +11,7 @@ import com.backline.account.service.exception.InvalidCredentialsException;
 import com.backline.account.service.exception.InvalidRefreshTokenException;
 import com.backline.account.service.exception.InvalidTokenException;
 import com.backline.support.AbstractMySqlIntegrationTest;
+import com.backline.support.AuthTestSupport;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,15 +24,17 @@ import java.util.concurrent.Future;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.context.ApplicationContext;
 
-@TestPropertySource(properties = "backline.attempts.register.max=1000")
 class PasswordResetConcurrencyTest extends AbstractMySqlIntegrationTest {
 
     private static final String PASSWORD = "correct-horse-battery";
     private static final String NEW_PASSWORD = "brand-new-Pa55word";
     private static final Duration TTL = Duration.ofHours(1);
     private static final int ROUNDS = 20;
+
+    @Autowired
+    private ApplicationContext context;
 
     @Autowired
     private AuthService auth;
@@ -131,7 +134,7 @@ class PasswordResetConcurrencyTest extends AbstractMySqlIntegrationTest {
     }
 
     private UUID register(String email) {
-        return auth.register(email, PASSWORD, "Test").getId();
+        return AuthTestSupport.createUser(context, email, PASSWORD);
     }
 
     private String issue(UUID userId) {
