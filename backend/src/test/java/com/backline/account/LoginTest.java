@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.backline.support.AbstractApiTest;
+import com.backline.support.AuthTestSupport;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -14,12 +15,8 @@ import org.springframework.test.web.servlet.ResultActions;
 class LoginTest extends AbstractApiTest {
 
     @BeforeEach
-    void registerUser() throws Exception {
-        mvc.perform(post("/api/v1/auth/register")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                {"email":"login@backline.test","password":"correct-horse-battery","displayName":"Login User"}
-                """));
+    void createUser() {
+        AuthTestSupport.createUser(context, "login@backline.test");
     }
 
     @Test
@@ -61,11 +58,7 @@ class LoginTest extends AbstractApiTest {
     @DisplayName("It rejects a password over 72 bytes")
     void testPasswordOverLimit() throws Exception {
         String password = "a".repeat(72);
-        mvc.perform(post("/api/v1/auth/register")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                {"email":"long@backline.test","password":"%s","displayName":"Long"}
-                """.formatted(password)));
+        AuthTestSupport.createUser(context, "long@backline.test", password);
 
         login("""
                 {"email":"long@backline.test","password":"%s"}
