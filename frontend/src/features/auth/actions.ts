@@ -6,8 +6,17 @@ import { ApiError } from '@/shared/api/problem';
 import { messageFor } from '@/shared/messages/errors';
 import { texts } from '@/shared/messages/texts';
 import { safeNextPath } from '@/shared/navigation/safe-path';
-import { forgotPassword, login, logout, register, resetPassword, startDemo } from './auth-api';
 import {
+  confirmRegistration,
+  forgotPassword,
+  login,
+  logout,
+  register,
+  resetPassword,
+  startDemo,
+} from './auth-api';
+import {
+  confirmRegistrationSchema,
   type FieldErrors,
   fieldErrorsOf,
   forgotPasswordSchema,
@@ -25,7 +34,7 @@ export type AuthFormState = {
 };
 
 const LOGIN_PATH = '/login';
-const RESET_TOKEN_MAX_LENGTH = 100;
+const LINK_TOKEN_MAX_LENGTH = 100;
 
 function text(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -67,9 +76,30 @@ export async function registerAction(
   _previous: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
-  const values = { email: text(formData, 'email'), displayName: text(formData, 'displayName') };
-  const parsed = registerSchema.safeParse({
-    email: formData.get('email'),
+  const values = { email: text(formData, 'email') };
+  const parsed = registerSchema.safeParse({ email: formData.get('email') });
+  if (!parsed.success) {
+    return { fieldErrors: fieldErrorsOf(parsed.error), values };
+  }
+
+  try {
+    await register(parsed.data);
+  } catch (error) {
+    return failure(error, values);
+  }
+  return { done: true };
+}
+
+export async function confirmRegistrationAction(
+  _previous: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const token = text(formData, 'token');
+  if (!token || token.length > LINK_TOKEN_MAX_LENGTH) {
+    return { message: messageFor('INVALID_TOKEN') };
+  }
+  const values = { displayName: text(formData, 'displayName') };
+  const parsed = confirmRegistrationSchema.safeParse({
     password: formData.get('password'),
     displayName: formData.get('displayName'),
   });
@@ -77,14 +107,15 @@ export async function registerAction(
     return { fieldErrors: fieldErrorsOf(parsed.error), values };
   }
 
+  const next = formData.get('next');
+  let tokens: Awaited<ReturnType<typeof confirmRegistration>>;
   try {
-    await register(parsed.data);
-    const tokens = await login({ email: parsed.data.email, password: parsed.data.password });
-    writeSession(await cookies(), tokens);
+    tokens = await confirmRegistration({ token, ...parsed.data });
   } catch (error) {
     return failure(error, values);
   }
-  redirect(safeNextPath(formData.get('next')));
+  writeSession(await cookies(), tokens);
+  redirect(safeNextPath(next));
 }
 
 export async function forgotPasswordAction(
@@ -110,7 +141,7 @@ export async function resetPasswordAction(
   formData: FormData,
 ): Promise<AuthFormState> {
   const token = text(formData, 'token');
-  if (!token || token.length > RESET_TOKEN_MAX_LENGTH) {
+  if (!token || token.length > LINK_TOKEN_MAX_LENGTH) {
     return { message: messageFor('INVALID_TOKEN') };
   }
   const parsed = resetPasswordSchema.safeParse({ newPassword: formData.get('newPassword') });
