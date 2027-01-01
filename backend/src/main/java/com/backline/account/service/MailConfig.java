@@ -19,6 +19,7 @@ public class MailConfig {
     public AccountMailer accountMailer(
             JavaMailSender sender,
             PasswordResetProperties properties,
+            RegistrationProperties registration,
             @Value("${spring.mail.host}") String host,
             @Value("${backline.mail.from}") String from) {
         if (host.isBlank()) {
@@ -27,7 +28,7 @@ public class MailConfig {
         if (from.isBlank()) {
             throw new IllegalStateException("MAIL_FROM is missing (it is required with MAIL_HOST)");
         }
-        return new SmtpAccountMailer(sender, properties, from);
+        return new SmtpAccountMailer(sender, properties, registration, from);
     }
 
     @Bean(defaultCandidate = false)
