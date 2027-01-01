@@ -8,12 +8,22 @@ import {
 } from '@/features/auth/session-cookies';
 import { refreshSession } from '@/features/auth/session-refresh';
 import type { TokenResponse } from '@/features/auth/types';
-import { PRIVACY_PATH } from '@/shared/navigation/paths';
+import { FORGOT_PASSWORD_PATH, PRIVACY_PATH, RESET_PASSWORD_PATH } from '@/shared/navigation/paths';
 import { safeNextPath } from '@/shared/navigation/safe-path';
+import {
+  contentSecurityPolicy,
+  createNonce,
+  CSP_HEADER,
+} from '@/shared/security/content-security-policy';
 
 const LOGIN_PATH = '/login';
 const AUTH_PAGES = new Set([LOGIN_PATH, '/register']);
-const PUBLIC_PAGES = new Set([...AUTH_PAGES, PRIVACY_PATH]);
+const PUBLIC_PAGES = new Set([
+  ...AUTH_PAGES,
+  PRIVACY_PATH,
+  FORGOT_PASSWORD_PATH,
+  RESET_PASSWORD_PATH,
+]);
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const PHOTO_ROUTES_PREFIX = '/photos/';
 
@@ -39,6 +49,14 @@ function redirectTo(request: NextRequest, path: string): NextResponse {
 }
 
 export async function proxy(request: NextRequest): Promise<NextResponse> {
+  const policy = contentSecurityPolicy(createNonce(), process.env.NODE_ENV === 'development');
+  request.headers.set(CSP_HEADER, policy);
+  const response = await route(request);
+  response.headers.set(CSP_HEADER, policy);
+  return response;
+}
+
+async function route(request: NextRequest): Promise<NextResponse> {
   if (isCrossOriginWrite(request)) {
     return new NextResponse(null, { status: 403 });
   }
