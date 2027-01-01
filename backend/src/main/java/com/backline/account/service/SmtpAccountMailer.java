@@ -11,7 +11,6 @@ public class SmtpAccountMailer implements AccountMailer {
 
     static final String RESET_PATH = "/reset-password#token=";
 
-    // Click tracking would rewrite the link and send its token through a third party.
     private static final String TRACK_CLICK_HEADER = "X-Mailjet-TrackClick";
     private static final String TRACK_OPEN_HEADER = "X-Mailjet-TrackOpen";
     private static final String DISABLED = "0";
