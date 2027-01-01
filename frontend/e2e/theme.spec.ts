@@ -64,7 +64,7 @@ test('It sends the chosen theme in the first HTML and keeps it after leaving the
 });
 
 test('It shows no switch on the login and register pages', async ({ page }) => {
-  for (const path of ['/login', '/register']) {
+  for (const path of ['/login', '/register', '/confirm-account']) {
     await page.goto(path);
     await expect(page.getByRole('main')).toBeVisible();
     await expect(toDark(page).or(toLight(page))).toHaveCount(0);
