@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import com.backline.support.AbstractApiTest;
+import com.backline.support.AuthTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,11 +19,7 @@ class FailedLoginLogTest extends AbstractApiTest {
     @Test
     @DisplayName("It logs a wrong password with a masked email")
     void testWrongPasswordLogged(CapturedOutput output) throws Exception {
-        mvc.perform(post("/api/v1/auth/register")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                {"email":"login.fail@backline.test","password":"S3cret-Pa55word","displayName":"Fail"}
-                """));
+        AuthTestSupport.createUser(context, "login.fail@backline.test", "S3cret-Pa55word");
         login("login.fail@backline.test");
 
         assertTrue(output.getAll().contains("Failed login attempt for l***@backline.test"));
