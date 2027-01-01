@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
+  confirmRegistration,
   forgotPassword,
   login,
   logout,
@@ -29,13 +30,25 @@ beforeEach(() => {
 
 describe('auth api', () => {
   test('It registers with a POST to /register', async () => {
-    const user = { id: '1', email: 'ana@example.com', displayName: 'Ana' };
-    backendFetchMock.mockResolvedValue(user);
+    backendFetchMock.mockResolvedValue(undefined);
 
-    const request = { email: 'ana@example.com', password: 'secret-123', displayName: 'Ana' };
-    await expect(register(request)).resolves.toEqual(user);
+    const request = { email: 'ana@example.com' };
+    await expect(register(request)).resolves.toBeUndefined();
 
     expect(backendFetchMock).toHaveBeenCalledWith('/api/v1/auth/register', {
+      method: 'POST',
+      body: request,
+      clientIp: '203.0.113.7',
+    });
+  });
+
+  test('It confirms the registration with the token in the body, never in the URL', async () => {
+    backendFetchMock.mockResolvedValue(tokens);
+
+    const request = { token: 'link-token', password: 'secret-123', displayName: 'Ana' };
+    await expect(confirmRegistration(request)).resolves.toEqual(tokens);
+
+    expect(backendFetchMock).toHaveBeenCalledWith('/api/v1/auth/register/confirm', {
       method: 'POST',
       body: request,
       clientIp: '203.0.113.7',
