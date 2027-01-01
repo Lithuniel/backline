@@ -8,7 +8,12 @@ import {
 } from '@/features/auth/session-cookies';
 import { refreshSession } from '@/features/auth/session-refresh';
 import type { TokenResponse } from '@/features/auth/types';
-import { FORGOT_PASSWORD_PATH, PRIVACY_PATH, RESET_PASSWORD_PATH } from '@/shared/navigation/paths';
+import {
+  CONFIRM_ACCOUNT_PATH,
+  FORGOT_PASSWORD_PATH,
+  PRIVACY_PATH,
+  RESET_PASSWORD_PATH,
+} from '@/shared/navigation/paths';
 import { safeNextPath } from '@/shared/navigation/safe-path';
 import {
   contentSecurityPolicy,
@@ -23,6 +28,7 @@ const PUBLIC_PAGES = new Set([
   PRIVACY_PATH,
   FORGOT_PASSWORD_PATH,
   RESET_PASSWORD_PATH,
+  CONFIRM_ACCOUNT_PATH,
 ]);
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const PHOTO_ROUTES_PREFIX = '/photos/';
