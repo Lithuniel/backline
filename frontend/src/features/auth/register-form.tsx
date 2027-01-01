@@ -12,19 +12,14 @@ const initialState: AuthFormState = {};
 export function RegisterForm({ next }: { next?: string }) {
   const [state, formAction, isPending] = useActionState(registerAction, initialState);
 
+  if (state.done) {
+    return <Alert tone="success">{texts.auth.registerDone}</Alert>;
+  }
+
   return (
     <form action={formAction} noValidate className="flex flex-col gap-4">
       {state.message && <Alert tone="error">{state.message}</Alert>}
       {next && <input type="hidden" name="next" value={next} />}
-      <Field
-        label={texts.auth.displayName}
-        name="displayName"
-        autoComplete="name"
-        required
-        maxLength={100}
-        defaultValue={state.values?.displayName}
-        error={state.fieldErrors?.displayName}
-      />
       <Field
         label={texts.auth.email}
         name="email"
@@ -35,16 +30,6 @@ export function RegisterForm({ next }: { next?: string }) {
         maxLength={254}
         defaultValue={state.values?.email}
         error={state.fieldErrors?.email}
-      />
-      <Field
-        label={texts.auth.password}
-        name="password"
-        type="password"
-        autoComplete="new-password"
-        required
-        minLength={8}
-        hint={texts.auth.passwordHint}
-        error={state.fieldErrors?.password}
       />
       <Button type="submit" pending={isPending} pendingLabel={texts.auth.pending}>
         {texts.auth.submitRegister}
