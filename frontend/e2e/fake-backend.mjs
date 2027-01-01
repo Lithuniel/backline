@@ -12,6 +12,8 @@ const DEMO_PHOTO = Buffer.from(
   'base64',
 );
 
+const RESET_TOKEN = 'valid-reset-token';
+
 const refreshOwners = new Map();
 const accessOwners = new Map();
 const equipmentById = new Map();
@@ -306,6 +308,17 @@ const routes = {
   'POST /api/v1/auth/login': (body, response) => {
     if (body.password !== PASSWORD) return sendProblem(response, 401, 'INVALID_CREDENTIALS');
     sendJson(response, 200, issueTokens(body.email));
+  },
+
+  'POST /api/v1/auth/password/forgot': (_body, response) => {
+    response.writeHead(202);
+    response.end();
+  },
+
+  'POST /api/v1/auth/password/reset': (body, response) => {
+    if (body.token !== RESET_TOKEN) return sendProblem(response, 400, 'INVALID_TOKEN');
+    refreshOwners.clear();
+    sendJson(response, 204);
   },
 
   'POST /api/v1/auth/demo': (_body, response) => {
