@@ -38,6 +38,8 @@ Aplicación web para que un músico registre su equipo (guitarras y bajos primer
 4. Copia `frontend/.env.example` a `frontend/.env.local`.
 5. Desde `frontend/`: `npm ci` y después `npm run dev`. La aplicación queda en <http://localhost:3000>.
 
+Crear una cuenta necesita recibir un correo, así que en local hace falta un servidor de correo de pruebas (por ejemplo Mailpit) apuntado en `MAIL_HOST`/`MAIL_PORT` del `.env`; sin eso, el registro no se puede terminar.
+
 ### Variables de entorno
 
 | Variable                        | Descripción                                        | Ejemplo                 |
@@ -52,8 +54,11 @@ Aplicación web para que un músico registre su equipo (guitarras y bajos primer
 | `PHOTOS_MAX_SIZE_BYTES`         | Tamaño máximo de una foto, en bytes (Máximo 10 MB) | `10485760`              |
 | `PHOTOS_MAX_CONCURRENT_UPLOADS` | Fotos que se procesan a la vez                     | `2`                     |
 | `EQUIPMENT_MAX_PER_USER`        | Equipos máximos por usuario                        | `200`                   |
-| `REGISTER_MAX_PER_HOUR`         | Registros máximos por hora, en total               | `30`                    |
+| `REGISTER_MAX_PER_HOUR`         | Correos de registro máximos por hora para un mismo correo | `30`             |
 | `REGISTER_MAX_PER_IP`           | Registros máximos por hora desde una dirección     | `5`                     |
+| `REGISTER_MAILS_MAX_PER_DAY`    | Correos de registro enviados al día, en total      | `90`                    |
+| `REGISTRATION_TTL`              | Duración del enlace para terminar de crear la cuenta | `24h`                 |
+| `CONFIRM_MAX_PER_IP`            | Enlaces de registro probados por hora desde una dirección | `20`             |
 | `LOGIN_MAX_PER_IP`              | Inicios de sesión por dirección cada 15 minutos    | `30`                    |
 | `DEMO_MAX_PER_IP`               | Entradas a la demo por hora desde una dirección    | `20`                    |
 | `DEMO_ENABLED`                  | Carga los datos de muestra y abre la demo          | `false`                 |
@@ -62,7 +67,7 @@ Aplicación web para que un músico registre su equipo (guitarras y bajos primer
 | `PASSWORD_RESET_TTL`            | Duración del enlace para cambiar la contraseña     | `1h`                    |
 | `FORGOT_MAX_PER_IP`             | Enlaces pedidos por hora desde una dirección       | `10`                    |
 | `RESET_MAX_PER_IP`              | Cambios intentados por hora desde una dirección    | `20`                    |
-| `RESET_MAILS_MAX_PER_DAY`       | Enlaces enviados al día, en total                  | `150`                   |
+| `RESET_MAILS_MAX_PER_DAY`       | Enlaces enviados al día, en total                  | `90`                    |
 | `MAIL_HOST`                     | Servidor SMTP. Vacío: no se envían correos         | (vacío)                 |
 | `MAIL_PORT`                     | Puerto SMTP, con STARTTLS obligatorio              | `587`                   |
 | `MAIL_USERNAME`                 | Usuario SMTP                                       | (vacío)                 |
@@ -157,7 +162,8 @@ journalctl -u backline-backup.service
 
 | Método | Ruta                           | Respuesta                        |
 | ------ | ------------------------------ | -------------------------------- |
-| POST   | `/api/v1/auth/register`        | 201 con el usuario               |
+| POST   | `/api/v1/auth/register`        | 202, exista o no la cuenta       |
+| POST   | `/api/v1/auth/register/confirm`| 201 con los tokens               |
 | POST   | `/api/v1/auth/login`           | 200 con los tokens               |
 | POST   | `/api/v1/auth/refresh`         | 200 con tokens nuevos (rotación) |
 | POST   | `/api/v1/auth/logout`          | 204                              |
@@ -166,6 +172,8 @@ journalctl -u backline-backup.service
 | POST   | `/api/v1/auth/password/reset`  | 204                              |
 
 La contraseña tiene de 8 caracteres a 72 bytes (UTF-8). Los errores siguen RFC 9457 (ProblemDetail) con un `code` estable.
+
+El registro es en dos pasos, para que nadie pueda reservar la cuenta de otra persona con su propio correo: `/register` solo pide el correo y siempre responde 202, exista ya la cuenta o no. Si el correo es nuevo, se envía un enlace de un solo uso (`REGISTRATION_TTL`, 24 horas por defecto) con el que `/register/confirm` crea la cuenta (con la contraseña y el nombre elegidos en ese momento) y abre sesión. Si el correo ya tiene cuenta, se envía un aviso en vez de un enlace. No se guarda nada de la cuenta hasta que se confirma el enlace; el correo pendiente se borra solo al caducar.
 
 El registro, el inicio de sesión, la demo y la recuperación de la contraseña tienen un límite de intentos por dirección IP; al superarlo responden `429 TOO_MANY_ATTEMPTS` con `Retry-After`. El frontend toma la dirección que añade el proxy inverso y la envía al backend en `X-Client-IP`. Por eso el backend no queda accesible desde fuera. Las direcciones solo se guardan en memoria.
 
