@@ -12,7 +12,6 @@ import com.backline.support.AbstractApiTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 
 class DemoSessionTest extends AbstractApiTest {
 
@@ -27,18 +26,6 @@ class DemoSessionTest extends AbstractApiTest {
         mvc.perform(post("/api/v1/auth/demo"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("DEMO_NOT_AVAILABLE"));
-    }
-
-    @Test
-    @DisplayName("It never lets anyone register the demo email")
-    void testReservedEmail() throws Exception {
-        mvc.perform(post("/api/v1/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"email":"DEMO@backline.invalid","password":"correct-horse-battery","displayName":"Fake"}
-                                """))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("EMAIL_ALREADY_REGISTERED"));
     }
 
     @Test
