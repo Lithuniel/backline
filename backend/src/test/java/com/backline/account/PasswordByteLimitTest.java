@@ -16,10 +16,10 @@ class PasswordByteLimitTest extends AbstractApiTest {
     void testPasswordTooLong() throws Exception {
         String password = "ñ".repeat(40);
         String body = """
-                {"email":"bytes@backline.test","password":"%s","displayName":"Bytes"}
+                {"token":"unknown","password":"%s","displayName":"Bytes"}
                 """.formatted(password);
 
-        mvc.perform(post("/api/v1/auth/register")
+        mvc.perform(post("/api/v1/auth/register/confirm")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isBadRequest())
@@ -31,12 +31,13 @@ class PasswordByteLimitTest extends AbstractApiTest {
     void testPasswordAtLimit() throws Exception {
         String password = "ñ".repeat(36);
         String body = """
-                {"email":"limit@backline.test","password":"%s","displayName":"Limit"}
+                {"token":"unknown","password":"%s","displayName":"Limit"}
                 """.formatted(password);
 
-        mvc.perform(post("/api/v1/auth/register")
+        mvc.perform(post("/api/v1/auth/register/confirm")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
-                .andExpect(status().isCreated());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_TOKEN"));
     }
 }
