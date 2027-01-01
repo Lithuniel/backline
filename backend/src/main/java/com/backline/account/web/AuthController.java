@@ -6,9 +6,7 @@ import com.backline.account.service.IpAttemptGuard;
 import com.backline.account.web.dto.DemoSessionResponse;
 import com.backline.account.web.dto.LoginRequest;
 import com.backline.account.web.dto.RefreshRequest;
-import com.backline.account.web.dto.RegisterRequest;
 import com.backline.account.web.dto.TokenResponse;
-import com.backline.account.web.dto.UserResponse;
 import com.backline.common.web.ClientIp;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -31,13 +29,6 @@ public class AuthController {
         this.authService = authService;
         this.demoAccount = demoAccount;
         this.ipGuard = ipGuard;
-    }
-
-    @PostMapping("/register")
-    @ResponseStatus(HttpStatus.CREATED)
-    public UserResponse register(@Valid @RequestBody RegisterRequest request, HttpServletRequest http) {
-        ipGuard.register(ClientIp.of(http));
-        return UserResponse.from(authService.register(request.email(), request.password(), request.displayName()));
     }
 
     @PostMapping("/login")
