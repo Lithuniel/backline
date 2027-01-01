@@ -28,7 +28,11 @@ class SmtpAccountMailerTest {
         when(sender.createMimeMessage()).thenReturn(message);
         PasswordResetProperties properties =
                 new PasswordResetProperties(Duration.ofHours(1), "https://backline.example");
-        mailer = new SmtpAccountMailer(sender, properties, "Backline <no-reply@backline.example>");
+        mailer = new SmtpAccountMailer(
+                sender,
+                properties,
+                new RegistrationProperties(Duration.ofHours(24)),
+                "Backline <no-reply@backline.example>");
     }
 
     @Test
@@ -60,6 +64,30 @@ class SmtpAccountMailerTest {
 
         verify(sender).send(message);
         String text = (String) message.getContent();
+        assertTrue(text.contains("https://backline.example/forgot-password"));
+        assertFalse(text.contains("token"));
+    }
+
+    @Test
+    @DisplayName("It sends the registration token after the hash of the link")
+    void testRegistrationLink() throws Exception {
+        mailer.sendRegistration(EMAIL, "the-token");
+
+        verify(sender).send(message);
+        String text = (String) message.getContent();
+        assertTrue(text.contains("https://backline.example/confirm-account#token=the-token"));
+        assertTrue(text.contains("24 horas"));
+        assertEquals("0", message.getHeader("X-Mailjet-TrackClick")[0]);
+    }
+
+    @Test
+    @DisplayName("It tells the owner that the account already exists, without any token")
+    void testAlreadyRegistered() throws Exception {
+        mailer.sendAlreadyRegistered(EMAIL);
+
+        verify(sender).send(message);
+        String text = (String) message.getContent();
+        assertTrue(text.contains("https://backline.example/login"));
         assertTrue(text.contains("https://backline.example/forgot-password"));
         assertFalse(text.contains("token"));
     }
