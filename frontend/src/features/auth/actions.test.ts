@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
+  confirmRegistrationAction,
   demoAction,
   forgotPasswordAction,
   loginAction,
@@ -11,6 +12,7 @@ import {
   resetPasswordAction,
 } from '@/features/auth/actions';
 import {
+  confirmRegistration,
   forgotPassword,
   login,
   logout,
@@ -35,6 +37,7 @@ vi.mock('@/features/auth/auth-api', () => ({
   login: vi.fn(),
   logout: vi.fn(),
   register: vi.fn(),
+  confirmRegistration: vi.fn(),
   startDemo: vi.fn(),
 }));
 
@@ -64,6 +67,7 @@ beforeEach(() => {
   vi.mocked(login).mockReset();
   vi.mocked(logout).mockReset();
   vi.mocked(register).mockReset();
+  vi.mocked(confirmRegistration).mockReset();
   vi.mocked(startDemo).mockReset();
   store = fakeCookieStore();
   vi.mocked(cookies).mockResolvedValue(store as unknown as Awaited<ReturnType<typeof cookies>>);
@@ -149,27 +153,25 @@ describe('loginAction', () => {
 });
 
 describe('registerAction', () => {
-  const valid = { email: 'ana@example.com', password: 'secret-123', displayName: 'Ana' };
+  const valid = { email: 'ana@example.com' };
 
-  test('It registers, logs in and goes to the home page', async () => {
-    vi.mocked(register).mockResolvedValue({ id: '1', email: valid.email, displayName: 'Ana' });
-    vi.mocked(login).mockResolvedValue(tokens);
-
-    await expect(registerAction({}, form(valid))).rejects.toThrow('NEXT_REDIRECT /');
-
-    expect(register).toHaveBeenCalledWith(valid);
-    expect(login).toHaveBeenCalledWith({ email: valid.email, password: valid.password });
-    expect(store.values.get('__Host-bl_access')).toBe('access-value');
-  });
-
-  test('It shows EMAIL_ALREADY_REGISTERED in Spanish and keeps email and name', async () => {
-    vi.mocked(register).mockRejectedValue(new ApiError('EMAIL_ALREADY_REGISTERED', 409));
+  test('It asks for the email and reports done, without logging in', async () => {
+    vi.mocked(register).mockResolvedValue(undefined);
 
     const state = await registerAction({}, form(valid));
 
-    expect(state.message).toBe(messageFor('EMAIL_ALREADY_REGISTERED'));
-    expect(state.values).toEqual({ email: valid.email, displayName: 'Ana' });
+    expect(state).toEqual({ done: true });
+    expect(register).toHaveBeenCalledWith(valid);
     expect(login).not.toHaveBeenCalled();
+    expect(store.set).not.toHaveBeenCalled();
+  });
+
+  test('It reports done even for an already registered email, to never confirm it', async () => {
+    vi.mocked(register).mockResolvedValue(undefined);
+
+    const state = await registerAction({}, form(valid));
+
+    expect(state).toEqual({ done: true });
   });
 
   test('It marks the fields the backend rejected, in Spanish', async () => {
@@ -184,10 +186,59 @@ describe('registerAction', () => {
   });
 
   test('It returns field errors without calling the backend', async () => {
-    const state = await registerAction({}, form({ ...valid, password: 'short' }));
+    const state = await registerAction({}, form({ email: '' }));
+
+    expect(state.fieldErrors).toEqual({ email: texts.validation.required });
+    expect(register).not.toHaveBeenCalled();
+  });
+});
+
+describe('confirmRegistrationAction', () => {
+  const valid = { token: 'link-token', password: 'secret-123', displayName: 'Ana' };
+
+  test('It creates the account, stores the session and goes to the requested page', async () => {
+    vi.mocked(confirmRegistration).mockResolvedValue(tokens);
+
+    await expect(
+      confirmRegistrationAction({}, form({ ...valid, next: '/cuenta' })),
+    ).rejects.toThrow('NEXT_REDIRECT /cuenta');
+
+    expect(confirmRegistration).toHaveBeenCalledWith(valid);
+    expect(store.values.get('__Host-bl_access')).toBe('access-value');
+    expect(store.values.get('__Host-bl_refresh')).toBe('refresh-value');
+  });
+
+  test('It never redirects outside the site', async () => {
+    vi.mocked(confirmRegistration).mockResolvedValue(tokens);
+
+    await expect(
+      confirmRegistrationAction({}, form({ ...valid, next: 'https://evil.example' })),
+    ).rejects.toThrow('NEXT_REDIRECT /');
+  });
+
+  test('It rejects a short password without spending the link', async () => {
+    const state = await confirmRegistrationAction({}, form({ ...valid, password: 'short' }));
 
     expect(state.fieldErrors).toEqual({ password: texts.validation.passwordTooShort });
-    expect(register).not.toHaveBeenCalled();
+    expect(confirmRegistration).not.toHaveBeenCalled();
+  });
+
+  test.each(['', 'x'.repeat(101)])('It rejects a broken link', async (token) => {
+    const state = await confirmRegistrationAction({}, form({ ...valid, token }));
+
+    expect(state.message).toBe(messageFor('INVALID_TOKEN'));
+    expect(confirmRegistration).not.toHaveBeenCalled();
+  });
+
+  test('It explains a used link, keeps no session and returns no secret', async () => {
+    vi.mocked(confirmRegistration).mockRejectedValue(new ApiError('INVALID_TOKEN', 400));
+
+    const state = await confirmRegistrationAction({}, form(valid));
+
+    expect(state.message).toBe(messageFor('INVALID_TOKEN'));
+    expect(store.set).not.toHaveBeenCalled();
+    expect(JSON.stringify(state)).not.toContain(valid.token);
+    expect(JSON.stringify(state)).not.toContain(valid.password);
   });
 });
 
