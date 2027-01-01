@@ -157,7 +157,7 @@ test('It rejects an action sent from another origin', async ({ request }) => {
 test('It fits a 360 px screen without horizontal scroll', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
 
-  for (const path of ['/login', '/register']) {
+  for (const path of ['/login', '/register', '/forgot-password', '/reset-password']) {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       360,
