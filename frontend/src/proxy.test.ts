@@ -68,7 +68,7 @@ describe('proxy · access', () => {
     expect(response.status).toBe(307);
   });
 
-  test.each(['/login', '/register', '/privacy'])(
+  test.each(['/login', '/register', '/privacy', '/forgot-password', '/reset-password'])(
     'It lets a visitor without session open %s',
     async (path) => {
       expect(continues(await proxy(request(path)))).toBe(true);
@@ -85,6 +85,13 @@ describe('proxy · access', () => {
   test('It lets a user with session read the privacy notice', async () => {
     expect(continues(await proxy(request('/privacy', { cookie: ACCESS })))).toBe(true);
   });
+
+  test.each(['/forgot-password', '/reset-password'])(
+    'It lets a user with session open %s',
+    async (path) => {
+      expect(continues(await proxy(request(path, { cookie: ACCESS })))).toBe(true);
+    },
+  );
 
   test('It sends a user with session away from login to the requested page', async () => {
     const response = await proxy(request('/login?next=%2Fcuenta', { cookie: ACCESS }));
@@ -152,6 +159,33 @@ describe('proxy · renewal', () => {
 
     expect(location(response)).toBe('/login?next=%2Fcuenta');
     expect(response.headers.getSetCookie()).toEqual([]);
+  });
+});
+
+describe('proxy · scripts', () => {
+  test('It gives the same policy to the page and to the browser', async () => {
+    const response = await proxy(request('/login'));
+
+    const policy = response.headers.get('content-security-policy');
+    expect(policy).toMatch(/'nonce-[A-Za-z0-9+/=]+'/);
+    expect(response.headers.get('x-middleware-request-content-security-policy')).toBe(policy);
+  });
+
+  test('It ignores a policy sent by the browser', async () => {
+    const forged = request('/login');
+    forged.headers.set('content-security-policy', "script-src 'nonce-forged'");
+
+    const response = await proxy(forged);
+
+    expect(response.headers.get('x-middleware-request-content-security-policy')).not.toContain(
+      'forged',
+    );
+  });
+
+  test.each(['/cuenta', '/photos/e1/p1'])('It protects %s without session too', async (path) => {
+    const response = await proxy(request(path));
+
+    expect(response.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
   });
 });
 
