@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('It sends the security headers on every page', async ({ request }) => {
-  for (const path of ['/login', '/register']) {
+  for (const path of ['/login', '/register', '/confirm-account']) {
     const response = await request.get(path);
     const headers = response.headers();
 
@@ -62,7 +62,14 @@ test('It blocks nothing of its own pages', async ({ page }) => {
     }
   });
 
-  for (const path of ['/login', '/register', '/privacy', '/forgot-password', '/reset-password']) {
+  for (const path of [
+    '/login',
+    '/register',
+    '/confirm-account',
+    '/privacy',
+    '/forgot-password',
+    '/reset-password',
+  ]) {
     await page.goto(path, { waitUntil: 'networkidle' });
   }
 
