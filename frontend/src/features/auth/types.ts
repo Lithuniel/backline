@@ -1,5 +1,9 @@
 export type RegisterRequest = {
   email: string;
+};
+
+export type ConfirmRegistrationRequest = {
+  token: string;
   password: string;
   displayName: string;
 };
@@ -30,9 +34,3 @@ export type TokenResponse = {
 };
 
 export type DemoSessionResponse = Omit<TokenResponse, 'refreshToken'>;
-
-export type UserResponse = {
-  id: string;
-  email: string;
-  displayName: string;
-};
