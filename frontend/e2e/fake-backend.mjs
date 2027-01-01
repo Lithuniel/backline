@@ -18,6 +18,8 @@ const refreshOwners = new Map();
 const accessOwners = new Map();
 const equipmentById = new Map();
 const photosByEquipment = new Map();
+const registrationTokens = new Map();
+const registeredEmails = new Set([TAKEN_EMAIL]);
 let refreshCalls = 0;
 
 function sendJson(response, status, body) {
@@ -301,8 +303,20 @@ const routes = {
   'GET /health': (_body, response) => sendJson(response, 200, { status: 'UP' }),
 
   'POST /api/v1/auth/register': (body, response) => {
-    if (body.email === TAKEN_EMAIL) return sendProblem(response, 409, 'EMAIL_ALREADY_REGISTERED');
-    sendJson(response, 201, { id: randomUUID(), email: body.email, displayName: body.displayName });
+    if (!registeredEmails.has(body.email)) {
+      const token = `register-${randomUUID()}`;
+      registrationTokens.set(token, body.email);
+    }
+    response.writeHead(202);
+    response.end();
+  },
+
+  'POST /api/v1/auth/register/confirm': (body, response) => {
+    const email = registrationTokens.get(body.token);
+    if (!email) return sendProblem(response, 400, 'INVALID_TOKEN');
+    registrationTokens.delete(body.token);
+    registeredEmails.add(email);
+    sendJson(response, 201, issueTokens(email));
   },
 
   'POST /api/v1/auth/login': (body, response) => {
@@ -359,6 +373,11 @@ const routes = {
     equipmentById.clear();
     photosByEquipment.clear();
     sendJson(response, 204);
+  },
+  'POST /__test/registration-token': (body, response) => {
+    const token = [...registrationTokens.entries()].find(([, email]) => email === body.email)?.[0];
+    if (!token) return sendProblem(response, 404, 'NOT_FOUND');
+    sendJson(response, 200, { token });
   },
   'GET /__test/stats': (_body, response) => sendJson(response, 200, { refreshCalls }),
 };
