@@ -13,58 +13,53 @@ beforeEach(() => {
   registerActionMock.mockReset();
 });
 
-async function fillRegisterForm() {
-  await userEvent.type(screen.getByLabelText('Nombre'), 'Ana');
-  await userEvent.type(screen.getByLabelText('Correo electrónico'), 'ana@example.com');
-  await userEvent.type(screen.getByLabelText('Contraseña'), 'secret-123');
-}
-
 describe('RegisterForm', () => {
-  test('It asks for a new password and explains the minimum length', () => {
-    render(<RegisterForm />);
-
-    const passwordInput = screen.getByLabelText('Contraseña');
-    expect(passwordInput).toHaveAttribute('autocomplete', 'new-password');
-    expect(passwordInput).toHaveAccessibleDescription('Mínimo 8 caracteres.');
-  });
-
-  test('It sends name, email and password', async () => {
+  test('It sends only the email', async () => {
     registerActionMock.mockResolvedValue({});
     render(<RegisterForm />);
 
-    await fillRegisterForm();
+    await userEvent.type(screen.getByLabelText('Correo electrónico'), 'ana@example.com');
     await userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
     await waitFor(() => expect(registerActionMock).toHaveBeenCalledTimes(1));
     const formData = registerActionMock.mock.calls[0]![1];
-    expect(formData.get('displayName')).toBe('Ana');
     expect(formData.get('email')).toBe('ana@example.com');
-    expect(formData.get('password')).toBe('secret-123');
+    expect(formData.get('password')).toBeNull();
+    expect(formData.get('displayName')).toBeNull();
   });
 
-  test('It shows EMAIL_ALREADY_REGISTERED in Spanish and keeps name and email', async () => {
+  test('It shows a neutral message once sent, without saying whether the account existed', async () => {
+    registerActionMock.mockResolvedValue({ done: true });
+    render(<RegisterForm />);
+
+    await userEvent.type(screen.getByLabelText('Correo electrónico'), 'ana@example.com');
+    await userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Te hemos enviado un correo para terminar de crear tu cuenta.',
+    );
+  });
+
+  test('It marks the field the backend rejected, in Spanish', async () => {
     registerActionMock.mockResolvedValue({
-      message: messageFor('EMAIL_ALREADY_REGISTERED'),
-      values: { email: 'ana@example.com', displayName: 'Ana' },
+      message: messageFor('VALIDATION_ERROR'),
+      fieldErrors: { email: 'El valor no es válido.' },
+      values: { email: 'ana@' },
     });
     render(<RegisterForm />);
 
-    await fillRegisterForm();
+    await userEvent.type(screen.getByLabelText('Correo electrónico'), 'ana@');
     await userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Ya existe una cuenta con ese correo.',
-    );
-    expect(screen.getByLabelText('Nombre')).toHaveValue('Ana');
-    expect(screen.getByLabelText('Correo electrónico')).toHaveValue('ana@example.com');
-    expect(screen.getByLabelText('Contraseña')).toHaveValue('');
+    expect(await screen.findByRole('alert')).toHaveTextContent(messageFor('VALIDATION_ERROR'));
+    expect(screen.getByLabelText('Correo electrónico')).toHaveValue('ana@');
   });
 
   test('It cannot be sent twice while the first attempt is running', async () => {
     registerActionMock.mockReturnValue(new Promise(() => {}));
     render(<RegisterForm />);
 
-    await fillRegisterForm();
+    await userEvent.type(screen.getByLabelText('Correo electrónico'), 'ana@example.com');
     await userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
     expect(await screen.findByRole('button', { name: 'Enviando…' })).toBeDisabled();
