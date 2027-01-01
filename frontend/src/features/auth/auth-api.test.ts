@@ -1,5 +1,13 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { login, logout, refresh, register, startDemo } from '@/features/auth/auth-api';
+import {
+  forgotPassword,
+  login,
+  logout,
+  refresh,
+  register,
+  resetPassword,
+  startDemo,
+} from '@/features/auth/auth-api';
 import type { TokenResponse } from '@/features/auth/types';
 import { backendFetch } from '@/shared/api/backend';
 
@@ -67,6 +75,30 @@ describe('auth api', () => {
     expect(backendFetchMock).toHaveBeenCalledWith('/api/v1/auth/logout', {
       method: 'POST',
       body: { refreshToken: 'refresh-value' },
+    });
+  });
+
+  test('It asks for a reset link with the email in the body', async () => {
+    backendFetchMock.mockResolvedValue(undefined);
+
+    await forgotPassword({ email: 'ana@example.com' });
+
+    expect(backendFetchMock).toHaveBeenCalledWith('/api/v1/auth/password/forgot', {
+      method: 'POST',
+      body: { email: 'ana@example.com' },
+      clientIp: '203.0.113.7',
+    });
+  });
+
+  test('It resets the password with the token in the body, never in the URL', async () => {
+    backendFetchMock.mockResolvedValue(undefined);
+
+    await resetPassword({ token: 'link-token', newPassword: 'secret-123' });
+
+    expect(backendFetchMock).toHaveBeenCalledWith('/api/v1/auth/password/reset', {
+      method: 'POST',
+      body: { token: 'link-token', newPassword: 'secret-123' },
+      clientIp: '203.0.113.7',
     });
   });
 
