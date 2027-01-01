@@ -59,10 +59,25 @@ test('It shows INVALID_CREDENTIALS in Spanish', async ({ page }) => {
   await expect(page.getByLabel('Correo electrónico')).toHaveValue('ana@example.com');
 });
 
-test('It registers a new account and enters the app', async ({ page }) => {
+async function registrationTokenFor(request: Page['request'], email: string) {
+  const response = await request.post(`${FAKE_BACKEND}/__test/registration-token`, {
+    data: { email },
+  });
+  return ((await response.json()) as { token: string }).token;
+}
+
+test('It registers a new account by email and confirms it from the link', async ({ page }) => {
   await page.goto('/register');
-  await page.getByLabel('Nombre').fill('Ana');
   await page.getByLabel('Correo electrónico').fill('new@example.com');
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+
+  await expect(page.getByRole('status')).toHaveText(
+    'Te hemos enviado un correo para terminar de crear tu cuenta.',
+  );
+
+  const token = await registrationTokenFor(page.request, 'new@example.com');
+  await page.goto(`/confirm-account#token=${token}`);
+  await page.getByLabel('Nombre').fill('Ana');
   await page.getByLabel('Contraseña').fill('correct-password');
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
 
@@ -70,16 +85,23 @@ test('It registers a new account and enters the app', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Mis equipos' })).toBeVisible();
 });
 
-test('It shows EMAIL_ALREADY_REGISTERED in Spanish', async ({ page }) => {
+test('It answers the same for an email that already has an account', async ({ page }) => {
   await page.goto('/register');
-  await page.getByLabel('Nombre').fill('Ana');
   await page.getByLabel('Correo electrónico').fill('taken@example.com');
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+
+  await expect(page.getByRole('status')).toHaveText(
+    'Te hemos enviado un correo para terminar de crear tu cuenta.',
+  );
+});
+
+test('It rejects an unknown or expired confirmation link', async ({ page }) => {
+  await page.goto('/confirm-account#token=not-a-real-token');
+  await page.getByLabel('Nombre').fill('Ana');
   await page.getByLabel('Contraseña').fill('correct-password');
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
 
-  await expect(page.locator('form').getByRole('alert')).toHaveText(
-    'Ya existe una cuenta con ese correo.',
-  );
+  await expect(page.getByRole('alert').first()).toContainText('El enlace no es válido');
 });
 
 test('It logs out after confirming and closes the session', async ({ page, context }) => {
@@ -157,7 +179,13 @@ test('It rejects an action sent from another origin', async ({ request }) => {
 test('It fits a 360 px screen without horizontal scroll', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
 
-  for (const path of ['/login', '/register', '/forgot-password', '/reset-password']) {
+  for (const path of [
+    '/login',
+    '/register',
+    '/confirm-account',
+    '/forgot-password',
+    '/reset-password',
+  ]) {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       360,
