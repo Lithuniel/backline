@@ -50,12 +50,12 @@ class IpAttemptLimitTest extends AbstractApiTest {
     @Test
     @DisplayName("It keeps registration open for others when an address is blocked")
     void testRegisterBlocked() throws Exception {
-        register("one@backline.test", IP).andExpect(status().isCreated());
-        register("two@backline.test", IP).andExpect(status().isCreated());
+        register("one@backline.test", IP).andExpect(status().isAccepted());
+        register("two@backline.test", IP).andExpect(status().isAccepted());
         register("three@backline.test", IP).andExpect(status().isTooManyRequests());
         register("three@backline.test", IP).andExpect(status().isTooManyRequests());
 
-        register("four@backline.test", OTHER_IP).andExpect(status().isCreated());
+        register("four@backline.test", OTHER_IP).andExpect(status().isAccepted());
     }
 
     @Test
@@ -87,7 +87,7 @@ class IpAttemptLimitTest extends AbstractApiTest {
 
     private ResultActions register(String email, String ip) throws Exception {
         return send("/api/v1/auth/register", ip, """
-                {"email":"%s","password":"correct-horse-battery","displayName":"Limit"}
+                {"email":"%s"}
                 """.formatted(email));
     }
 
