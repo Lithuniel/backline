@@ -2,9 +2,14 @@ package com.backline.support;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import com.backline.account.domain.AppUser;
+import com.backline.account.repository.AppUserRepository;
 import com.jayway.jsonpath.JsonPath;
+import java.util.UUID;
+import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
@@ -32,11 +37,7 @@ public final class AuthTestSupport {
     }
 
     public static TestUser userWithToken(MockMvc mvc, String email) throws Exception {
-        mvc.perform(post("/api/v1/auth/register")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"email":"%s","password":"%s","displayName":"Test User"}
-                        """.formatted(email, PASSWORD)));
+        createUser(mvc.getDispatcherServlet().getWebApplicationContext(), email);
         String body = mvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -46,5 +47,17 @@ public final class AuthTestSupport {
                 .getResponse()
                 .getContentAsString();
         return new TestUser(email, JsonPath.read(body, "$.accessToken"), JsonPath.read(body, "$.refreshToken"));
+    }
+
+    public static UUID createUser(ApplicationContext context, String email) {
+        return createUser(context, email, PASSWORD);
+    }
+
+    public static UUID createUser(ApplicationContext context, String email, String password) {
+        AppUserRepository users = context.getBean(AppUserRepository.class);
+        PasswordEncoder encoder = context.getBean(PasswordEncoder.class);
+        return users.findByEmail(email)
+                .orElseGet(() -> users.saveAndFlush(new AppUser(email, encoder.encode(password), "Test User")))
+                .getId();
     }
 }
