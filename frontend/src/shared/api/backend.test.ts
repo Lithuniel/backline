@@ -70,8 +70,8 @@ describe('backendFetch', () => {
     expect(new Headers(lastRequest().init.headers).has('X-Client-IP')).toBe(false);
   });
 
-  test('It returns undefined for 204 No Content', async () => {
-    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+  test.each([202, 204])('It returns undefined for %i, which has no body', async (status) => {
+    fetchMock.mockResolvedValue(new Response(null, { status }));
 
     await expect(backendFetch('/api/v1/things', { method: 'DELETE' })).resolves.toBeUndefined();
   });
