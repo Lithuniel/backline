@@ -27,6 +27,14 @@ describe('PrivacyPage', () => {
     expect(screen.getByRole('heading', { level: 2, name: title })).toBeVisible();
   });
 
+  test('It names every company that handles personal data', () => {
+    render(<PrivacyPage />);
+
+    for (const company of ['Hetzner', 'Backblaze', 'Mailjet', 'IONOS']) {
+      expect(screen.getByText(new RegExp(`^${company},`))).toBeVisible();
+    }
+  });
+
   test('It stays out of search engines', () => {
     expect(metadata.robots).toEqual({ index: false, follow: false });
   });
