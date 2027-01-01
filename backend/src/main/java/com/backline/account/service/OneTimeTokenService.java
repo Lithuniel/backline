@@ -22,7 +22,6 @@ public class OneTimeTokenService {
         this.clock = clock;
     }
 
-    // The previous links stay valid: otherwise anyone could cancel them by asking for a new one.
     @Transactional
     public String issue(UUID userId, TokenPurpose purpose, Duration ttl) {
         String value = SecretTokens.generate();
