@@ -31,6 +31,21 @@ public class AttemptLimitConfig {
     }
 
     @Bean
+    public AttemptLimiter registerEmailLimiter(AttemptLimitProperties properties, Clock clock) {
+        return limiter(properties.registerEmail(), properties, clock);
+    }
+
+    @Bean
+    public AttemptLimiter registerMailLimiter(AttemptLimitProperties properties, Clock clock) {
+        return limiter(properties.registerMail(), properties, clock);
+    }
+
+    @Bean
+    public AttemptLimiter confirmIpLimiter(AttemptLimitProperties properties, Clock clock) {
+        return limiter(properties.confirmPerIp(), properties, clock);
+    }
+
+    @Bean
     public AttemptLimiter demoIpLimiter(AttemptLimitProperties properties, Clock clock) {
         return limiter(properties.demoPerIp(), properties, clock);
     }
