@@ -28,6 +28,16 @@ test('It uses a new nonce for every page', async ({ request }) => {
   expect(nonces.size).toBe(2);
 });
 
+test('It protects the addresses that end like a file', async ({ request }) => {
+  for (const path of ['/missing.png', '/equipment/missing.svg', '/icon.svg']) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    const policy = response.headers()['content-security-policy'];
+
+    expect(policy, path).toContain("default-src 'self'");
+    expect(policy, path).not.toContain('script-src');
+  }
+});
+
 test('It blocks a script injected in the page', async ({ page }) => {
   await page.goto('/login');
   const blocked = page.waitForEvent('console', (message) =>
