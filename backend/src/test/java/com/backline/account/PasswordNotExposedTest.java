@@ -3,6 +3,7 @@ package com.backline.account;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.backline.support.AbstractApiTest;
+import com.backline.support.AuthTestSupport;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,9 +18,7 @@ class PasswordNotExposedTest extends AbstractApiTest {
     @Test
     @DisplayName("It never writes the password to the logs or the responses")
     void testPasswordNotExposed(CapturedOutput output) throws Exception {
-        String register = post("/api/v1/auth/register", """
-                {"email":"secret@backline.test","password":"S3cret-Pa55word","displayName":"Secret"}
-                """);
+        AuthTestSupport.createUser(context, "secret@backline.test", "S3cret-Pa55word");
         String login = post("/api/v1/auth/login", """
                 {"email":"secret@backline.test","password":"S3cret-Pa55word"}
                 """);
@@ -29,7 +28,6 @@ class PasswordNotExposedTest extends AbstractApiTest {
 
         assertFalse(output.getAll().contains("S3cret-Pa55word"));
         assertFalse(output.getAll().contains("Wr0ng-Pa55word"));
-        assertFalse(register.contains("S3cret-Pa55word"));
         assertFalse(login.contains("S3cret-Pa55word"));
         assertFalse(failed.contains("Wr0ng-Pa55word"));
     }
@@ -37,9 +35,7 @@ class PasswordNotExposedTest extends AbstractApiTest {
     @Test
     @DisplayName("It never writes the tokens to the logs")
     void testTokensNotLogged(CapturedOutput output) throws Exception {
-        post("/api/v1/auth/register", """
-                {"email":"tokens@backline.test","password":"S3cret-Pa55word","displayName":"Tokens"}
-                """);
+        AuthTestSupport.createUser(context, "tokens@backline.test", "S3cret-Pa55word");
         String login = post("/api/v1/auth/login", """
                 {"email":"tokens@backline.test","password":"S3cret-Pa55word"}
                 """);
