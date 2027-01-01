@@ -7,19 +7,20 @@ import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 
 import com.backline.account.service.AccountMailer;
-import com.backline.account.service.AuthService;
 import com.backline.account.service.PasswordResetService;
 import com.backline.support.AbstractMySqlIntegrationTest;
+import com.backline.support.AuthTestSupport;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 class PasswordResetEmailVariantTest extends AbstractMySqlIntegrationTest {
 
     @Autowired
-    private AuthService auth;
+    private ApplicationContext context;
 
     @Autowired
     private PasswordResetService passwordReset;
@@ -31,7 +32,7 @@ class PasswordResetEmailVariantTest extends AbstractMySqlIntegrationTest {
     @DisplayName("It ignores the email written with other accents")
     void testAccentVariant() {
         String domain = "@" + UUID.randomUUID() + ".test";
-        auth.register("jorge" + domain, "correct-horse-battery", "Jorge");
+        AuthTestSupport.createUser(context, "jorge" + domain);
 
         passwordReset.forgot("jórge" + domain);
         verify(mailer, after(1000).never()).sendPasswordReset(any(), any());
