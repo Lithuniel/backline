@@ -2,15 +2,14 @@ package com.backline.account.service;
 
 import com.backline.account.domain.AppUser;
 import com.backline.account.repository.AppUserRepository;
-import com.backline.account.service.exception.EmailAlreadyRegisteredException;
 import com.backline.account.service.exception.InvalidCredentialsException;
 import com.backline.account.service.exception.InvalidRefreshTokenException;
 import com.backline.account.service.exception.TooManyAttemptsException;
 import com.backline.common.security.AccessTokenIssuer;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,14 +18,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AuthService {
 
-    private static final String REGISTER_KEY = "register";
-
     private final AppUserRepository users;
     private final PasswordEncoder passwordEncoder;
     private final AccessTokenIssuer accessTokens;
     private final RefreshTokenService refreshTokens;
     private final AttemptLimiter loginLimiter;
-    private final AttemptLimiter registerLimiter;
     private final String dummyHash;
 
     public AuthService(
@@ -34,29 +30,13 @@ public class AuthService {
             PasswordEncoder passwordEncoder,
             AccessTokenIssuer accessTokens,
             RefreshTokenService refreshTokens,
-            AttemptLimiter loginLimiter,
-            AttemptLimiter registerLimiter) {
+            AttemptLimiter loginLimiter) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.accessTokens = accessTokens;
         this.refreshTokens = refreshTokens;
         this.loginLimiter = loginLimiter;
-        this.registerLimiter = registerLimiter;
         this.dummyHash = passwordEncoder.encode("dummy-password-for-timing");
-    }
-
-    @Transactional
-    public AppUser register(String email, String password, String displayName) {
-        registerLimiter.acquire(REGISTER_KEY);
-        String normalized = normalize(email);
-        if (normalized.equals(DemoAccountService.EMAIL) || users.existsByEmail(normalized)) {
-            throw new EmailAlreadyRegisteredException();
-        }
-        try {
-            return users.saveAndFlush(new AppUser(normalized, passwordEncoder.encode(password), displayName.strip()));
-        } catch (DataIntegrityViolationException ex) {
-            throw new EmailAlreadyRegisteredException();
-        }
     }
 
     @Transactional
@@ -73,7 +53,12 @@ public class AuthService {
         }
         users.lockByIdAndPasswordHash(user.get().getId(), hash).orElseThrow(InvalidCredentialsException::new);
         loginLimiter.reset(normalized);
-        return tokensFor(refreshTokens.issue(user.get().getId()));
+        return openSession(user.get().getId());
+    }
+
+    @Transactional
+    public AuthTokens openSession(UUID userId) {
+        return tokensFor(refreshTokens.issue(userId));
     }
 
     @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
