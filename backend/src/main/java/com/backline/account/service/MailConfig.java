@@ -30,7 +30,6 @@ public class MailConfig {
         return new SmtpAccountMailer(sender, properties, from);
     }
 
-    // Not a default candidate, so Spring Boot keeps its own executor for everything else.
     @Bean(defaultCandidate = false)
     public ThreadPoolTaskExecutor mailExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
