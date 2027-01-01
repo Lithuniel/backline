@@ -3,9 +3,11 @@ import { backendFetch } from '@/shared/api/backend';
 import { clientIp } from '@/shared/api/client-ip';
 import type {
   DemoSessionResponse,
+  ForgotPasswordRequest,
   LoginRequest,
   RefreshRequest,
   RegisterRequest,
+  ResetPasswordRequest,
   TokenResponse,
   UserResponse,
 } from './types';
@@ -22,6 +24,22 @@ export async function register(request: RegisterRequest): Promise<UserResponse> 
 
 export async function login(request: LoginRequest): Promise<TokenResponse> {
   return backendFetch<TokenResponse>(`${AUTH_PATH}/login`, {
+    method: 'POST',
+    body: request,
+    clientIp: await clientIp(),
+  });
+}
+
+export async function forgotPassword(request: ForgotPasswordRequest): Promise<void> {
+  return backendFetch<void>(`${AUTH_PATH}/password/forgot`, {
+    method: 'POST',
+    body: request,
+    clientIp: await clientIp(),
+  });
+}
+
+export async function resetPassword(request: ResetPasswordRequest): Promise<void> {
+  return backendFetch<void>(`${AUTH_PATH}/password/reset`, {
     method: 'POST',
     body: request,
     clientIp: await clientIp(),
