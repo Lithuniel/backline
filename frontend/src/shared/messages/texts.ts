@@ -5,7 +5,8 @@ export const texts = {
   },
   nav: {
     label: 'Navegación principal',
-    equipment: 'Equipos',
+    home: 'Inicio',
+    equipment: 'Equipo',
     account: 'Cuenta',
   },
   auth: {
@@ -49,7 +50,7 @@ export const texts = {
     yearRange: (max: number) => `Escribe un año entre 1800 y ${max}.`,
     stringsRange: 'Escribe un número entre 1 y 12.',
     weightRange: 'Escribe un peso entre 0,01 y 999,99, con dos decimales como máximo.',
-    amount: 'Escribe un importe como 1800 o 1.800,50, sin el símbolo del euro.',
+    amount: 'Escribe un importe como 1800 o 1.800,50, sin el símbolo de la moneda.',
     dateRange: 'Elige una fecha entre 1800 y hoy.',
   },
   states: {
@@ -65,6 +66,55 @@ export const texts = {
     title: 'Mis equipos',
     emptyTitle: 'Todavía no hay nada aquí',
     emptyBody: 'Aquí verás tus guitarras y bajos.',
+  },
+  currencies: {
+    EUR: 'Euro',
+    USD: 'Dólar estadounidense',
+    GBP: 'Libra esterlina',
+    JPY: 'Yen japonés',
+    AUD: 'Dólar australiano',
+    BRL: 'Real brasileño',
+    CAD: 'Dólar canadiense',
+    CHF: 'Franco suizo',
+    CZK: 'Corona checa',
+    DKK: 'Corona danesa',
+    HKD: 'Dólar de Hong Kong',
+    HUF: 'Forinto húngaro',
+    MXN: 'Peso mexicano',
+    NOK: 'Corona noruega',
+    NZD: 'Dólar neozelandés',
+    PHP: 'Peso filipino',
+    PLN: 'Esloti polaco',
+    SEK: 'Corona sueca',
+  },
+  dashboard: {
+    title: 'Mi colección',
+    currency: 'Moneda',
+    changeCurrency: 'Cambiar moneda',
+    totalPaid: 'Total pagado',
+    instruments: 'Instrumentos',
+    withoutPrice: 'Sin precio',
+    byType: 'Pagado por tipo',
+    byYear: 'Pagado por año de compra',
+    withoutDate: (count: number, paid: string) =>
+      `Sin fecha de compra: ${count === 1 ? '1 instrumento' : `${count} instrumentos`}, ${paid}.`,
+    withoutPriceNote: (count: number) =>
+      count === 1
+        ? 'Hay 1 instrumento sin precio y no suma en el total.'
+        : `Hay ${count} instrumentos sin precio y no suman en el total.`,
+    notConverted: (count: number) =>
+      count === 1
+        ? 'Falta el cambio de moneda de 1 instrumento y no suma en el total.'
+        : `Falta el cambio de moneda de ${count} instrumentos y no suman en el total.`,
+    approximateRate: (count: number) =>
+      `${count === 1 ? '1 instrumento no tiene' : `${count} instrumentos no tienen`} cambio del día de la compra y se ha usado el más cercano disponible.`,
+    rateSource: (date: string) =>
+      `Cada compra se convierte con el cambio del Banco Central Europeo de su día. Último cambio: ${date}.`,
+    emptyTitle: 'Empieza tu colección',
+    emptyBody: 'Añade tu primer instrumento y aquí verás cuánto has invertido.',
+    fewTitle: 'Aún no hay gráficos',
+    fewBody: 'Aparecerán cuando tengas al menos dos instrumentos con precio.',
+    goToEquipment: 'Ver mi equipo',
   },
   equipment: {
     add: 'Añadir equipo',
@@ -124,7 +174,8 @@ export const texts = {
     distinguishingMarksHint: 'Golpes, arañazos o detalles que ayuden a identificarlo.',
     acquisitionType: 'Procedencia',
     acquisitionDate: 'Fecha',
-    acquisitionValue: 'Valor (€)',
+    acquisitionValue: 'Valor',
+    acquisitionCurrency: 'Moneda',
     acquisitionValueHint:
       'Precio pagado, valor acordado en un cambio o valor aproximado de un regalo.',
     acquisitionCondition: 'Condición',
