@@ -1,3 +1,5 @@
+import type { Currency } from '@/shared/money/currencies';
+
 export const EQUIPMENT_TYPES = [
   'ELECTRIC_GUITAR',
   'ACOUSTIC_GUITAR',
@@ -70,6 +72,7 @@ export type EquipmentFields = {
   acquisitionType: AcquisitionType | null;
   acquisitionDate: string | null;
   acquisitionValue: number | null;
+  acquisitionCurrency: Currency;
   acquisitionCondition: AcquisitionCondition | null;
   invoiceNumber: string | null;
   physicalCondition: PhysicalCondition | null;
