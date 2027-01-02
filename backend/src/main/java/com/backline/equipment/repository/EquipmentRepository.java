@@ -1,5 +1,6 @@
 package com.backline.equipment.repository;
 
+import com.backline.equipment.domain.Acquisition;
 import com.backline.equipment.domain.Equipment;
 import com.backline.equipment.domain.EquipmentType;
 import com.backline.equipment.domain.OwnershipStatus;
@@ -57,6 +58,14 @@ public interface EquipmentRepository extends Repository<Equipment, UUID> {
             order by e.brand
             """)
     List<String> findBrandsByUserId(@Param("userId") UUID userId, @Param("pattern") String pattern);
+
+    @Query("""
+            select new com.backline.equipment.domain.Acquisition(
+                e.equipmentType, e.acquisitionDate, e.acquisitionValue, e.acquisitionCurrency)
+            from Equipment e
+            where e.userId = :userId and e.ownershipStatus = :status
+            """)
+    List<Acquisition> findAcquisitionsByUserId(@Param("userId") UUID userId, @Param("status") OwnershipStatus status);
 
     long deleteByIdAndUserId(UUID id, UUID userId);
 }
