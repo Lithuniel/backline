@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { texts } from '@/shared/messages/texts';
+import { CURRENCIES, DEFAULT_CURRENCY } from '@/shared/money/currencies';
 import { decimalInput, parseDecimal } from './formats';
 import {
   ACQUISITION_CONDITIONS,
@@ -113,6 +114,9 @@ export function equipmentFormSchema(today: string) {
       acquisitionType: optionalChoice(ACQUISITION_TYPES),
       acquisitionDate: optionalDate(today),
       acquisitionValue: optionalDecimal(0, MAX_AMOUNT, texts.validation.amount),
+      acquisitionCurrency: formText
+        .transform((value) => value || DEFAULT_CURRENCY)
+        .pipe(z.enum(CURRENCIES, texts.validation.invalid)),
       acquisitionCondition: optionalChoice(ACQUISITION_CONDITIONS),
       invoiceNumber: optionalText(INVOICE_MAX_LENGTH),
     })
@@ -154,6 +158,7 @@ export const EQUIPMENT_FORM_FIELDS = [
   'notes',
   ...DETAILS_FIELDS,
   ...ACQUISITION_FIELDS,
+  'acquisitionCurrency',
 ] as const;
 export type EquipmentFormField = (typeof EQUIPMENT_FORM_FIELDS)[number];
 
@@ -190,6 +195,7 @@ export function toFormValues(equipment: Equipment): Record<EquipmentFormField, s
     acquisitionType: equipment.acquisitionType ?? '',
     acquisitionDate: equipment.acquisitionDate ?? '',
     acquisitionValue: decimalInput(equipment.acquisitionValue),
+    acquisitionCurrency: equipment.acquisitionCurrency,
     acquisitionCondition: equipment.acquisitionCondition ?? '',
     invoiceNumber: equipment.invoiceNumber ?? '',
   };
