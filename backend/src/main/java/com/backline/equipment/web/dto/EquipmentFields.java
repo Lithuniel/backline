@@ -1,5 +1,6 @@
 package com.backline.equipment.web.dto;
 
+import com.backline.common.money.CurrencyCode;
 import com.backline.equipment.domain.AcquisitionCondition;
 import com.backline.equipment.domain.AcquisitionType;
 import com.backline.equipment.domain.EquipmentType;
@@ -34,6 +35,8 @@ public interface EquipmentFields {
     LocalDate acquisitionDate();
 
     BigDecimal acquisitionValue();
+
+    CurrencyCode acquisitionCurrency();
 
     AcquisitionCondition acquisitionCondition();
 
