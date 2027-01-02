@@ -2,6 +2,7 @@ package com.backline.equipment.service;
 
 import com.backline.common.error.VersionConflictException;
 import com.backline.common.persistence.LikePatterns;
+import com.backline.equipment.domain.Acquisition;
 import com.backline.equipment.domain.Equipment;
 import com.backline.equipment.domain.EquipmentDetails;
 import com.backline.equipment.domain.EquipmentType;
@@ -113,6 +114,11 @@ public class EquipmentService {
     }
 
     @Transactional(readOnly = true)
+    public List<Acquisition> ownedAcquisitions(UUID userId) {
+        return equipment.findAcquisitionsByUserId(userId, OwnershipStatus.OWNED);
+    }
+
+    @Transactional(readOnly = true)
     public void requireOwned(UUID userId, UUID id) {
         if (!equipment.existsByIdAndUserId(id, userId)) {
             throw new EquipmentNotFoundException();
@@ -182,6 +188,9 @@ public class EquipmentService {
         item.setAcquisitionType(data.acquisitionType());
         item.setAcquisitionDate(data.acquisitionDate());
         item.setAcquisitionValue(data.acquisitionValue());
+        if (data.acquisitionCurrency() != null) {
+            item.setAcquisitionCurrency(data.acquisitionCurrency());
+        }
         item.setAcquisitionCondition(data.acquisitionCondition());
         item.setInvoiceNumber(data.invoiceNumber());
         item.setPhysicalCondition(data.physicalCondition());
