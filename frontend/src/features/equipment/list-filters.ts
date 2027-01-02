@@ -1,3 +1,4 @@
+import { EQUIPMENT_LIST_PATH } from '@/shared/navigation/paths';
 import type { EquipmentQuery } from './equipment-api';
 import {
   EQUIPMENT_TYPES,
@@ -66,5 +67,5 @@ export function listHref(filters: ListFilters, page = filters.page): string {
   if (filters.status) params.set('status', filters.status);
   if (page > 1) params.set('page', String(page));
   const query = params.toString();
-  return query ? `/?${query}` : '/';
+  return query ? `${EQUIPMENT_LIST_PATH}?${query}` : EQUIPMENT_LIST_PATH;
 }
