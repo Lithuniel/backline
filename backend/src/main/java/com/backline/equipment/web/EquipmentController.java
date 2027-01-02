@@ -134,6 +134,7 @@ public class EquipmentController {
                 request.acquisitionType(),
                 request.acquisitionDate(),
                 request.acquisitionValue(),
+                request.acquisitionCurrency(),
                 request.acquisitionCondition(),
                 request.invoiceNumber(),
                 request.physicalCondition(),
