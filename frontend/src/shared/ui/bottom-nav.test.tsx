@@ -6,7 +6,7 @@ import { BottomNav } from '@/shared/ui/bottom-nav';
 vi.mock('next/navigation', () => ({ usePathname: vi.fn() }));
 
 const navItems = [
-  { href: '/', label: 'Equipos' },
+  { href: '/', label: 'Inicio' },
   { href: '/cuenta', label: 'Cuenta' },
 ];
 
@@ -25,7 +25,7 @@ describe('BottomNav', () => {
     render(<BottomNav label="Navegación principal" items={navItems} />);
 
     expect(screen.getByRole('link', { name: 'Cuenta' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Equipos' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Inicio' })).not.toHaveAttribute('aria-current');
   });
 
   test('It marks a section on its inner pages, except the home page', () => {
@@ -34,7 +34,7 @@ describe('BottomNav', () => {
     render(<BottomNav label="Navegación principal" items={navItems} />);
 
     expect(screen.getByRole('link', { name: 'Cuenta' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Equipos' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Inicio' })).not.toHaveAttribute('aria-current');
   });
 
   test('It gives every link a 44 px touch target', () => {
