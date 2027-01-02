@@ -46,7 +46,7 @@ function valuesOf(formData: FormData): EquipmentFormValues {
 }
 
 function parseForm(formData: FormData) {
-  return equipmentFormSchema(new Date().getUTCFullYear()).safeParse(valuesOf(formData));
+  return equipmentFormSchema(new Date().toISOString().slice(0, 10)).safeParse(valuesOf(formData));
 }
 
 async function failure(error: unknown, values: EquipmentFormValues): Promise<EquipmentFormState> {
@@ -113,8 +113,7 @@ export async function updateEquipmentAction(
 
   let updated: Equipment;
   try {
-    const current = await getEquipment(id);
-    updated = await updateEquipment(id, toUpdateRequest(current, parsed.data, version));
+    updated = await updateEquipment(id, toUpdateRequest(parsed.data, version));
   } catch (error) {
     if (error instanceof ApiError && error.code === 'VERSION_CONFLICT') {
       return conflict(id, values);
@@ -133,15 +132,16 @@ async function conflict(id: string, values: EquipmentFormValues): Promise<Equipm
   }
 }
 
-function isManualStatus(status: string): status is ManualStatus {
-  return (MANUAL_STATUSES as readonly string[]).includes(status);
+function isManualStatus(status: unknown): status is ManualStatus {
+  return (MANUAL_STATUSES as readonly unknown[]).includes(status);
 }
 
 export async function changeStatusAction(
   id: string,
   version: number,
-  status: string,
+  formData: FormData,
 ): Promise<void> {
+  const status = formData.get('status');
   if (!isManualStatus(status) || !Number.isSafeInteger(version) || version < 0) {
     redirect(`/equipment/${encodeURIComponent(id)}?error=INVALID_STATUS_TRANSITION`);
   }
