@@ -66,6 +66,7 @@ function seedDemo() {
     acquisitionType: 'PURCHASE',
     acquisitionDate: '2020-02-14',
     acquisitionValue: 1500,
+    acquisitionCurrency: 'EUR',
     acquisitionCondition: 'NEW',
     invoiceNumber: 'DEMO-F-0001',
     physicalCondition: 'GOOD',
@@ -277,6 +278,7 @@ function handleEquipment(method, url, body, owner, response) {
     const now = new Date().toISOString();
     const created = {
       ...body,
+      acquisitionCurrency: body.acquisitionCurrency ?? 'EUR',
       id: randomUUID(),
       owner,
       ownershipStatus: 'OWNED',
@@ -315,6 +317,55 @@ function handleEquipment(method, url, body, owner, response) {
     return sendJson(response, 204);
   }
   return sendProblem(response, 404, 'NOT_FOUND');
+}
+
+const UNITS_PER_EUR = { EUR: 1, USD: 1.25 };
+
+function paidGroups(items, keyOf) {
+  return Object.entries(Object.groupBy(items, keyOf)).map(([key, group]) => ({
+    key,
+    count: group.length,
+    paid: totalOf(group),
+  }));
+}
+
+function totalOf(items) {
+  return items.reduce((sum, item) => sum + item.paid, 0).toFixed(2);
+}
+
+function dashboardOf(owner, currency) {
+  const owned = [...equipmentById.values()].filter(
+    (item) => item.owner === owner && item.ownershipStatus === 'OWNED',
+  );
+  const priced = owned
+    .filter((item) => item.acquisitionValue != null)
+    .map((item) => ({
+      type: item.equipmentType,
+      year: item.acquisitionDate?.slice(0, 4),
+      currency: item.acquisitionCurrency,
+      paid:
+        (item.acquisitionValue * UNITS_PER_EUR[currency]) / UNITS_PER_EUR[item.acquisitionCurrency],
+    }));
+  const undated = priced.filter((item) => !item.year);
+  const converted = priced.some((item) => item.currency !== currency);
+  return {
+    currency,
+    totalPaid: totalOf(priced),
+    instrumentCount: owned.length,
+    withoutPriceCount: owned.length - priced.length,
+    notConvertedCount: 0,
+    approximateRateCount: undated.filter((item) => item.currency !== currency).length,
+    converted,
+    latestRateDate: converted ? '2026-12-31' : null,
+    byType: paidGroups(priced, (item) => item.type)
+      .sort((a, b) => b.paid - a.paid)
+      .map(({ key, ...group }) => ({ equipmentType: key, ...group })),
+    byYear: paidGroups(
+      priced.filter((item) => item.year),
+      (item) => item.year,
+    ).map(({ key, ...group }) => ({ year: Number(key), ...group })),
+    withoutDate: undated.length ? { count: undated.length, paid: totalOf(undated) } : null,
+  };
 }
 
 const routes = {
@@ -407,6 +458,12 @@ createServer(async (request, response) => {
     const body = !isMultipart(request) && raw.length ? JSON.parse(raw.toString('utf8')) : {};
     const handleRoute = routes[`${request.method} ${url.pathname}`];
     if (handleRoute) return handleRoute(body, response);
+
+    if (request.method === 'GET' && url.pathname === '/api/v1/dashboard') {
+      const owner = ownerOf(request);
+      if (!owner) return sendProblem(response, 401, 'UNAUTHENTICATED');
+      return sendJson(response, 200, dashboardOf(owner, url.searchParams.get('currency') ?? 'EUR'));
+    }
 
     if (
       url.pathname.startsWith('/api/v1/equipment') ||
