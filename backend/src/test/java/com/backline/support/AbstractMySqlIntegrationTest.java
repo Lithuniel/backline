@@ -17,7 +17,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
             "spring.jpa.hibernate.ddl-auto=validate",
             "spring.flyway.enabled=true",
             "backline.jwt.secret=test-secret-with-at-least-32-characters",
-            "backline.storage.local.base-path=target/test-storage"
+            "backline.storage.local.base-path=target/test-storage",
+            "backline.exchange.enabled=false"
         })
 @Testcontainers(disabledWithoutDocker = true)
 public abstract class AbstractMySqlIntegrationTest {
