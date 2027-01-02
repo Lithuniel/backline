@@ -1,6 +1,5 @@
 import 'server-only';
-import { getAccessToken } from '@/features/auth/session-cookies';
-import { type BackendRequest, backendFetch } from '@/shared/api/backend';
+import { authorizedFetch } from '@/features/auth/authorized-fetch';
 import { ApiError } from '@/shared/api/problem';
 import type {
   CreateEquipmentRequest,
@@ -36,17 +35,6 @@ function equipmentPath(id: string): string {
   return `${EQUIPMENT_PATH}/${id}`;
 }
 
-async function authorized<T>(
-  path: string,
-  request: Omit<BackendRequest, 'token'> = {},
-): Promise<T> {
-  const token = await getAccessToken();
-  if (!token) {
-    throw new ApiError('UNAUTHENTICATED', 401);
-  }
-  return backendFetch<T>(path, { ...request, token });
-}
-
 export function listEquipment(query: EquipmentQuery): Promise<Page<EquipmentSummary>> {
   const params = new URLSearchParams({
     page: String(query.page),
@@ -56,36 +44,39 @@ export function listEquipment(query: EquipmentQuery): Promise<Page<EquipmentSumm
   if (query.q) params.set('q', query.q);
   if (query.type) params.set('type', query.type);
   if (query.status) params.set('status', query.status);
-  return authorized<Page<EquipmentSummary>>(`${EQUIPMENT_PATH}?${params.toString()}`);
+  return authorizedFetch<Page<EquipmentSummary>>(`${EQUIPMENT_PATH}?${params.toString()}`);
 }
 
 export async function getEquipment(id: string): Promise<Equipment> {
-  return authorized<Equipment>(equipmentPath(id));
+  return authorizedFetch<Equipment>(equipmentPath(id));
 }
 
 export function createEquipment(request: CreateEquipmentRequest): Promise<Equipment> {
-  return authorized<Equipment>(EQUIPMENT_PATH, { method: 'POST', body: request });
+  return authorizedFetch<Equipment>(EQUIPMENT_PATH, { method: 'POST', body: request });
 }
 
 export async function updateEquipment(
   id: string,
   request: UpdateEquipmentRequest,
 ): Promise<Equipment> {
-  return authorized<Equipment>(equipmentPath(id), { method: 'PUT', body: request });
+  return authorizedFetch<Equipment>(equipmentPath(id), { method: 'PUT', body: request });
 }
 
 export async function changeEquipmentStatus(
   id: string,
   request: StatusChangeRequest,
 ): Promise<Equipment> {
-  return authorized<Equipment>(`${equipmentPath(id)}/status`, { method: 'PATCH', body: request });
+  return authorizedFetch<Equipment>(`${equipmentPath(id)}/status`, {
+    method: 'PATCH',
+    body: request,
+  });
 }
 
 export async function deleteEquipment(id: string): Promise<void> {
-  return authorized<void>(equipmentPath(id), { method: 'DELETE' });
+  return authorizedFetch<void>(equipmentPath(id), { method: 'DELETE' });
 }
 
 export function suggestBrands(q: string): Promise<string[]> {
   const params = new URLSearchParams({ q });
-  return authorized<string[]>(`${BRANDS_PATH}?${params.toString()}`);
+  return authorizedFetch<string[]>(`${BRANDS_PATH}?${params.toString()}`);
 }
