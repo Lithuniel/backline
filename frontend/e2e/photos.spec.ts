@@ -82,7 +82,7 @@ test('It uploads photos, shows them and uses the first one as cover', async ({ p
     .toBeGreaterThan(0);
   const [cover] = await shownPhotoIds(page);
 
-  await page.goto('/');
+  await page.goto('/equipment');
   await expect(page.locator(`img[src*="${cover}"]`)).toBeVisible();
 });
 
