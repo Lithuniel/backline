@@ -42,7 +42,7 @@ describe('changeCaptionAction', () => {
     expect(result).toEqual({ ok: true });
     expect(changeCaption).toHaveBeenCalledWith(EQUIPMENT, PHOTO, 'Golpe en el clavijero');
     expect(revalidatePath).toHaveBeenCalledWith(`/equipment/${EQUIPMENT}`);
-    expect(revalidatePath).not.toHaveBeenCalledWith('/');
+    expect(revalidatePath).not.toHaveBeenCalledWith('/equipment');
   });
 
   test('It clears the caption when it is blank', async () => {
@@ -97,7 +97,7 @@ describe('reorderPhotosAction', () => {
     expect(result).toEqual({ ok: true });
     expect(reorderPhotos).toHaveBeenCalledWith(EQUIPMENT, [OTHER, PHOTO]);
     expect(revalidatePath).toHaveBeenCalledWith(`/equipment/${EQUIPMENT}`);
-    expect(revalidatePath).toHaveBeenCalledWith('/');
+    expect(revalidatePath).toHaveBeenCalledWith('/equipment');
   });
 
   test.each([[null], ['abc'], [[PHOTO, 3]], [Array.from({ length: 16 }, () => PHOTO)]])(
@@ -132,7 +132,7 @@ describe('deletePhotoAction', () => {
     expect(result).toEqual({ ok: true });
     expect(deletePhoto).toHaveBeenCalledWith(EQUIPMENT, PHOTO);
     expect(revalidatePath).toHaveBeenCalledWith(`/equipment/${EQUIPMENT}`);
-    expect(revalidatePath).toHaveBeenCalledWith('/');
+    expect(revalidatePath).toHaveBeenCalledWith('/equipment');
   });
 
   test('It treats a photo that is already gone as deleted', async () => {
