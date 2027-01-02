@@ -167,7 +167,7 @@ describe('EquipmentForm', () => {
     expect(screen.getByRole('group', { name: 'Más detalles' })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Adquisición' })).toBeInTheDocument();
     expect(screen.getByLabelText('Peso (kg)')).not.toBeVisible();
-    expect(screen.getByLabelText('Valor (€)')).not.toBeVisible();
+    expect(screen.getByLabelText('Valor')).not.toBeVisible();
   });
 
   test('It unfolds only the section that already has data', () => {
@@ -175,8 +175,8 @@ describe('EquipmentForm', () => {
       <EquipmentForm action={action} cancelHref="/" initialValues={{ acquisitionValue: '1800' }} />,
     );
 
-    expect(screen.getByLabelText('Valor (€)')).toBeVisible();
-    expect(screen.getByLabelText('Valor (€)')).toHaveValue('1800');
+    expect(screen.getByLabelText('Valor')).toBeVisible();
+    expect(screen.getByLabelText('Valor')).toHaveValue('1800');
     expect(screen.getByLabelText('Peso (kg)')).not.toBeVisible();
   });
 
