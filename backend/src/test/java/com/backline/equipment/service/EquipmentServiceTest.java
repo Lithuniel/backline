@@ -208,6 +208,7 @@ class EquipmentServiceTest {
                 null,
                 null,
                 null,
+                null,
                 false,
                 null,
                 null,
