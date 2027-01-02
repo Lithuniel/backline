@@ -7,9 +7,11 @@ import { isReadOnlySession } from '@/features/auth/demo-session';
 import { getAccessToken } from '@/features/auth/session-cookies';
 import { ThemeToggle } from '@/features/theme/theme-toggle';
 import { texts } from '@/shared/messages/texts';
+import { EQUIPMENT_LIST_PATH } from '@/shared/navigation/paths';
 import { BottomNav } from '@/shared/ui/bottom-nav';
 const navItems = [
-  { href: '/', label: texts.nav.equipment },
+  { href: '/', label: texts.nav.home },
+  { href: EQUIPMENT_LIST_PATH, label: texts.nav.equipment },
   { href: '/account', label: texts.nav.account },
 ];
 export default async function AppLayout({ children }: { children: ReactNode }) {
