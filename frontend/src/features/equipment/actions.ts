@@ -14,6 +14,7 @@ import {
   suggestBrands,
   updateEquipment,
 } from './equipment-api';
+import { todayInSpain } from './formats';
 import {
   EQUIPMENT_FORM_FIELDS,
   type EquipmentFormField,
@@ -46,7 +47,7 @@ function valuesOf(formData: FormData): EquipmentFormValues {
 }
 
 function parseForm(formData: FormData) {
-  return equipmentFormSchema(new Date().toISOString().slice(0, 10)).safeParse(valuesOf(formData));
+  return equipmentFormSchema(todayInSpain()).safeParse(valuesOf(formData));
 }
 
 async function failure(error: unknown, values: EquipmentFormValues): Promise<EquipmentFormState> {
