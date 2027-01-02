@@ -1,4 +1,5 @@
 import { texts } from '@/shared/messages/texts';
+import { EQUIPMENT_LIST_PATH } from '@/shared/navigation/paths';
 import { Button } from '@/shared/ui/button';
 import { Field } from '@/shared/ui/field';
 import { SelectField } from '@/shared/ui/select-field';
@@ -19,7 +20,7 @@ export function ListToolbar({ filters }: { filters: ListFilters }) {
     <form
       role="search"
       aria-label={texts.equipment.filtersLabel}
-      action="/"
+      action={EQUIPMENT_LIST_PATH}
       className="grid grid-cols-2 items-end gap-3 sm:grid-cols-[2fr_1fr_1fr_auto]"
     >
       <div className="col-span-2 sm:col-span-1">
