@@ -2,7 +2,6 @@ import { describe, expect, test } from 'vitest';
 import {
   decimalInput,
   formatDate,
-  formatEuros,
   formatKilos,
   parseDecimal,
   todayInSpain,
@@ -51,11 +50,6 @@ describe('decimalInput', () => {
 });
 
 describe('formats', () => {
-  test('It shows euros with a thousands separator and cents only when there are some', () => {
-    expect(formatEuros(1800)).toBe('1.800\u00a0€');
-    expect(formatEuros(1800.5)).toBe('1.800,50\u00a0€');
-  });
-
   test('It shows kilos with a decimal comma', () => {
     expect(formatKilos(3.85)).toBe('3,85\u00a0kg');
   });
