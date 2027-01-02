@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { redirect } from 'next/navigation';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { endRejectedSession } from '@/features/auth/session-end';
 import {
   changeStatusAction,
@@ -95,7 +95,23 @@ beforeEach(() => {
   vi.mocked(endRejectedSession).mockClear();
 });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('createEquipmentAction', () => {
+  test('It accepts the date of today in Spain just after midnight', async () => {
+    vi.useFakeTimers({ now: new Date('2026-07-01T22:30:00Z') });
+    vi.mocked(createEquipment).mockResolvedValue(equipment());
+    const data = form({ ...validFields, acquisitionDate: '2026-07-02' });
+
+    await expect(createEquipmentAction({}, data)).rejects.toThrow('NEXT_REDIRECT');
+
+    expect(createEquipment).toHaveBeenCalledWith(
+      expect.objectContaining({ acquisitionDate: '2026-07-02' }),
+    );
+  });
+
   test('It creates and opens the new equipment', async () => {
     vi.mocked(createEquipment).mockResolvedValue(equipment());
 
@@ -233,7 +249,7 @@ describe('updateEquipmentAction', () => {
     expect(state).toEqual({
       conflict: true,
       message:
-        'Los datos de este equipo se han actualizado en otra sesión. Hemos cargado los datos actuales y conservado lo que has escrito: revísalo y guarda de nuevo.',
+        'Los datos de este equipo se han actualizado en otra sesión. Hemos conservado lo que has escrito: si guardas de nuevo, sustituirás esos cambios.',
       values,
       version: 3,
     });
