@@ -82,7 +82,7 @@ test('It registers a new account by email and confirms it from the link', async 
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
 
   await expect(page).toHaveURL('/');
-  await expect(page.getByRole('heading', { name: 'Mis equipos' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mi colección' })).toBeVisible();
 });
 
 test('It answers the same for an email that already has an account', async ({ page }) => {
