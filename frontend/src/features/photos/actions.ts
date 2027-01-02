@@ -5,6 +5,7 @@ import { endRejectedSession } from '@/features/auth/session-end';
 import { ApiError } from '@/shared/api/problem';
 import { messageFor } from '@/shared/messages/errors';
 import { texts } from '@/shared/messages/texts';
+import { EQUIPMENT_LIST_PATH } from '@/shared/navigation/paths';
 import { changeCaption, deletePhoto, reorderPhotos } from './photos-api';
 import { MAX_CAPTION_LENGTH, MAX_PHOTOS } from './types';
 
@@ -23,7 +24,7 @@ async function failure(error: unknown): Promise<PhotoActionResult> {
 function refresh(equipmentId: string, list: boolean): void {
   revalidatePath(`/equipment/${equipmentId}`);
   if (list) {
-    revalidatePath('/');
+    revalidatePath(EQUIPMENT_LIST_PATH);
   }
 }
 
