@@ -1,5 +1,5 @@
 const PLAIN_DECIMAL = /^(\d+)(?:[.,](\d{1,2}))?$/;
-const GROUPED_DECIMAL = /^(\d{1,3}(?:\.\d{3})+)(?:,(\d{1,2}))?$/;
+const GROUPED_DECIMAL = /^([1-9]\d{0,2}(?:\.\d{3})+)(?:,(\d{1,2}))?$/;
 
 export function parseDecimal(text: string): number | undefined {
   const match = PLAIN_DECIMAL.exec(text) ?? GROUPED_DECIMAL.exec(text);
@@ -35,4 +35,10 @@ const mediumDate = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeZ
 
 export function formatDate(isoDate: string): string {
   return mediumDate.format(new Date(`${isoDate}T00:00:00Z`));
+}
+
+const spanishDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid' });
+
+export function todayInSpain(now = new Date()): string {
+  return spanishDay.format(now);
 }
