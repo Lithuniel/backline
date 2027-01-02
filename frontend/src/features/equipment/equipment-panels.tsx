@@ -1,6 +1,7 @@
 import { texts } from '@/shared/messages/texts';
+import { formatMoney } from '@/shared/money/format-money';
 import { Datum } from './datum';
-import { formatDate, formatEuros, formatKilos } from './formats';
+import { formatDate, formatKilos } from './formats';
 import type { Equipment } from './types';
 
 function LongText({ label, value }: { label: string; value: string | null }) {
@@ -94,7 +95,11 @@ export function AcquisitionPanel({ equipment }: { equipment: Equipment }) {
             ? texts.equipment.acquisitionValues[acquisitionType]
             : texts.equipment.acquisitionValueUnknown
         }
-        value={acquisitionValue === null ? null : formatEuros(acquisitionValue)}
+        value={
+          acquisitionValue === null
+            ? null
+            : formatMoney(acquisitionValue, equipment.acquisitionCurrency)
+        }
       />
       <Datum
         label={texts.equipment.acquisitionCondition}
