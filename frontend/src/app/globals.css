@@ -33,7 +33,8 @@
   --bl-ok-bg: light-dark(#e3f1e8, #16301f);
   --bl-danger: light-dark(#b42318, #f4a39a);
   --bl-danger-bg: light-dark(#fbe7e5, #3a1714);
-  --bl-on-danger: light-dark(#faf7f5, #191715);
+  --bl-danger-solid: #b42318;
+  --bl-on-danger: #faf7f5;
   --bl-field: light-dark(#faf7f5, #191715);
   --bl-accent: #c6966a;
   --bl-on-accent: #191715;
@@ -70,6 +71,7 @@
   --color-ok-bg: var(--bl-ok-bg);
   --color-danger: var(--bl-danger);
   --color-danger-bg: var(--bl-danger-bg);
+  --color-danger-solid: var(--bl-danger-solid);
   --color-on-danger: var(--bl-on-danger);
   --color-field: var(--bl-field);
   --color-accent: var(--bl-accent);
