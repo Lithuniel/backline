@@ -5,6 +5,7 @@ import {
   formatEuros,
   formatKilos,
   parseDecimal,
+  todayInSpain,
 } from '@/features/equipment/formats';
 
 describe('parseDecimal', () => {
@@ -34,6 +35,7 @@ describe('parseDecimal', () => {
     '1e3',
     '1800 €',
     '12.34.567',
+    '0.800',
   ])('It rejects %j', (text) => {
     expect(parseDecimal(text)).toBeUndefined();
   });
@@ -60,5 +62,16 @@ describe('formats', () => {
 
   test('It shows the same day that was stored', () => {
     expect(formatDate('2021-03-12')).toBe('12 mar 2021');
+  });
+});
+
+describe('todayInSpain', () => {
+  test.each([
+    ['2026-12-31T22:59:59Z', '2026-12-31'],
+    ['2026-12-31T23:00:00Z', '2027-01-01'],
+    ['2026-07-01T21:59:59Z', '2026-07-01'],
+    ['2026-07-01T22:00:00Z', '2026-07-02'],
+  ])('It turns %s into %s', (now, expected) => {
+    expect(todayInSpain(new Date(now))).toBe(expected);
   });
 });
