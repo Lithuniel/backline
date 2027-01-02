@@ -22,18 +22,26 @@ export type ManualStatus = (typeof MANUAL_STATUSES)[number];
 export const HANDEDNESS_VALUES = ['RIGHT', 'LEFT'] as const;
 export type Handedness = (typeof HANDEDNESS_VALUES)[number];
 
-export type AcquisitionType = 'PURCHASE' | 'EXCHANGE' | 'GIFT';
-export type AcquisitionCondition = 'NEW' | 'USED';
-export type PhysicalCondition = 'NEW' | 'GOOD' | 'WORN' | 'NEEDS_REPAIR';
-export type FinishType =
-  | 'NITROCELLULOSE'
-  | 'POLYURETHANE'
-  | 'POLYESTER'
-  | 'OIL'
-  | 'SHELLAC'
-  | 'WAX'
-  | 'UNFINISHED'
-  | 'OTHER';
+export const ACQUISITION_TYPES = ['PURCHASE', 'EXCHANGE', 'GIFT'] as const;
+export type AcquisitionType = (typeof ACQUISITION_TYPES)[number];
+
+export const ACQUISITION_CONDITIONS = ['NEW', 'USED'] as const;
+export type AcquisitionCondition = (typeof ACQUISITION_CONDITIONS)[number];
+
+export const PHYSICAL_CONDITIONS = ['NEW', 'GOOD', 'WORN', 'NEEDS_REPAIR'] as const;
+export type PhysicalCondition = (typeof PHYSICAL_CONDITIONS)[number];
+
+export const FINISH_TYPES = [
+  'NITROCELLULOSE',
+  'POLYURETHANE',
+  'POLYESTER',
+  'OIL',
+  'SHELLAC',
+  'WAX',
+  'UNFINISHED',
+  'OTHER',
+] as const;
+export type FinishType = (typeof FINISH_TYPES)[number];
 
 export const EQUIPMENT_WARNINGS = [
   'DUPLICATE_SERIAL_NUMBER',
