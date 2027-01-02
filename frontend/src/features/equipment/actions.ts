@@ -6,6 +6,7 @@ import { fieldErrorsOf } from '@/features/auth/schemas';
 import { ApiError } from '@/shared/api/problem';
 import { messageFor } from '@/shared/messages/errors';
 import { texts } from '@/shared/messages/texts';
+import { EQUIPMENT_LIST_PATH } from '@/shared/navigation/paths';
 import {
   changeEquipmentStatus,
   createEquipment,
@@ -175,7 +176,7 @@ export async function deleteEquipmentAction(id: string): Promise<void> {
       throw error;
     }
   }
-  redirect('/');
+  redirect(EQUIPMENT_LIST_PATH);
 }
 
 const MAX_SUGGESTION_QUERY = 100;
