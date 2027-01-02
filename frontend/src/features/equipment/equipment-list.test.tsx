@@ -83,7 +83,10 @@ describe('EquipmentList', () => {
     render(<EquipmentList page={pageOf([])} filters={{ q: 'zzz', page: 1 }} />);
 
     expect(screen.getByText('Sin resultados')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Quitar filtros' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Quitar filtros' })).toHaveAttribute(
+      'href',
+      '/equipment',
+    );
   });
 
   test('It paginates keeping the filters', () => {
@@ -98,11 +101,11 @@ describe('EquipmentList', () => {
     expect(within(pagination).getByText('Página 2 de 3')).toBeInTheDocument();
     expect(within(pagination).getByRole('link', { name: 'Anterior' })).toHaveAttribute(
       'href',
-      '/?type=BASS_GUITAR',
+      '/equipment?type=BASS_GUITAR',
     );
     expect(within(pagination).getByRole('link', { name: 'Siguiente' })).toHaveAttribute(
       'href',
-      '/?type=BASS_GUITAR&page=3',
+      '/equipment?type=BASS_GUITAR&page=3',
     );
   });
 
@@ -123,7 +126,7 @@ describe('EquipmentList', () => {
     expect(screen.getByText('Esta página no existe')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ir a la primera página' })).toHaveAttribute(
       'href',
-      '/?type=BASS_GUITAR',
+      '/equipment?type=BASS_GUITAR',
     );
   });
 
