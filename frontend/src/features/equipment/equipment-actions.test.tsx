@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { changeStatusAction, deleteEquipmentAction } from '@/features/equipment/actions';
-import { EquipmentActions } from '@/features/equipment/equipment-actions';
+import { DeleteEquipment, EquipmentActions } from '@/features/equipment/equipment-actions';
 import type { Equipment } from '@/features/equipment/types';
 
 vi.mock('@/features/equipment/actions', () => ({
@@ -60,37 +60,52 @@ describe('EquipmentActions', () => {
     );
   });
 
-  test('It offers stolen and lost for owned equipment, never sold, exchanged or gifted', () => {
+  test('It offers stolen and lost for owned equipment, with none chosen', async () => {
     render(<EquipmentActions equipment={equipment()} />);
 
-    expect(screen.getByRole('button', { name: 'Marcar como «Robado»' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Marcar como «Perdido»' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Vendido|Cambiado|Regalado/ })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiar estado' }));
+
+    const options = within(screen.getByRole('dialog')).getAllByRole('radio');
+    expect(options.map((option) => option.getAttribute('value'))).toEqual(['STOLEN', 'LOST']);
+    for (const option of options) {
+      expect(option).not.toBeChecked();
+      expect(option).toBeRequired();
+    }
   });
 
-  test('It offers only "owned" back for stolen equipment', () => {
+  test('It offers only "owned" back for stolen equipment, already chosen', async () => {
     render(<EquipmentActions equipment={equipment({ ownershipStatus: 'STOLEN' })} />);
 
-    expect(screen.getByRole('button', { name: 'Marcar como «En posesión»' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Marcar como «Perdido»' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiar estado' }));
+
+    expect(screen.getByRole('radio', { name: /En posesión/ })).toBeChecked();
+    expect(screen.getAllByRole('radio')).toHaveLength(1);
   });
 
-  test('It changes the status only after confirming, with the current version', async () => {
+  test('It does not change the status of sold equipment by hand', () => {
+    render(<EquipmentActions equipment={equipment({ ownershipStatus: 'SOLD' })} />);
+
+    expect(screen.queryByRole('button', { name: 'Cambiar estado' })).toBeNull();
+  });
+
+  test('It changes the status only after saving, with the current version', async () => {
     render(<EquipmentActions equipment={equipment()} />);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Marcar como «Robado»' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiar estado' }));
+    await userEvent.click(screen.getByRole('radio', { name: /Robado/ }));
     expect(changeStatusAction).not.toHaveBeenCalled();
-    await userEvent.click(
-      within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirmar' }),
-    );
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar estado' }));
 
-    expect(changeStatusAction).toHaveBeenCalledWith(ID, 3, 'STOLEN', expect.any(FormData));
+    expect(changeStatusAction).toHaveBeenCalledWith(ID, 3, expect.any(FormData));
+    expect(vi.mocked(changeStatusAction).mock.calls[0]![2].get('status')).toBe('STOLEN');
   });
+});
 
+describe('DeleteEquipment', () => {
   test('It warns that deleting is final and there is no bin', async () => {
-    render(<EquipmentActions equipment={equipment()} />);
+    render(<DeleteEquipment equipmentId={ID} />);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Borrar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Borrar equipo' }));
 
     const dialog = screen.getByRole('dialog', { name: '¿Borrar este equipo?' });
     expect(dialog).toHaveAccessibleDescription(
@@ -99,9 +114,9 @@ describe('EquipmentActions', () => {
   });
 
   test('It does not delete when cancelling', async () => {
-    render(<EquipmentActions equipment={equipment()} />);
+    render(<DeleteEquipment equipmentId={ID} />);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Borrar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Borrar equipo' }));
     await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
 
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -109,9 +124,9 @@ describe('EquipmentActions', () => {
   });
 
   test('It deletes after confirming', async () => {
-    render(<EquipmentActions equipment={equipment()} />);
+    render(<DeleteEquipment equipmentId={ID} />);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Borrar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Borrar equipo' }));
     await userEvent.click(screen.getByRole('button', { name: 'Borrar definitivamente' }));
 
     expect(deleteEquipmentAction).toHaveBeenCalledWith(ID, expect.any(FormData));

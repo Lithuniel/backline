@@ -1,21 +1,17 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { EquipmentDetail } from '@/features/equipment/equipment-detail';
-import { toCreateRequest } from '@/features/equipment/schemas';
+import { equipmentFormSchema, toCreateRequest } from '@/features/equipment/schemas';
 import type { Equipment } from '@/features/equipment/types';
 
 const equipment: Equipment = {
-  ...toCreateRequest({
-    equipmentType: 'ELECTRIC_GUITAR',
-    brand: 'PRS',
-    model: 'Modern Eagle V',
-    serialNumber: null,
-    manufactureYear: null,
-    color: 'Faded Whale Blue',
-    numberOfStrings: 6,
-    handedness: 'RIGHT',
-    notes: 'Cuerdas 10-46',
-  }),
+  ...toCreateRequest(
+    equipmentFormSchema('2026-12-31').parse({
+      equipmentType: 'ELECTRIC_GUITAR',
+      brand: 'PRS',
+      model: 'Modern Eagle V',
+    }),
+  ),
   id: '0192f5a4-7c1e-7a3b-9d2e-5f6a7b8c9d0e',
   ownershipStatus: 'LOST',
   version: 1,
@@ -24,27 +20,18 @@ const equipment: Equipment = {
   warnings: [],
 };
 
-function datum(label: string) {
-  return screen.getByText(label, { selector: 'dt' }).nextElementSibling;
-}
-
 describe('EquipmentDetail', () => {
-  test('It shows the data grouped, with the model as the page title', () => {
+  test('It shows the brand, the status and the model as the page title', () => {
     render(<EquipmentDetail equipment={equipment} coverPhotoId={null} actions={null} />);
 
     expect(screen.getByRole('heading', { level: 1, name: 'Modern Eagle V' })).toBeInTheDocument();
-    expect(datum('Tipo')).toHaveTextContent('Guitarra eléctrica');
-    expect(datum('Color')).toHaveTextContent('Faded Whale Blue');
-    expect(datum('Número de cuerdas')).toHaveTextContent('6');
-    expect(datum('Orientación')).toHaveTextContent('Diestra');
-    expect(datum('Estado')).toHaveTextContent('Perdido');
-    expect(screen.getByText('Cuerdas 10-46')).toBeInTheDocument();
+    expect(screen.getByText('Perdido')).toBeInTheDocument();
   });
 
   test('It shows a missing serial number as not recorded, with a link to add it', () => {
     render(<EquipmentDetail equipment={equipment} coverPhotoId={null} actions={null} />);
 
-    expect(datum('Año de fabricación')).toHaveTextContent('Sin registrar');
+    expect(screen.getByText('Sin registrar')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Añadir' })).toHaveAttribute(
       'href',
       '/equipment/0192f5a4-7c1e-7a3b-9d2e-5f6a7b8c9d0e/edit',

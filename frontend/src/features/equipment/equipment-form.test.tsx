@@ -32,6 +32,7 @@ describe('EquipmentForm', () => {
       'Número de serie',
       'Año de fabricación',
       'Número de cuerdas',
+      'País de fabricación',
       'Color',
       'Orientación',
       'Notas',
@@ -158,5 +159,46 @@ describe('EquipmentForm', () => {
         ),
       ).toEqual(['Gibson', 'Gretsch']),
     );
+  });
+
+  test('It folds the optional sections on a new equipment', () => {
+    render(<EquipmentForm action={action} cancelHref="/" />);
+
+    expect(screen.getByRole('group', { name: 'Más detalles' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Adquisición' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Peso (kg)')).not.toBeVisible();
+    expect(screen.getByLabelText('Valor (€)')).not.toBeVisible();
+  });
+
+  test('It unfolds only the section that already has data', () => {
+    render(
+      <EquipmentForm action={action} cancelHref="/" initialValues={{ acquisitionValue: '1800' }} />,
+    );
+
+    expect(screen.getByLabelText('Valor (€)')).toBeVisible();
+    expect(screen.getByLabelText('Valor (€)')).toHaveValue('1800');
+    expect(screen.getByLabelText('Peso (kg)')).not.toBeVisible();
+  });
+
+  test('It unfolds the section with an error so that it can be seen', async () => {
+    action.mockResolvedValue({
+      fieldErrors: { weightKg: 'Peso no válido.' },
+      values: { weightKg: 'mucho' },
+    });
+    render(<EquipmentForm action={action} cancelHref="/" />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(await screen.findByText('Peso no válido.')).toBeVisible();
+    expect(screen.getByLabelText('Peso (kg)')).toHaveValue('mucho');
+  });
+
+  test('It asks for the case notes only when there is a case', async () => {
+    render(<EquipmentForm action={action} cancelHref="/" initialValues={{ weightKg: '3,8' }} />);
+    expect(screen.queryByLabelText('Notas del estuche')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Incluye estuche' }));
+
+    expect(screen.getByLabelText('Notas del estuche')).toBeVisible();
   });
 });

@@ -16,7 +16,7 @@ export const privacy = {
       title: 'Qué datos se guardan',
       items: [
         'Tu cuenta: nombre, correo electrónico y contraseña. La contraseña se guarda cifrada de forma que nadie puede leerla.',
-        'Tu equipo: los datos que escribas de cada instrumento, como la marca, el modelo, el número de serie y las notas.',
+        'Tu equipo: los datos que escribas de cada instrumento, como la marca, el modelo, el número de serie, dónde lo guardas, cuánto te costó, el número de factura y las notas.',
         'Tus fotos, con su nombre de archivo y su pie. Al subirlas se eliminan los datos ocultos, como la ubicación donde se hicieron.',
       ],
       paragraphs: [

@@ -60,7 +60,7 @@ function Thumbnail({ equipmentId, photo, position, readOnly, register, onOpen }:
           fill
           unoptimized
           draggable={false}
-          sizes="(min-width: 64rem) 20vw, (min-width: 40rem) 25vw, 33vw"
+          sizes="(min-width: 64rem) 7rem, (min-width: 40rem) 16vw, 33vw"
           className="object-cover"
         />
         {position === 1 && (
@@ -168,7 +168,7 @@ export function PhotoGallery({ equipmentId, photos, readOnly = false }: PhotoGal
         onDragEnd={handleDragEnd}
       >
         <SortableContext items={ids} strategy={rectSortingStrategy}>
-          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-8">
             {shown.map((photo, index) => (
               <Thumbnail
                 key={photo.id}

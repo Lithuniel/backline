@@ -16,4 +16,19 @@ describe('TextAreaField', () => {
       'El texto es demasiado largo.',
     );
   });
+
+  test('It links both the hint and the error to the text area', () => {
+    render(
+      <TextAreaField
+        label="Modificaciones"
+        name="modifications"
+        hint="Pastillas o puente."
+        error="El texto es demasiado largo."
+      />,
+    );
+
+    expect(screen.getByLabelText('Modificaciones')).toHaveAccessibleDescription(
+      'Pastillas o puente. El texto es demasiado largo.',
+    );
+  });
 });

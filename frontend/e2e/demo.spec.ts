@@ -22,12 +22,15 @@ test('It enters the demo with one click and browses without any way to change da
 
   await page.getByRole('link', { name: /Demo Stratocaster/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Demo Stratocaster' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Adquisición' }).click();
+  await expect(page.getByRole('tabpanel')).toContainText('1.500');
   for (const name of ['Editar', 'Añadir']) {
     await expect(page.getByRole('link', { name, exact: true })).toHaveCount(0);
   }
-  await expect(page.getByRole('button', { name: /Borrar|Marcar como/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Borrar|Cambiar estado/ })).toHaveCount(0);
   await expect(page.locator('input[type="file"]')).toHaveCount(0);
 
+  await page.getByRole('tab', { name: /Fotos/ }).click();
   await page.getByRole('button', { name: 'Abrir foto 1' }).click();
   await expect(page.getByRole('dialog').getByText('Vista frontal')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Guardar pie' })).toHaveCount(0);
