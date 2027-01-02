@@ -12,7 +12,7 @@ import { loadEquipment, loadEquipmentPhotos } from '@/features/equipment/queries
 import { EQUIPMENT_WARNINGS } from '@/features/equipment/types';
 import { PhotoGallery } from '@/features/photos/photo-gallery';
 import { PhotoUploader } from '@/features/photos/photo-uploader';
-import { messageFor } from '@/shared/messages/errors';
+import { DEFAULT_ERROR_MESSAGE, messageFor } from '@/shared/messages/errors';
 import { texts } from '@/shared/messages/texts';
 import { Alert } from '@/shared/ui/alert';
 import { Tabs } from '@/shared/ui/tabs';
@@ -43,7 +43,8 @@ export default async function EquipmentPage({ params, searchParams }: EquipmentP
   ]);
   const query = await searchParams;
   const warnings = EQUIPMENT_WARNINGS.filter((warning) => all(query.warning).includes(warning));
-  const error = STATUS_ERRORS.find((code) => code === query.error);
+  const knownError = STATUS_ERRORS.find((code) => code === query.error);
+  const errorMessage = knownError ? messageFor(knownError) : DEFAULT_ERROR_MESSAGE;
 
   return (
     <div className="flex flex-col gap-4">
@@ -56,7 +57,7 @@ export default async function EquipmentPage({ params, searchParams }: EquipmentP
           {texts.equipment.warnings[warning]}
         </Alert>
       ))}
-      {error && <Alert tone="error">{messageFor(error)}</Alert>}
+      {query.error && <Alert tone="error">{errorMessage}</Alert>}
       <EquipmentDetail
         equipment={equipment}
         coverPhotoId={photos[0]?.id ?? null}
