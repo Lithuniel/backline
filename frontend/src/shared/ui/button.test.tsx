@@ -42,6 +42,12 @@ describe('Button', () => {
   test('It applies the danger variant', () => {
     render(<Button variant="danger">Borrar</Button>);
 
-    expect(screen.getByRole('button')).toHaveClass('bg-danger');
+    expect(screen.getByRole('button')).toHaveClass('bg-danger-solid');
+  });
+
+  test('It has a soft danger variant with border and background', () => {
+    render(<Button variant="dangerSoft">Borrar equipo</Button>);
+
+    expect(screen.getByRole('button')).toHaveClass('border-danger', 'bg-danger-bg', 'text-danger');
   });
 });
