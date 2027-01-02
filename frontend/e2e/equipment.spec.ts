@@ -45,14 +45,14 @@ test('It creates, lists, searches, filters, edits and deletes an equipment', asy
   await expect(page.getByRole('link', { name: 'Añadir el primero' })).toBeVisible();
 
   await addEquipment(page, 'Gibson', 'Les Paul Standard');
-  await page.goto('/');
+  await page.goto('/equipment');
   await addEquipment(page, 'Fender', 'Stratocaster');
-  await page.goto('/');
+  await page.goto('/equipment');
   await expect(page.getByText('2 instrumentos')).toBeVisible();
 
   await page.getByLabel('Buscar', { exact: true }).fill('strat');
   await page.getByRole('button', { name: 'Aplicar' }).click();
-  await expect(page).toHaveURL('/?q=strat&type=&status=');
+  await expect(page).toHaveURL('/equipment?q=strat&type=&status=');
   const list = page.getByRole('list', { name: 'Instrumentos' });
   await expect(list.getByRole('link')).toHaveCount(1);
 
@@ -60,7 +60,7 @@ test('It creates, lists, searches, filters, edits and deletes an equipment', asy
   await page.getByRole('button', { name: 'Aplicar' }).click();
   await expect(page.getByText('Sin resultados')).toBeVisible();
 
-  await page.goto('/');
+  await page.goto('/equipment');
   await list.getByRole('link', { name: /Stratocaster/ }).click();
   await page.getByRole('link', { name: 'Editar' }).click();
   await expect(page.getByRole('heading', { name: 'Editar equipo' })).toBeVisible();
@@ -72,7 +72,7 @@ test('It creates, lists, searches, filters, edits and deletes an equipment', asy
   await page.getByRole('button', { name: 'Borrar equipo' }).click();
   await expect(page.getByRole('dialog')).toContainText('No hay papelera');
   await page.getByRole('button', { name: 'Borrar definitivamente' }).click();
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/equipment');
   await expect(page.getByText('1 instrumento', { exact: true })).toBeVisible();
 });
 
@@ -99,6 +99,8 @@ test('It never shows the equipment of another user', async ({ page, context }) =
 
   await context.clearCookies();
   await logIn(page, 'bob@example.com');
+  await expect(page.getByRole('heading', { name: 'Empieza tu colección' })).toBeVisible();
+  await page.goto('/equipment');
   await expect(page.getByText('0 instrumentos')).toBeVisible();
 
   await page.goto(`/equipment/${anasId}`);
@@ -163,7 +165,7 @@ test('It says so when the status could not be changed', async ({ page }) => {
 test('It warns about a repeated serial number without blocking', async ({ page }) => {
   await logIn(page);
   await addEquipment(page, 'Gibson', 'SG', '012345');
-  await page.goto('/');
+  await page.goto('/equipment');
 
   await addEquipment(page, 'Gibson', 'SG Junior', '012345');
 
@@ -174,7 +176,7 @@ test('It closes a session the backend no longer accepts', async ({ page, context
   await logIn(page);
 
   await request.post(`${FAKE_BACKEND}/__test/revoke-access`);
-  await page.goto('/');
+  await page.goto('/equipment');
 
   await expect(page).toHaveURL(/\/login/);
   expect(await findCookie(context, '__Host-bl_access')).toBeUndefined();
@@ -195,12 +197,14 @@ test('It saves, shows, edits and clears the full record', async ({ page }) => {
   await page.getByText('Adquisición', { exact: true }).click();
   await page.getByLabel('Procedencia').selectOption({ label: 'Compra' });
   await page.getByLabel('Fecha', { exact: true }).fill('2021-03-12');
-  await page.getByLabel('Valor (€)').fill('mil');
+  await page.getByLabel('Valor', { exact: true }).fill('mil');
   await page.getByRole('button', { name: 'Guardar' }).click();
 
-  await expect(page.getByLabel('Valor (€)')).toHaveAccessibleDescription(/Escribe un importe/);
+  await expect(page.getByLabel('Valor', { exact: true })).toHaveAccessibleDescription(
+    /Escribe un importe/,
+  );
   await expect(page.getByLabel('Notas del estuche')).toHaveValue('Negro, original');
-  await page.getByLabel('Valor (€)').fill('1.800');
+  await page.getByLabel('Valor', { exact: true }).fill('1.800');
   await page.getByRole('button', { name: 'Guardar' }).click();
 
   const details = page.getByRole('tabpanel', { name: 'Detalles' });
@@ -214,9 +218,9 @@ test('It saves, shows, edits and clears the full record', async ({ page }) => {
   await expect(acquisition).toContainText('1.800');
 
   await page.getByRole('link', { name: 'Editar' }).click();
-  await expect(page.getByLabel('Valor (€)')).toHaveValue('1800');
+  await expect(page.getByLabel('Valor', { exact: true })).toHaveValue('1800');
   await page.waitForLoadState('networkidle');
-  await page.getByLabel('Valor (€)').fill('');
+  await page.getByLabel('Valor', { exact: true }).fill('');
   await page.getByLabel('Incluye estuche').uncheck();
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByRole('status')).toHaveText('Cambios guardados.');
@@ -239,12 +243,18 @@ test('It fits a 360 px screen on every equipment page', async ({ page }) => {
   await page.getByLabel('Peso (kg)').fill('4,35');
   await page.getByLabel('Modificaciones').fill('Pastillas'.repeat(20));
   await page.getByText('Adquisición', { exact: true }).click();
-  await page.getByLabel('Valor (€)').fill('9.999.999.999,99');
+  await page.getByLabel('Valor', { exact: true }).fill('9.999.999.999,99');
   await page.getByLabel('Número de factura').fill('F'.repeat(60));
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByRole('status')).toHaveText('Cambios guardados.');
 
-  for (const path of ['/', '/equipment/new', `/equipment/${id}`, `/equipment/${id}/edit`]) {
+  for (const path of [
+    '/',
+    '/equipment',
+    '/equipment/new',
+    `/equipment/${id}`,
+    `/equipment/${id}/edit`,
+  ]) {
     await page.goto(path);
     expect(await horizontalScroll(page), path).toBeLessThanOrEqual(360);
   }
