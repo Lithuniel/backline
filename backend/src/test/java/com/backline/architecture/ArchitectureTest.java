@@ -26,8 +26,17 @@ class ArchitectureTest {
 
     private static final String BASE_PACKAGE = "com.backline";
 
-    private static final List<String> FEATURES =
-            List.of("counterparty", "equipment", "transfer", "media", "document", "insurance", "storage", "demo");
+    private static final List<String> FEATURES = List.of(
+            "counterparty",
+            "equipment",
+            "transfer",
+            "media",
+            "document",
+            "insurance",
+            "storage",
+            "demo",
+            "exchange",
+            "dashboard");
 
     private static final JavaClasses CLASSES = new ClassFileImporter()
             .withImportOption(new ImportOption.DoNotIncludeTests())
@@ -54,6 +63,8 @@ class ArchitectureTest {
             .resideOutsideOfPackage("com.backline.account..")
             .and()
             .doNotHaveSimpleName("KnownBrandRepository")
+            .and()
+            .doNotHaveSimpleName("ExchangeRateRepository")
             .should(FILTER_BY_OWNER)
             .allowEmptyShould(true);
 
@@ -193,6 +204,18 @@ class ArchitectureTest {
     @DisplayName("It lets demo depend only on account, equipment and media")
     void testDemoDependencies() {
         onlyDependsOn("demo", "account", "equipment", "media");
+    }
+
+    @Test
+    @DisplayName("It keeps exchange independent of other features")
+    void testExchangeDependencies() {
+        onlyDependsOn("exchange");
+    }
+
+    @Test
+    @DisplayName("It lets dashboard depend only on equipment and exchange")
+    void testDashboardDependencies() {
+        onlyDependsOn("dashboard", "equipment", "exchange");
     }
 
     @Test
