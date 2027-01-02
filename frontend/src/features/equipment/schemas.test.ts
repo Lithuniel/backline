@@ -37,6 +37,7 @@ const emptyExtras = {
   acquisitionType: null,
   acquisitionDate: null,
   acquisitionValue: null,
+  acquisitionCurrency: 'EUR',
   acquisitionCondition: null,
   invoiceNumber: null,
 };
@@ -141,6 +142,7 @@ describe('equipmentFormSchema', () => {
       acquisitionType: 'PURCHASE',
       acquisitionDate: '2021-03-12',
       acquisitionValue: '1.800',
+      acquisitionCurrency: 'USD',
       acquisitionCondition: 'USED',
       invoiceNumber: 'F-12',
     });
@@ -159,6 +161,7 @@ describe('equipmentFormSchema', () => {
       acquisitionType: 'PURCHASE',
       acquisitionDate: '2021-03-12',
       acquisitionValue: 1800,
+      acquisitionCurrency: 'USD',
       acquisitionCondition: 'USED',
       invoiceNumber: 'F-12',
     });
@@ -185,7 +188,7 @@ describe('equipmentFormSchema', () => {
 
   test.each(['-1', '10000000000', '1800 €', '1,800.50'])('It rejects the amount %j', (amount) => {
     expect(errorsFor({ ...validInput, acquisitionValue: amount })).toEqual({
-      acquisitionValue: 'Escribe un importe como 1800 o 1.800,50, sin el símbolo del euro.',
+      acquisitionValue: 'Escribe un importe como 1800 o 1.800,50, sin el símbolo de la moneda.',
     });
   });
 
@@ -201,6 +204,12 @@ describe('equipmentFormSchema', () => {
       });
     },
   );
+
+  test('It rejects an unknown currency', () => {
+    expect(errorsFor({ ...validInput, acquisitionCurrency: 'ESP' })).toEqual({
+      acquisitionCurrency: 'El valor no es válido.',
+    });
+  });
 
   test('It rejects details longer than the backend columns', () => {
     const errors = errorsFor({
@@ -258,6 +267,7 @@ const form: EquipmentFormData = {
   acquisitionType: 'EXCHANGE',
   acquisitionDate: '2020-05-06',
   acquisitionValue: 1200.5,
+  acquisitionCurrency: 'GBP',
   acquisitionCondition: 'USED',
   invoiceNumber: 'F-7',
 };
@@ -305,7 +315,11 @@ describe('toFormValues', () => {
   };
 
   test('It writes numbers with a decimal comma', () => {
-    expect(toFormValues(equipment)).toMatchObject({ weightKg: '4,1', acquisitionValue: '1200,5' });
+    expect(toFormValues(equipment)).toMatchObject({
+      weightKg: '4,1',
+      acquisitionValue: '1200,5',
+      acquisitionCurrency: 'GBP',
+    });
   });
 
   test('It reads back the same data when nothing changes', () => {
