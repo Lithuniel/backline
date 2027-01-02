@@ -61,6 +61,7 @@ Crear una cuenta necesita recibir un correo, así que en local hace falta un ser
 | `CONFIRM_MAX_PER_IP`            | Enlaces de registro probados por hora desde una dirección | `20`             |
 | `LOGIN_MAX_PER_IP`              | Inicios de sesión por dirección cada 15 minutos    | `30`                    |
 | `DEMO_MAX_PER_IP`               | Entradas a la demo por hora desde una dirección    | `20`                    |
+| `EXCHANGE_RATES_ENABLED`        | Descarga los cambios de moneda del BCE             | `true`                  |
 | `DEMO_ENABLED`                  | Carga los datos de muestra y abre la demo          | `false`                 |
 | `DEMO_SESSION_TTL`              | Duración de una sesión de la demo                  | `2h`                    |
 | `PUBLIC_URL`                    | Dirección de la web en los enlaces de los correos  | `http://localhost:3000` |
@@ -130,7 +131,7 @@ En los pull requests a `main` y al fusionar, el trabajo `images` construye las d
 | `PUBLIC_URL`            | Dirección pública de la aplicación, con `https://` y sin `/` final |
 | `REGISTER_MAX_PER_HOUR` | Registros máximos por hora, en total                               |
 
-Todas son obligatorias: si falta alguna, el despliegue no arranca. `REGISTER_MAX_PER_IP`, `LOGIN_MAX_PER_IP`, `DEMO_MAX_PER_IP`, `RESET_MAILS_MAX_PER_DAY` y las variables `MAIL_*` son opcionales; sin `MAIL_HOST` no se envían correos. Para volver a una versión anterior se cambia `IMAGE_TAG` y se despliega de nuevo; las migraciones de la base de datos no se deshacen.
+Todas son obligatorias: si falta alguna, el despliegue no arranca. `REGISTER_MAX_PER_IP`, `LOGIN_MAX_PER_IP`, `DEMO_MAX_PER_IP`, `RESET_MAILS_MAX_PER_DAY`, `EXCHANGE_RATES_ENABLED` y las variables `MAIL_*` son opcionales; sin `MAIL_HOST` no se envían correos. Para volver a una versión anterior se cambia `IMAGE_TAG` y se despliega de nuevo; las migraciones de la base de datos no se deshacen.
 
 Para publicar una versión nueva:
 
@@ -194,6 +195,12 @@ Sin elección previa, la interfaz sigue el modo del sistema. El interruptor de l
 ### Demo
 
 Con `DEMO_ENABLED=true` en el backend y en el frontend, la pantalla de entrada muestra «Ver la demo»: entra sin registro en una cuenta de muestra. El token de la demo es de solo lectura y no se renueva; el backend rechaza cualquier escritura con 403 y `DEMO_READ_ONLY`. La cuenta no tiene contraseña conocida y su correo no se puede registrar. Los datos salen de `backend/src/main/resources/demo` y se cargan al arrancar, sin duplicarse; si cambian, el siguiente arranque sustituye los anteriores.
+
+### Página principal y cambios de moneda
+
+`GET /api/v1/dashboard?currency=EUR` resume lo pagado por los instrumentos en posesión: total, por tipo y por año de compra. Acepta 18 monedas y devuelve los importes como texto, para no perder precisión.
+
+Cada compra se convierte con el cambio de referencia del Banco Central Europeo de su día, o el último anterior si ese día no hubo. Si no hay fecha, o la compra es anterior al primer cambio publicado, se usa el más cercano y la respuesta lo cuenta aparte. El primer arranque descarga el histórico desde 1999; después se buscan los días nuevos cada seis horas. Si el BCE no responde, la aplicación sigue con los cambios guardados.
 
 ### Seguridad
 
