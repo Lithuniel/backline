@@ -1,4 +1,5 @@
 import { texts } from '@/shared/messages/texts';
+import { currencyOptions, DEFAULT_CURRENCY } from '@/shared/money/currencies';
 import { Field } from '@/shared/ui/field';
 import { FormSection } from '@/shared/ui/form-section';
 import { SelectField } from '@/shared/ui/select-field';
@@ -25,7 +26,10 @@ export function AcquisitionSection({ values, errors }: AcquisitionSectionProps) 
     <FormSection
       title={texts.equipment.sectionAcquisition}
       hint={texts.equipment.sectionAcquisitionHint}
-      defaultOpen={ACQUISITION_FIELDS.some((field) => values[field] || errors[field])}
+      defaultOpen={
+        Boolean(errors.acquisitionCurrency) ||
+        ACQUISITION_FIELDS.some((field) => values[field] || errors[field])
+      }
     >
       <SelectField
         label={texts.equipment.acquisitionType}
@@ -52,6 +56,13 @@ export function AcquisitionSection({ values, errors }: AcquisitionSectionProps) 
         hint={texts.equipment.acquisitionValueHint}
         defaultValue={values.acquisitionValue}
         error={errors.acquisitionValue}
+      />
+      <SelectField
+        label={texts.equipment.acquisitionCurrency}
+        name="acquisitionCurrency"
+        options={currencyOptions}
+        defaultValue={values.acquisitionCurrency || DEFAULT_CURRENCY}
+        error={errors.acquisitionCurrency}
       />
       <SelectField
         label={texts.equipment.acquisitionCondition}
