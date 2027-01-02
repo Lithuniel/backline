@@ -143,12 +143,21 @@ test('It keeps what was written when someone else changed the equipment', async 
   await page.getByRole('button', { name: 'Guardar' }).click();
 
   await expect(page.locator('form').getByRole('alert')).toContainText(
-    'se han actualizado en otra sesión',
+    'si guardas de nuevo, sustituirás esos cambios',
   );
   await expect(page.getByLabel('Modelo')).toHaveValue('Jazz Bass');
 
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jazz Bass');
+});
+
+test('It says so when the status could not be changed', async ({ page }) => {
+  await logIn(page);
+  await addEquipment(page, 'Fender', 'Telecaster');
+
+  await page.goto(`/equipment/${currentId(page)}?error=NETWORK_ERROR`);
+
+  await expect(page.getByText('Algo ha ido mal. Inténtalo de nuevo.')).toBeVisible();
 });
 
 test('It warns about a repeated serial number without blocking', async ({ page }) => {
