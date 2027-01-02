@@ -1,27 +1,24 @@
 import type { Metadata } from 'next';
 import { isReadOnlySession } from '@/features/auth/demo-session';
-import { EquipmentList } from '@/features/equipment/equipment-list';
-import { type SearchParams, parseListFilters } from '@/features/equipment/list-filters';
-import { ListToolbar } from '@/features/equipment/list-toolbar';
-import { loadEquipmentPage } from '@/features/equipment/queries';
+import { CollectionDashboard } from '@/features/dashboard/collection-dashboard';
+import { loadDashboard } from '@/features/dashboard/dashboard-api';
 import { texts } from '@/shared/messages/texts';
+import { currencyOf } from '@/shared/money/currencies';
 
-export const metadata: Metadata = { title: texts.home.title };
+export const metadata: Metadata = { title: texts.dashboard.title };
 
-type HomePageProps = { searchParams: Promise<SearchParams> };
+type DashboardPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
-export default async function HomePage({ searchParams }: HomePageProps) {
-  const filters = parseListFilters(await searchParams);
-  const [page, readOnly] = await Promise.all([loadEquipmentPage(filters), isReadOnlySession()]);
+export default async function DashboardPage({ searchParams }: DashboardPageProps) {
+  const currency = currencyOf((await searchParams).currency);
+  const [dashboard, readOnly] = await Promise.all([loadDashboard(currency), isReadOnlySession()]);
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-extrabold text-ink">{texts.home.title}</h1>
-        <p className="text-ink-soft">{texts.equipment.count(page.totalElements)}</p>
-      </div>
-      <ListToolbar filters={filters} />
-      <EquipmentList page={page} filters={filters} readOnly={readOnly} />
+      <h1 className="text-3xl font-extrabold text-ink">{texts.dashboard.title}</h1>
+      <CollectionDashboard dashboard={dashboard} readOnly={readOnly} />
     </div>
   );
 }
