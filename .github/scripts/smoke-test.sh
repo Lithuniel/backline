@@ -76,7 +76,8 @@ fi
 model=$(jq -r '.[0].equipment.model' backend/src/main/resources/demo/instruments.json)
 login=$(curl -fsS "$frontend/login")
 home=$(curl -fsS -H "Cookie: __Host-bl_access=$token" "$frontend/")
-if [[ $login != *"Ver la demo"* || $home != *"Demo de solo lectura"* || $home != *"$model"* ]]; then
+list=$(curl -fsS -H "Cookie: __Host-bl_access=$token" "$frontend/equipment")
+if [[ $login != *"Ver la demo"* || $home != *"Demo de solo lectura"* || $home != *"Sin precio"* || $list != *"$model"* ]]; then
     echo "The frontend does not show the demo" >&2
     exit 1
 fi
