@@ -1,15 +1,16 @@
 import type { ComponentProps } from 'react';
 
-type Variant = 'primary' | 'secondary' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'dangerSoft';
 
-const variants: Record<Variant, string> = {
+const variants: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-on-primary hover:bg-primary-hover',
   secondary: 'border border-line bg-surface text-ink hover:bg-muted',
-  danger: 'bg-danger text-on-danger hover:opacity-90',
+  danger: 'bg-danger-solid text-on-danger hover:opacity-90',
+  dangerSoft: 'border border-danger bg-danger-bg text-danger hover:opacity-80',
 };
 
 type ButtonProps = ComponentProps<'button'> & {
-  variant?: Variant;
+  variant?: ButtonVariant;
   pending?: boolean;
   pendingLabel?: string;
 };
