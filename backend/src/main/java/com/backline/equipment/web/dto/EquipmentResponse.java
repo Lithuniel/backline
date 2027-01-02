@@ -1,5 +1,6 @@
 package com.backline.equipment.web.dto;
 
+import com.backline.common.money.CurrencyCode;
 import com.backline.equipment.domain.AcquisitionCondition;
 import com.backline.equipment.domain.AcquisitionType;
 import com.backline.equipment.domain.Equipment;
@@ -29,6 +30,7 @@ public record EquipmentResponse(
         AcquisitionType acquisitionType,
         LocalDate acquisitionDate,
         BigDecimal acquisitionValue,
+        CurrencyCode acquisitionCurrency,
         AcquisitionCondition acquisitionCondition,
         String invoiceNumber,
         PhysicalCondition physicalCondition,
@@ -61,6 +63,7 @@ public record EquipmentResponse(
                 equipment.getAcquisitionType(),
                 equipment.getAcquisitionDate(),
                 equipment.getAcquisitionValue(),
+                equipment.getAcquisitionCurrency(),
                 equipment.getAcquisitionCondition(),
                 equipment.getInvoiceNumber(),
                 equipment.getPhysicalCondition(),
