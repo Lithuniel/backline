@@ -100,16 +100,44 @@ describe('ConfirmDialog', () => {
   test('It can show a quieter trigger than the confirmation', () => {
     render(
       <ConfirmDialog
-        triggerLabel="Marcar como «Robado»"
-        title="¿Marcar como «Robado»?"
-        description="Podrás volver a cambiarlo cuando quieras."
-        confirmLabel="Confirmar"
+        triggerLabel="Cambiar estado"
+        title="Cambiar estado"
+        description="Podrás cambiarlo cuando quieras."
+        confirmLabel="Guardar estado"
         tone="primary"
         triggerVariant="secondary"
         action={vi.fn()}
       />,
     );
 
-    expect(screen.getByRole('button', { name: 'Marcar como «Robado»' })).toHaveClass('bg-surface');
+    expect(screen.getByRole('button', { name: 'Cambiar estado' })).toHaveClass('bg-surface');
+  });
+
+  test('It sends the fields inside it and keeps them in the focus loop', async () => {
+    const action = vi.fn();
+    render(
+      <ConfirmDialog
+        triggerLabel="Cambiar estado"
+        title="Cambiar estado"
+        description="Podrás cambiarlo cuando quieras."
+        confirmLabel="Guardar estado"
+        tone="primary"
+        action={action}
+      >
+        <input type="radio" name="status" value="STOLEN" aria-label="Robado" />
+        <input type="radio" name="status" value="LOST" aria-label="Perdido" />
+      </ConfirmDialog>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiar estado' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Perdido' }));
+    await userEvent.tab({ shift: true });
+    expect(screen.getByRole('button', { name: 'Guardar estado' })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('radio', { name: 'Perdido' })).toHaveFocus();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar estado' }));
+    await waitFor(() => expect(action).toHaveBeenCalledTimes(1));
+    expect((action.mock.calls[0]![0] as FormData).get('status')).toBe('LOST');
   });
 });
