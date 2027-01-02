@@ -132,7 +132,7 @@ describe('createEquipmentAction', () => {
     vi.mocked(createEquipment).mockRejectedValue(
       new ApiError('VALIDATION_ERROR', 400, {
         'stringDetails.numberOfStrings': 'must be less than or equal to 12',
-        acquisitionValue: 'must be positive',
+        ownershipStatus: 'must be positive',
       }),
     );
 
@@ -171,23 +171,60 @@ describe('createEquipmentAction', () => {
 });
 
 describe('updateEquipmentAction', () => {
-  test('It updates with the version of the form and keeps the hidden fields', async () => {
-    vi.mocked(getEquipment).mockResolvedValue(equipment({ version: 3 }));
+  test('It updates every field with the version of the form', async () => {
     vi.mocked(updateEquipment).mockResolvedValue(equipment({ version: 4 }));
 
     await expect(
-      updateEquipmentAction(ID, {}, form({ ...validFields, model: 'Custom', version: '2' })),
+      updateEquipmentAction(
+        ID,
+        {},
+        form({
+          ...validFields,
+          model: 'Custom',
+          acquisitionValue: '1.800',
+          hasCase: 'on',
+          finishType: 'OIL',
+          version: '2',
+        }),
+      ),
     ).rejects.toThrow(`NEXT_REDIRECT /equipment/${ID}?saved=1`);
     expect(updateEquipment).toHaveBeenCalledWith(
       ID,
-      expect.objectContaining({ model: 'Custom', version: 2, acquisitionValue: 2500 }),
+      expect.objectContaining({
+        model: 'Custom',
+        version: 2,
+        acquisitionValue: 1800,
+        hasCase: true,
+        stringDetails: expect.objectContaining({ finishType: 'OIL' }),
+      }),
+    );
+    expect(getEquipment).not.toHaveBeenCalled();
+  });
+
+  test('It clears a saved field that is sent empty', async () => {
+    vi.mocked(updateEquipment).mockResolvedValue(equipment({ version: 3 }));
+
+    await expect(
+      updateEquipmentAction(ID, {}, form({ ...validFields, acquisitionValue: '', version: '2' })),
+    ).rejects.toThrow('NEXT_REDIRECT');
+    expect(updateEquipment).toHaveBeenCalledWith(
+      ID,
+      expect.objectContaining({ acquisitionValue: null, hasCase: false }),
     );
   });
 
+  test('It keeps what was written when an amount is not valid', async () => {
+    const values = { ...validFields, acquisitionValue: 'mil', hasCase: 'on', caseNotes: 'Marrón' };
+
+    const state = await updateEquipmentAction(ID, {}, form({ ...values, version: '2' }));
+
+    expect(state.values).toEqual(values);
+    expect(state.fieldErrors).toHaveProperty('acquisitionValue');
+    expect(updateEquipment).not.toHaveBeenCalled();
+  });
+
   test('It reloads the version on a conflict and keeps what was written', async () => {
-    vi.mocked(getEquipment)
-      .mockResolvedValueOnce(equipment({ version: 3 }))
-      .mockResolvedValueOnce(equipment({ version: 3 }));
+    vi.mocked(getEquipment).mockResolvedValue(equipment({ version: 3 }));
     vi.mocked(updateEquipment).mockRejectedValue(new ApiError('VERSION_CONFLICT', 409));
     const values = { ...validFields, model: 'Custom' };
 
@@ -220,13 +257,13 @@ describe('updateEquipmentAction', () => {
   test('It does not call the backend without a valid version', async () => {
     await updateEquipmentAction(ID, {}, form({ ...validFields, version: 'x' }));
 
-    expect(getEquipment).not.toHaveBeenCalled();
+    expect(updateEquipment).not.toHaveBeenCalled();
   });
 });
 
 describe('changeStatusAction', () => {
   test('It changes to a manual status and shows the detail', async () => {
-    await expect(changeStatusAction(ID, 2, 'STOLEN')).rejects.toThrow(
+    await expect(changeStatusAction(ID, 2, form({ status: 'STOLEN' }))).rejects.toThrow(
       `NEXT_REDIRECT /equipment/${ID}?saved=1`,
     );
     expect(changeEquipmentStatus).toHaveBeenCalledWith(ID, { status: 'STOLEN', version: 2 });
@@ -235,7 +272,7 @@ describe('changeStatusAction', () => {
   test.each(['SOLD', 'EXCHANGED', 'GIFTED', 'BROKEN'])(
     'It refuses %s without calling the backend',
     async (status) => {
-      await expect(changeStatusAction(ID, 2, status)).rejects.toThrow(
+      await expect(changeStatusAction(ID, 2, form({ status }))).rejects.toThrow(
         `NEXT_REDIRECT /equipment/${ID}?error=INVALID_STATUS_TRANSITION`,
       );
       expect(changeEquipmentStatus).not.toHaveBeenCalled();
@@ -245,7 +282,7 @@ describe('changeStatusAction', () => {
   test('It shows the backend error code on the detail page', async () => {
     vi.mocked(changeEquipmentStatus).mockRejectedValue(new ApiError('VERSION_CONFLICT', 409));
 
-    await expect(changeStatusAction(ID, 1, 'LOST')).rejects.toThrow(
+    await expect(changeStatusAction(ID, 1, form({ status: 'LOST' }))).rejects.toThrow(
       `NEXT_REDIRECT /equipment/${ID}?error=VERSION_CONFLICT`,
     );
   });
