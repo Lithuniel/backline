@@ -57,13 +57,13 @@ describe('toEquipmentQuery', () => {
 describe('listHref', () => {
   test('It keeps the filters and changes the page', () => {
     expect(listHref({ q: 'les paul', type: 'ELECTRIC_GUITAR', page: 1 }, 2)).toBe(
-      '/?q=les+paul&type=ELECTRIC_GUITAR&page=2',
+      '/equipment?q=les+paul&type=ELECTRIC_GUITAR&page=2',
     );
   });
 
   test('It leaves page 1 out of the URL', () => {
-    expect(listHref({ status: 'LOST', page: 2 }, 1)).toBe('/?status=LOST');
-    expect(listHref({ page: 1 })).toBe('/');
+    expect(listHref({ status: 'LOST', page: 2 }, 1)).toBe('/equipment?status=LOST');
+    expect(listHref({ page: 1 })).toBe('/equipment');
   });
 });
 
