@@ -10,7 +10,7 @@ import {
 } from '@/features/equipment/schemas';
 import type { Equipment } from '@/features/equipment/types';
 
-const schema = equipmentFormSchema(2026);
+const schema = equipmentFormSchema('2026-12-31');
 
 const validInput = {
   equipmentType: 'ELECTRIC_GUITAR',
@@ -22,6 +22,23 @@ const validInput = {
   numberOfStrings: '',
   handedness: '',
   notes: '',
+};
+
+const emptyExtras = {
+  physicalCondition: null,
+  finishType: null,
+  finishNotes: null,
+  weightKg: null,
+  usualLocation: null,
+  hasCase: false,
+  caseNotes: null,
+  modifications: null,
+  distinguishingMarks: null,
+  acquisitionType: null,
+  acquisitionDate: null,
+  acquisitionValue: null,
+  acquisitionCondition: null,
+  invoiceNumber: null,
 };
 
 function errorsFor(input: Record<string, unknown>) {
@@ -40,7 +57,9 @@ describe('equipmentFormSchema', () => {
       color: null,
       numberOfStrings: null,
       handedness: null,
+      countryOfManufacture: null,
       notes: null,
+      ...emptyExtras,
     });
   });
 
@@ -106,6 +125,107 @@ describe('equipmentFormSchema', () => {
     expect(errorsFor({ ...validInput, handedness: 'BOTH' })).toHaveProperty('handedness');
   });
 
+  test('It reads every detail and acquisition field', () => {
+    const form = schema.parse({
+      ...validInput,
+      countryOfManufacture: 'Japón',
+      physicalCondition: 'WORN',
+      finishType: 'NITROCELLULOSE',
+      finishNotes: 'Relic',
+      weightKg: '3,85',
+      usualLocation: ' Casa ',
+      hasCase: 'on',
+      caseNotes: 'Estuche marrón',
+      modifications: 'Pastillas',
+      distinguishingMarks: 'Golpe en la pala',
+      acquisitionType: 'PURCHASE',
+      acquisitionDate: '2021-03-12',
+      acquisitionValue: '1.800',
+      acquisitionCondition: 'USED',
+      invoiceNumber: 'F-12',
+    });
+
+    expect(form).toMatchObject({
+      countryOfManufacture: 'Japón',
+      physicalCondition: 'WORN',
+      finishType: 'NITROCELLULOSE',
+      finishNotes: 'Relic',
+      weightKg: 3.85,
+      usualLocation: 'Casa',
+      hasCase: true,
+      caseNotes: 'Estuche marrón',
+      modifications: 'Pastillas',
+      distinguishingMarks: 'Golpe en la pala',
+      acquisitionType: 'PURCHASE',
+      acquisitionDate: '2021-03-12',
+      acquisitionValue: 1800,
+      acquisitionCondition: 'USED',
+      invoiceNumber: 'F-12',
+    });
+  });
+
+  test('It drops the case notes when there is no case', () => {
+    const form = schema.parse({ ...validInput, hasCase: '', caseNotes: 'Estuche marrón' });
+
+    expect(form).toMatchObject({ hasCase: false, caseNotes: null });
+  });
+
+  test.each(['0', '-1', '1000', '3.800', '3,855', 'mucho'])(
+    'It rejects the weight %j',
+    (weight) => {
+      expect(errorsFor({ ...validInput, weightKg: weight })).toEqual({
+        weightKg: 'Escribe un peso entre 0,01 y 999,99, con dos decimales como máximo.',
+      });
+    },
+  );
+
+  test.each(['0', '9.999.999.999,99'])('It accepts the amount %j', (amount) => {
+    expect(errorsFor({ ...validInput, acquisitionValue: amount })).toEqual({});
+  });
+
+  test.each(['-1', '10000000000', '1800 €', '1,800.50'])('It rejects the amount %j', (amount) => {
+    expect(errorsFor({ ...validInput, acquisitionValue: amount })).toEqual({
+      acquisitionValue: 'Escribe un importe como 1800 o 1.800,50, sin el símbolo del euro.',
+    });
+  });
+
+  test.each(['1800-01-01', '2026-12-31'])('It accepts the date %j', (date) => {
+    expect(errorsFor({ ...validInput, acquisitionDate: date })).toEqual({});
+  });
+
+  test.each(['1799-12-31', '2027-01-01', '2026-02-30', '12/03/2021'])(
+    'It rejects the date %j',
+    (date) => {
+      expect(errorsFor({ ...validInput, acquisitionDate: date })).toEqual({
+        acquisitionDate: 'Elige una fecha entre 1800 y hoy.',
+      });
+    },
+  );
+
+  test('It rejects details longer than the backend columns', () => {
+    const errors = errorsFor({
+      ...validInput,
+      countryOfManufacture: 'p'.repeat(61),
+      finishNotes: 'n'.repeat(256),
+      usualLocation: 'u'.repeat(101),
+      hasCase: 'on',
+      caseNotes: 'e'.repeat(256),
+      modifications: 'ñ'.repeat(32_768),
+      distinguishingMarks: 'ñ'.repeat(32_768),
+      invoiceNumber: 'f'.repeat(61),
+    });
+
+    expect(Object.keys(errors).sort()).toEqual([
+      'caseNotes',
+      'countryOfManufacture',
+      'distinguishingMarks',
+      'finishNotes',
+      'invoiceNumber',
+      'modifications',
+      'usualLocation',
+    ]);
+  });
+
   test('It treats missing fields as empty', () => {
     expect(errorsFor({})).toEqual({
       equipmentType: 'Este campo es obligatorio.',
@@ -121,100 +241,82 @@ const form: EquipmentFormData = {
   model: 'Precision',
   serialNumber: 'S123',
   manufactureYear: 1978,
+  countryOfManufacture: 'Estados Unidos',
   color: 'Black',
   numberOfStrings: 4,
   handedness: 'RIGHT',
   notes: null,
+  physicalCondition: 'GOOD',
+  finishType: 'NITROCELLULOSE',
+  finishNotes: 'Relic',
+  weightKg: 4.1,
+  usualLocation: 'Local de ensayo',
+  hasCase: true,
+  caseNotes: 'Estuche G&G',
+  modifications: 'Puente nuevo',
+  distinguishingMarks: 'Quemadura en la pala',
+  acquisitionType: 'EXCHANGE',
+  acquisitionDate: '2020-05-06',
+  acquisitionValue: 1200.5,
+  acquisitionCondition: 'USED',
+  invoiceNumber: 'F-7',
 };
 
 describe('toCreateRequest', () => {
-  test('It always sends string details and leaves the other fields empty', () => {
-    const request = toCreateRequest(form);
+  test('It sends every field, with the finish inside the string details', () => {
+    const { numberOfStrings, handedness, finishType, finishNotes, ...common } = form;
 
-    expect(request.stringDetails).toEqual({
-      numberOfStrings: 4,
-      handedness: 'RIGHT',
-      finishType: null,
-      finishNotes: null,
+    expect(toCreateRequest(form)).toEqual({
+      ...common,
+      stringDetails: { numberOfStrings, handedness, finishType, finishNotes },
     });
-    expect(request).toMatchObject({ brand: 'Fender', hasCase: false, acquisitionValue: null });
   });
 });
 
 describe('toUpdateRequest', () => {
-  const current: Equipment = {
-    ...toCreateRequest(form),
-    id: '0192f5a4-7c1e-7a3b-9d2e-5f6a7b8c9d0e',
-    acquisitionValue: 1200,
-    usualLocation: 'Local de ensayo',
-    hasCase: true,
-    caseNotes: 'Estuche G&G',
-    stringDetails: {
-      numberOfStrings: 4,
-      handedness: 'RIGHT',
-      finishType: 'NITROCELLULOSE',
-      finishNotes: 'Relic',
-    },
-    ownershipStatus: 'OWNED',
-    version: 7,
-    createdAt: '2026-12-01T10:00:00Z',
-    updatedAt: '2026-12-02T10:00:00Z',
-    warnings: [],
-  };
-
-  test('It keeps the fields the form does not show', () => {
-    const request = toUpdateRequest(current, { ...form, model: 'Jazz Bass' }, 5);
-
-    expect(request).toMatchObject({
-      model: 'Jazz Bass',
-      acquisitionValue: 1200,
-      usualLocation: 'Local de ensayo',
-      hasCase: true,
-      caseNotes: 'Estuche G&G',
-      stringDetails: { finishType: 'NITROCELLULOSE', finishNotes: 'Relic' },
-    });
-  });
-
-  test('It sends the version the user edited, not the current one', () => {
-    expect(toUpdateRequest(current, form, 5).version).toBe(5);
+  test('It adds the version the user edited', () => {
+    expect(toUpdateRequest(form, 5)).toEqual({ ...toCreateRequest(form), version: 5 });
   });
 });
 
 describe('formFieldOf', () => {
   test('It maps backend fields to form fields', () => {
     expect(formFieldOf('brand')).toBe('brand');
+    expect(formFieldOf('acquisitionValue')).toBe('acquisitionValue');
     expect(formFieldOf('stringDetails.numberOfStrings')).toBe('numberOfStrings');
+    expect(formFieldOf('stringDetails.finishNotes')).toBe('finishNotes');
   });
 
   test('It ignores fields the form does not have', () => {
-    expect(formFieldOf('acquisitionValue')).toBeUndefined();
+    expect(formFieldOf('ownershipStatus')).toBeUndefined();
     expect(formFieldOf('__proto__')).toBeUndefined();
   });
 });
 
 describe('toFormValues', () => {
-  test('It turns an equipment into the strings of the edit form', () => {
-    const equipment: Equipment = {
-      ...toCreateRequest(form),
-      id: '0192f5a4-7c1e-7a3b-9d2e-5f6a7b8c9d0e',
-      color: null,
-      ownershipStatus: 'OWNED',
-      version: 1,
-      createdAt: '2026-12-01T10:00:00Z',
-      updatedAt: '2026-12-01T10:00:00Z',
-      warnings: [],
-    };
+  const equipment: Equipment = {
+    ...toCreateRequest(form),
+    id: '0192f5a4-7c1e-7a3b-9d2e-5f6a7b8c9d0e',
+    ownershipStatus: 'OWNED',
+    version: 1,
+    createdAt: '2026-12-01T10:00:00Z',
+    updatedAt: '2026-12-01T10:00:00Z',
+    warnings: [],
+  };
 
-    expect(toFormValues(equipment)).toEqual({
-      equipmentType: 'BASS_GUITAR',
-      brand: 'Fender',
-      model: 'Precision',
-      serialNumber: 'S123',
-      manufactureYear: '1978',
-      color: '',
-      numberOfStrings: '4',
-      handedness: 'RIGHT',
-      notes: '',
-    });
+  test('It writes numbers with a decimal comma', () => {
+    expect(toFormValues(equipment)).toMatchObject({ weightKg: '4,1', acquisitionValue: '1200,5' });
+  });
+
+  test('It reads back the same data when nothing changes', () => {
+    expect(schema.parse(toFormValues(equipment))).toEqual(form);
+  });
+
+  test('It reads back an equipment with only the minimum', () => {
+    const minimum = schema.parse(validInput);
+
+    expect(schema.parse(toFormValues({ ...equipment, ...toCreateRequest(minimum) }))).toEqual(
+      minimum,
+    );
   });
 });
