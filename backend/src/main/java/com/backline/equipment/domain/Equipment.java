@@ -1,5 +1,6 @@
 package com.backline.equipment.domain;
 
+import com.backline.common.money.CurrencyCode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
@@ -78,6 +79,10 @@ public class Equipment {
 
     @Column(precision = 12, scale = 2)
     private BigDecimal acquisitionValue;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 3)
+    private CurrencyCode acquisitionCurrency = CurrencyCode.EUR;
 
     @Enumerated(EnumType.STRING)
     @Column(length = 10)
