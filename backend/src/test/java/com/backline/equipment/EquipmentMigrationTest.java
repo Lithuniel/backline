@@ -76,6 +76,31 @@ class EquipmentMigrationTest extends AbstractMySqlIntegrationTest {
     }
 
     @Test
+    @DisplayName("It stores existing values in euros")
+    void testDefaultCurrency() {
+        String id = "00000000-0000-7000-8000-0000000000c1";
+        jdbc.update(INSERT_EQUIPMENT, id, OWNER_ID, null, 100);
+
+        assertEquals(
+                "EUR",
+                jdbc.queryForObject(
+                        "SELECT acquisition_currency FROM equipment WHERE id = UUID_TO_BIN(?)", String.class, id));
+    }
+
+    @Test
+    @DisplayName("It rejects an unknown currency")
+    void testCurrencyCheck() {
+        String id = "00000000-0000-7000-8000-0000000000c2";
+        jdbc.update(INSERT_EQUIPMENT, id, OWNER_ID, null, 100);
+
+        DataAccessException error = assertThrows(
+                DataAccessException.class,
+                () -> jdbc.update("UPDATE equipment SET acquisition_currency = 'ESP' WHERE id = UUID_TO_BIN(?)", id));
+
+        assertTrue(error.getMessage().contains("ck_equipment_acquisition_currency"));
+    }
+
+    @Test
     @DisplayName("It rejects an unknown user")
     void testUnknownUser() {
         assertThrows(
