@@ -1,9 +1,9 @@
 'use client';
 
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
+import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { texts } from '@/shared/messages/texts';
-import { Button } from './button';
+import { Button, type ButtonVariant } from './button';
 
 type ConfirmDialogProps = {
   triggerLabel: string;
@@ -12,8 +12,17 @@ type ConfirmDialogProps = {
   confirmLabel: string;
   action: (formData: FormData) => void | Promise<void>;
   tone?: 'primary' | 'danger';
-  triggerVariant?: 'primary' | 'secondary' | 'danger';
+  triggerVariant?: ButtonVariant;
+  triggerIcon?: ReactNode;
+  children?: ReactNode;
 };
+
+function tabStops(dialog: HTMLElement): HTMLElement[] {
+  const radios = Array.from(dialog.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
+  const radioStop = radios.find((radio) => radio.checked) ?? radios[0];
+  const buttons = Array.from(dialog.querySelectorAll<HTMLElement>('button'));
+  return radioStop ? [radioStop, ...buttons] : buttons;
+}
 
 function ConfirmButton({ label, tone }: { label: string; tone: 'primary' | 'danger' }) {
   const { pending } = useFormStatus();
@@ -32,6 +41,8 @@ export function ConfirmDialog({
   action,
   tone = 'danger',
   triggerVariant = tone,
+  triggerIcon,
+  children,
 }: ConfirmDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const triggerButtonRef = useRef<HTMLButtonElement>(null);
@@ -67,15 +78,15 @@ export function ConfirmDialog({
     if (event.key !== 'Tab') {
       return;
     }
-    const dialogButtons = Array.from(event.currentTarget.querySelectorAll('button'));
-    const firstButton = dialogButtons[0];
-    const lastButton = dialogButtons[dialogButtons.length - 1];
-    if (event.shiftKey && document.activeElement === firstButton) {
+    const stops = tabStops(event.currentTarget);
+    const firstStop = stops[0];
+    const lastStop = stops[stops.length - 1];
+    if (event.shiftKey && document.activeElement === firstStop) {
       event.preventDefault();
-      lastButton?.focus();
-    } else if (!event.shiftKey && document.activeElement === lastButton) {
+      lastStop?.focus();
+    } else if (!event.shiftKey && document.activeElement === lastStop) {
       event.preventDefault();
-      firstButton?.focus();
+      firstStop?.focus();
     }
   }
 
@@ -87,6 +98,7 @@ export function ConfirmDialog({
         aria-haspopup="dialog"
         onClick={() => setIsOpen(true)}
       >
+        {triggerIcon}
         {triggerLabel}
       </Button>
       {isOpen && (
@@ -105,14 +117,14 @@ export function ConfirmDialog({
             <p id={descriptionId} className="mt-2 text-ink-soft">
               {description}
             </p>
-            <form
-              action={confirm}
-              className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"
-            >
-              <Button ref={cancelButtonRef} variant="secondary" onClick={closeDialog}>
-                {texts.dialog.cancel}
-              </Button>
-              <ConfirmButton label={confirmLabel} tone={tone} />
+            <form action={confirm} className="mt-5 flex flex-col gap-5">
+              {children}
+              <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <Button ref={cancelButtonRef} variant="secondary" onClick={closeDialog}>
+                  {texts.dialog.cancel}
+                </Button>
+                <ConfirmButton label={confirmLabel} tone={tone} />
+              </div>
             </form>
           </div>
         </div>
