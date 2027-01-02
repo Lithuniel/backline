@@ -28,6 +28,7 @@ function equipment(overrides: Partial<Equipment> = {}): Equipment {
     acquisitionType: null,
     acquisitionDate: null,
     acquisitionValue: null,
+    acquisitionCurrency: 'EUR',
     acquisitionCondition: null,
     invoiceNumber: null,
     physicalCondition: null,
