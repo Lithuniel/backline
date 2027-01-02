@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { texts } from '@/shared/messages/texts';
+import { EQUIPMENT_LIST_PATH } from '@/shared/navigation/paths';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { EquipmentCard } from './equipment-card';
 import { hasFilters, type ListFilters, listHref } from './list-filters';
@@ -21,7 +22,10 @@ export function EquipmentList({ page, filters, readOnly = false }: EquipmentList
         title={texts.equipment.noResultsTitle}
         description={texts.equipment.noResultsBody}
         action={
-          <Link href="/" className={`${linkButton} border border-line bg-surface text-ink`}>
+          <Link
+            href={EQUIPMENT_LIST_PATH}
+            className={`${linkButton} border border-line bg-surface text-ink`}
+          >
             {texts.equipment.clearFilters}
           </Link>
         }
