@@ -14,6 +14,7 @@ import { PhotoGallery } from '@/features/photos/photo-gallery';
 import { PhotoUploader } from '@/features/photos/photo-uploader';
 import { DEFAULT_ERROR_MESSAGE, messageFor } from '@/shared/messages/errors';
 import { texts } from '@/shared/messages/texts';
+import { EQUIPMENT_LIST_PATH } from '@/shared/navigation/paths';
 import { Alert } from '@/shared/ui/alert';
 import { Tabs } from '@/shared/ui/tabs';
 import type { SearchParams } from '@/features/equipment/list-filters';
@@ -48,7 +49,7 @@ export default async function EquipmentPage({ params, searchParams }: EquipmentP
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/" className="w-fit py-2 text-sm font-semibold text-link">
+      <Link href={EQUIPMENT_LIST_PATH} className="w-fit py-2 text-sm font-semibold text-link">
         ← {texts.equipment.back}
       </Link>
       {query.saved === '1' && <Alert tone="success">{texts.equipment.saved}</Alert>}
