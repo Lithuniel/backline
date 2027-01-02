@@ -14,17 +14,6 @@ export function decimalInput(value: number | null): string {
   return value === null ? '' : String(value).replace('.', ',');
 }
 
-const euros = new Intl.NumberFormat('es-ES', {
-  style: 'currency',
-  currency: 'EUR',
-  useGrouping: 'always',
-  trailingZeroDisplay: 'stripIfInteger',
-});
-
-export function formatEuros(value: number): string {
-  return euros.format(value);
-}
-
 const kilos = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
 
 export function formatKilos(value: number): string {
