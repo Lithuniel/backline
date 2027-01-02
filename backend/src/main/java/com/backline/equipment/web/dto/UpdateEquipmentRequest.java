@@ -1,5 +1,6 @@
 package com.backline.equipment.web.dto;
 
+import com.backline.common.money.CurrencyCode;
 import com.backline.common.validation.MaxBytes;
 import com.backline.common.validation.NotBeforeYear;
 import com.backline.common.validation.NotFutureYear;
@@ -36,6 +37,7 @@ public record UpdateEquipmentRequest(
         AcquisitionType acquisitionType,
         @PastOrPresent @NotBeforeYear(1800) LocalDate acquisitionDate,
         @PositiveOrZero @Digits(integer = 10, fraction = 2) BigDecimal acquisitionValue,
+        CurrencyCode acquisitionCurrency,
         AcquisitionCondition acquisitionCondition,
         @Size(max = 60) String invoiceNumber,
         PhysicalCondition physicalCondition,
