@@ -159,7 +159,7 @@ export const texts = {
       'Se borrará para siempre con todos sus datos. No hay papelera: no se puede deshacer.',
     deleteConfirm: 'Borrar definitivamente',
     conflict:
-      'Los datos de este equipo se han actualizado en otra sesión. Hemos cargado los datos actuales y conservado lo que has escrito: revísalo y guarda de nuevo.',
+      'Los datos de este equipo se han actualizado en otra sesión. Hemos conservado lo que has escrito: si guardas de nuevo, sustituirás esos cambios.',
     count: (total: number) => (total === 1 ? '1 instrumento' : `${total} instrumentos`),
     noPhotos: 'Sin fotos',
     notRecorded: 'Sin registrar',
