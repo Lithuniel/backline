@@ -8,8 +8,10 @@ import { Button } from '@/shared/ui/button';
 import { Field } from '@/shared/ui/field';
 import { SelectField } from '@/shared/ui/select-field';
 import { TextAreaField } from '@/shared/ui/textarea-field';
+import { AcquisitionSection } from './acquisition-section';
 import type { EquipmentFormState, EquipmentFormValues } from './actions';
 import { BrandField } from './brand-field';
+import { DetailsSection } from './details-section';
 import { EQUIPMENT_TYPES, HANDEDNESS_VALUES } from './types';
 
 const typeOptions = EQUIPMENT_TYPES.map((type) => ({
@@ -112,6 +114,13 @@ export function EquipmentForm({
           />
         </div>
         <Field
+          label={texts.equipment.countryOfManufacture}
+          name="countryOfManufacture"
+          maxLength={60}
+          defaultValue={values.countryOfManufacture}
+          error={errors.countryOfManufacture}
+        />
+        <Field
           label={texts.equipment.color}
           name="color"
           maxLength={60}
@@ -133,6 +142,9 @@ export function EquipmentForm({
           error={errors.notes}
         />
       </fieldset>
+
+      <DetailsSection values={values} errors={errors} />
+      <AcquisitionSection values={values} errors={errors} />
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Link

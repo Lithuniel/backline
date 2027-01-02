@@ -1,8 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { isReadOnlySession } from '@/features/auth/demo-session';
-import { EquipmentActions } from '@/features/equipment/equipment-actions';
+import { DeleteEquipment, EquipmentActions } from '@/features/equipment/equipment-actions';
 import { EquipmentDetail } from '@/features/equipment/equipment-detail';
+import {
+  AcquisitionPanel,
+  DetailsPanel,
+  GeneralPanel,
+} from '@/features/equipment/equipment-panels';
 import { loadEquipment, loadEquipmentPhotos } from '@/features/equipment/queries';
 import { EQUIPMENT_WARNINGS } from '@/features/equipment/types';
 import { PhotoGallery } from '@/features/photos/photo-gallery';
@@ -10,7 +15,7 @@ import { PhotoUploader } from '@/features/photos/photo-uploader';
 import { messageFor } from '@/shared/messages/errors';
 import { texts } from '@/shared/messages/texts';
 import { Alert } from '@/shared/ui/alert';
-import { Card } from '@/shared/ui/card';
+import { Tabs } from '@/shared/ui/tabs';
 import type { SearchParams } from '@/features/equipment/list-filters';
 
 const STATUS_ERRORS = ['VERSION_CONFLICT', 'INVALID_STATUS_TRANSITION', 'EQUIPMENT_NOT_FOUND'];
@@ -58,13 +63,43 @@ export default async function EquipmentPage({ params, searchParams }: EquipmentP
         actions={readOnly ? null : <EquipmentActions equipment={equipment} />}
         readOnly={readOnly}
       />
-      <Card aria-labelledby="photos-title" className="flex flex-col gap-4">
-        <h2 id="photos-title" className="text-xl font-bold text-ink">
-          {texts.photos.title}
-        </h2>
-        {!readOnly && <PhotoUploader equipmentId={equipment.id} photoCount={photos.length} />}
-        <PhotoGallery equipmentId={equipment.id} photos={photos} readOnly={readOnly} />
-      </Card>
+      <Tabs
+        label={texts.equipment.tabsLabel}
+        tabs={[
+          {
+            id: 'general',
+            label: texts.equipment.tabGeneral,
+            content: <GeneralPanel equipment={equipment} />,
+          },
+          {
+            id: 'details',
+            label: texts.equipment.tabDetails,
+            content: <DetailsPanel equipment={equipment} />,
+          },
+          {
+            id: 'acquisition',
+            label: texts.equipment.sectionAcquisition,
+            content: <AcquisitionPanel equipment={equipment} />,
+          },
+          {
+            id: 'photos',
+            label: texts.photos.tab(photos.length),
+            content: (
+              <div className="flex flex-col gap-4">
+                {!readOnly && (
+                  <PhotoUploader equipmentId={equipment.id} photoCount={photos.length} />
+                )}
+                <PhotoGallery equipmentId={equipment.id} photos={photos} readOnly={readOnly} />
+              </div>
+            ),
+          },
+        ]}
+      />
+      {!readOnly && (
+        <div className="flex justify-center sm:justify-end">
+          <DeleteEquipment equipmentId={equipment.id} />
+        </div>
+      )}
     </div>
   );
 }

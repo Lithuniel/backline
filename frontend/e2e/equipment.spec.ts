@@ -15,7 +15,7 @@ async function addEquipment(page: Page, brand: string, model: string, serialNumb
   await expect(page).toHaveURL('/equipment/new');
   await page.waitForLoadState('networkidle');
   await page.getByLabel('Tipo').selectOption({ label: 'Guitarra eléctrica' });
-  await page.getByLabel('Marca').fill(brand);
+  await page.getByLabel('Marca', { exact: true }).fill(brand);
   await page.getByLabel('Modelo').fill(model);
   if (serialNumber) {
     await page.getByLabel('Número de serie').fill(serialNumber);
@@ -69,7 +69,7 @@ test('It creates, lists, searches, filters, edits and deletes an equipment', asy
   await expect(page.getByRole('status')).toHaveText('Cambios guardados.');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Stratocaster Plus');
 
-  await page.getByRole('button', { name: 'Borrar' }).click();
+  await page.getByRole('button', { name: 'Borrar equipo' }).click();
   await expect(page.getByRole('dialog')).toContainText('No hay papelera');
   await page.getByRole('button', { name: 'Borrar definitivamente' }).click();
   await expect(page).toHaveURL('/');
@@ -80,11 +80,16 @@ test('It marks an equipment as stolen and back after confirming', async ({ page 
   await logIn(page);
   await addEquipment(page, 'PRS', 'Modern Eagle V');
 
-  await page.getByRole('button', { name: 'Marcar como «Robado»' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Confirmar' }).click();
+  await page.getByRole('button', { name: 'Cambiar estado' }).click();
+  await page.getByRole('radio', { name: 'Robado' }).check();
+  await page.getByRole('button', { name: 'Guardar estado' }).click();
+  await expect(page.getByRole('status')).toHaveText('Cambios guardados.');
+  await expect(page.getByRole('article')).toContainText('Robado');
 
-  await expect(page.getByRole('button', { name: 'Marcar como «En posesión»' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Vendido|Cambiado|Regalado/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Cambiar estado' }).click();
+  await expect(page.getByRole('radio')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Guardar estado' }).click();
+  await expect(page.getByRole('article')).toContainText('En posesión');
 });
 
 test('It never shows the equipment of another user', async ({ page, context }) => {
@@ -116,7 +121,9 @@ test('It validates brand and model before sending', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Guardar' }).click();
 
-  await expect(page.getByLabel('Marca')).toHaveAccessibleDescription('Este campo es obligatorio.');
+  await expect(page.getByLabel('Marca', { exact: true })).toHaveAccessibleDescription(
+    'Este campo es obligatorio.',
+  );
   await expect(page.getByLabel('Modelo')).toHaveAccessibleDescription('Este campo es obligatorio.');
 });
 
@@ -164,14 +171,88 @@ test('It closes a session the backend no longer accepts', async ({ page, context
   expect(await findCookie(context, '__Host-bl_access')).toBeUndefined();
 });
 
+test('It saves, shows, edits and clears the full record', async ({ page }) => {
+  await logIn(page);
+  await addEquipment(page, 'Gibson', 'Les Paul Custom');
+
+  await page.getByRole('link', { name: 'Editar' }).click();
+  await expect(page.getByRole('heading', { name: 'Editar equipo' })).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  await page.getByText('Más detalles').click();
+  await page.getByLabel('Acabado', { exact: true }).selectOption({ label: 'Nitrocelulosa' });
+  await page.getByLabel('Peso (kg)').fill('4,35');
+  await page.getByLabel('Incluye estuche').check();
+  await page.getByLabel('Notas del estuche').fill('Negro, original');
+  await page.getByText('Adquisición', { exact: true }).click();
+  await page.getByLabel('Procedencia').selectOption({ label: 'Compra' });
+  await page.getByLabel('Fecha', { exact: true }).fill('2021-03-12');
+  await page.getByLabel('Valor (€)').fill('mil');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+
+  await expect(page.getByLabel('Valor (€)')).toHaveAccessibleDescription(/Escribe un importe/);
+  await expect(page.getByLabel('Notas del estuche')).toHaveValue('Negro, original');
+  await page.getByLabel('Valor (€)').fill('1.800');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+
+  const details = page.getByRole('tabpanel', { name: 'Detalles' });
+  await page.getByRole('tab', { name: 'Detalles' }).click();
+  await expect(details).toContainText('Nitrocelulosa');
+  await expect(details).toContainText('4,35');
+  await expect(details).toContainText('Negro, original');
+  const acquisition = page.getByRole('tabpanel', { name: 'Adquisición' });
+  await page.getByRole('tab', { name: 'Adquisición' }).click();
+  await expect(acquisition).toContainText('12 mar 2021');
+  await expect(acquisition).toContainText('1.800');
+
+  await page.getByRole('link', { name: 'Editar' }).click();
+  await expect(page.getByLabel('Valor (€)')).toHaveValue('1800');
+  await page.waitForLoadState('networkidle');
+  await page.getByLabel('Valor (€)').fill('');
+  await page.getByLabel('Incluye estuche').uncheck();
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('status')).toHaveText('Cambios guardados.');
+  await page.getByRole('tab', { name: 'Detalles' }).click();
+  await expect(details).toContainText('Estuche incluidoNo');
+  await expect(details).not.toContainText('Negro, original');
+  await page.getByRole('tab', { name: 'Adquisición' }).click();
+  await expect(acquisition).not.toContainText('1.800');
+});
+
 test('It fits a 360 px screen on every equipment page', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await logIn(page);
   await addEquipment(page, 'Gibson Custom Shop', 'R9 1959 Les Paul Reissue');
   const id = currentId(page);
 
+  await page.goto(`/equipment/${id}/edit`);
+  await page.waitForLoadState('networkidle');
+  await page.getByText('Más detalles').click();
+  await page.getByLabel('Peso (kg)').fill('4,35');
+  await page.getByLabel('Modificaciones').fill('Pastillas'.repeat(20));
+  await page.getByText('Adquisición', { exact: true }).click();
+  await page.getByLabel('Valor (€)').fill('9.999.999.999,99');
+  await page.getByLabel('Número de factura').fill('F'.repeat(60));
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('status')).toHaveText('Cambios guardados.');
+
   for (const path of ['/', '/equipment/new', `/equipment/${id}`, `/equipment/${id}/edit`]) {
     await page.goto(path);
     expect(await horizontalScroll(page), path).toBeLessThanOrEqual(360);
   }
+});
+
+test('It keeps the tabs box at the same size on desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 860 });
+  await logIn(page);
+  await addEquipment(page, 'Gibson', 'Les Paul Standard');
+
+  const sizes: unknown[] = [];
+  for (const name of ['General', 'Detalles', 'Adquisición', 'Fotos']) {
+    await page.getByRole('tab', { name }).click();
+    await expect(page.getByRole('tabpanel')).toHaveCount(1);
+    sizes.push(await page.getByRole('tabpanel', { name }).boundingBox());
+  }
+
+  expect(sizes[0]).toBeTruthy();
+  expect(sizes).toEqual(Array(4).fill(sizes[0]));
 });

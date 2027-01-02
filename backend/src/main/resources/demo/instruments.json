@@ -8,13 +8,22 @@
       "manufactureYear": 2019,
       "countryOfManufacture": "Estados Unidos",
       "color": "Honeyburst",
+      "modifications": "Condensadores de papel en aceite en los controles de tono.",
+      "weightKg": 3.65,
+      "acquisitionType": "PURCHASE",
+      "acquisitionDate": "2020-02-14",
+      "acquisitionValue": 4900,
+      "acquisitionCondition": "NEW",
+      "invoiceNumber": "DEMO-F-0001",
       "physicalCondition": "GOOD",
       "usualLocation": "Casa",
       "hasCase": true,
-      "notes": "Custom Shop. Con estuche original.",
+      "caseNotes": "Original",
+      "notes": "Custom Shop.",
       "stringDetails": {
         "numberOfStrings": 6,
-        "handedness": "RIGHT"
+        "handedness": "RIGHT",
+        "finishType": "NITROCELLULOSE"
       }
     },
     "photos": [
@@ -53,13 +62,20 @@
       "manufactureYear": 2008,
       "countryOfManufacture": "Alemania",
       "color": "Amber Sunburst",
+      "weightKg": 3.1,
+      "acquisitionType": "PURCHASE",
+      "acquisitionDate": "2016-09-03",
+      "acquisitionValue": 3200,
+      "acquisitionCondition": "USED",
+      "invoiceNumber": "DEMO-F-0002",
       "physicalCondition": "GOOD",
       "usualLocation": "Casa",
       "hasCase": true,
       "notes": "Tapa de arce flameado e incrustaciones de delfines.",
       "stringDetails": {
         "numberOfStrings": 6,
-        "handedness": "RIGHT"
+        "handedness": "RIGHT",
+        "finishType": "NITROCELLULOSE"
       }
     },
     "photos": [
@@ -94,13 +110,23 @@
       "manufactureYear": 2015,
       "countryOfManufacture": "Estados Unidos",
       "color": "3-Color Sunburst",
+      "modifications": "Quinto muelle en el trémolo.",
+      "weightKg": 3.5,
+      "acquisitionType": "PURCHASE",
+      "acquisitionDate": "2018-05-19",
+      "acquisitionValue": 2850,
+      "acquisitionCondition": "USED",
+      "invoiceNumber": "DEMO-F-0003",
       "physicalCondition": "GOOD",
       "usualLocation": "Casa",
       "hasCase": true,
-      "notes": "Acabado envejecido y pickguard menta. Estuche marrón original.",
+      "caseNotes": "Marrón, original",
+      "notes": "Pickguard menta.",
       "stringDetails": {
         "numberOfStrings": 6,
-        "handedness": "RIGHT"
+        "handedness": "RIGHT",
+        "finishType": "NITROCELLULOSE",
+        "finishNotes": "Envejecido Relic"
       }
     },
     "photos": [
@@ -143,13 +169,20 @@
       "manufactureYear": 2018,
       "countryOfManufacture": "Estados Unidos",
       "color": "Bengal Burst",
+      "weightKg": 3.45,
+      "acquisitionType": "PURCHASE",
+      "acquisitionDate": "2019-11-22",
+      "acquisitionValue": 2600,
+      "acquisitionCondition": "USED",
+      "invoiceNumber": "DEMO-F-0004",
       "physicalCondition": "GOOD",
       "usualLocation": "Casa",
       "hasCase": true,
       "notes": "Tapa de arce acolchado y mástil atornillado. Cuerdas 9-42.",
       "stringDetails": {
         "numberOfStrings": 6,
-        "handedness": "RIGHT"
+        "handedness": "RIGHT",
+        "finishType": "POLYURETHANE"
       }
     },
     "photos": [
@@ -184,13 +217,20 @@
       "manufactureYear": 2021,
       "countryOfManufacture": "Estados Unidos",
       "color": "Blue Burst",
+      "weightKg": 3.3,
+      "acquisitionType": "PURCHASE",
+      "acquisitionDate": "2021-06-10",
+      "acquisitionValue": 3450,
+      "acquisitionCondition": "NEW",
+      "invoiceNumber": "DEMO-F-0005",
       "physicalCondition": "GOOD",
       "usualLocation": "Casa",
       "hasCase": true,
       "notes": "Tapa flameada, mástil tostado y herrajes dorados.",
       "stringDetails": {
         "numberOfStrings": 6,
-        "handedness": "RIGHT"
+        "handedness": "RIGHT",
+        "finishType": "POLYURETHANE"
       }
     },
     "photos": [
@@ -221,13 +261,21 @@
       "manufactureYear": 2014,
       "countryOfManufacture": "Estados Unidos",
       "color": "Amber Sunburst",
+      "weightKg": 3.4,
+      "acquisitionType": "EXCHANGE",
+      "acquisitionDate": "2017-03-25",
+      "acquisitionValue": 2400,
+      "acquisitionCondition": "USED",
       "physicalCondition": "GOOD",
       "usualLocation": "Casa",
       "hasCase": true,
-      "notes": "Piezo en el puente para sonidos acústicos. Con estuche original y papeles.",
+      "caseNotes": "Original, con los papeles",
+      "notes": "Piezo en el puente para sonidos acústicos.",
       "stringDetails": {
         "numberOfStrings": 6,
-        "handedness": "RIGHT"
+        "handedness": "RIGHT",
+        "finishType": "POLYESTER",
+        "finishNotes": "Base de poliéster y capa final acrílica"
       }
     },
     "photos": [
@@ -258,13 +306,19 @@
       "manufactureYear": 2016,
       "countryOfManufacture": "Estados Unidos",
       "color": "Sunburst",
+      "weightKg": 1.98,
+      "acquisitionType": "GIFT",
+      "acquisitionDate": "2016-12-24",
+      "acquisitionValue": 2900,
+      "acquisitionCondition": "NEW",
       "physicalCondition": "GOOD",
       "usualLocation": "Casa",
       "hasCase": true,
       "notes": "Acústica electrificada. Cuerdas 12-53.",
       "stringDetails": {
         "numberOfStrings": 6,
-        "handedness": "RIGHT"
+        "handedness": "RIGHT",
+        "finishType": "POLYESTER"
       }
     },
     "photos": [
@@ -299,13 +353,21 @@
       "manufactureYear": 2020,
       "countryOfManufacture": "Estados Unidos",
       "color": "Purple Sunset",
+      "weightKg": 3.33,
+      "acquisitionType": "PURCHASE",
+      "acquisitionDate": "2020-10-02",
+      "acquisitionValue": 2750,
+      "acquisitionCondition": "NEW",
+      "invoiceNumber": "DEMO-F-0008",
       "physicalCondition": "GOOD",
       "usualLocation": "Casa",
       "hasCase": true,
       "notes": "Tapa de arce veteado y mástil de arce tostado. Pastilla piezo en el puente.",
       "stringDetails": {
         "numberOfStrings": 6,
-        "handedness": "RIGHT"
+        "handedness": "RIGHT",
+        "finishType": "POLYESTER",
+        "finishNotes": "Mástil con aceite y cera"
       }
     },
     "photos": [
@@ -352,13 +414,22 @@
       "manufactureYear": 2013,
       "countryOfManufacture": "Estados Unidos",
       "color": "Purple Sparkle",
+      "modifications": "Muelles y puente ajustados para cuerdas 10-52.",
+      "weightKg": 3.25,
+      "acquisitionType": "PURCHASE",
+      "acquisitionDate": "2015-04-18",
+      "acquisitionValue": 1900,
+      "acquisitionCondition": "USED",
+      "invoiceNumber": "DEMO-F-0009",
       "physicalCondition": "GOOD",
       "usualLocation": "Casa",
       "hasCase": true,
-      "notes": "Acabado violeta con purpurina. Estuche rígido.",
+      "caseNotes": "Rígido",
+      "notes": "Acabado violeta con purpurina.",
       "stringDetails": {
         "numberOfStrings": 6,
-        "handedness": "RIGHT"
+        "handedness": "RIGHT",
+        "finishType": "POLYESTER"
       }
     },
     "photos": [

@@ -26,21 +26,21 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             <Image
               src="/brand/backline-logo-dark.svg"
               alt={texts.app.name}
-              width={118}
-              height={36}
+              width={151}
+              height={46}
               priority
+              className="h-9 w-auto min-[360px]:h-11.5"
             />
           </Link>
           <div className="flex items-center gap-2">
             {!readOnly && (
-              <Link
-                href="/equipment/new"
-                className="inline-flex min-h-touch items-center rounded-control bg-accent px-4 text-sm font-bold whitespace-nowrap text-on-accent"
-              >
-                <span aria-hidden="true" className="min-[375px]:hidden">
-                  + {texts.equipment.addShort}
+              <Link href="/equipment/new" className="group inline-flex min-h-touch items-center">
+                <span className="inline-flex h-9 items-center rounded-control bg-accent px-3 text-sm font-bold whitespace-nowrap text-on-accent group-hover:opacity-90">
+                  <span aria-hidden="true" className="sm:hidden">
+                    + {texts.equipment.addShort}
+                  </span>
+                  <span className="max-sm:sr-only">+ {texts.equipment.add}</span>
                 </span>
-                <span className="max-[375px]:sr-only">+ {texts.equipment.add}</span>
               </Link>
             )}
             <ThemeToggle />

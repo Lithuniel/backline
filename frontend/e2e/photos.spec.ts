@@ -14,10 +14,11 @@ async function addEquipment(page: Page, model: string) {
   await page.goto('/equipment/new');
   await page.waitForLoadState('networkidle');
   await page.getByLabel('Tipo').selectOption({ label: 'Guitarra eléctrica' });
-  await page.getByLabel('Marca').fill('Fender');
+  await page.getByLabel('Marca', { exact: true }).fill('Fender');
   await page.getByLabel('Modelo').fill(model);
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByRole('heading', { level: 1, name: model })).toBeVisible();
+  await page.getByRole('tab', { name: /Fotos/ }).click();
 }
 
 async function jpeg(page: Page, name: string, color: string) {
@@ -147,6 +148,7 @@ test('It reorders the photos by dragging one onto another', async ({ page }) => 
   await expect.poll(() => shownPhotoIds(page)).toEqual([third, first, second]);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.reload();
+  await page.getByRole('tab', { name: /Fotos/ }).click();
   await expect.poll(() => shownPhotoIds(page)).toEqual([third, first, second]);
 });
 
