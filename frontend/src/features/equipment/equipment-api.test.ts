@@ -33,6 +33,7 @@ const fields: EquipmentFields = {
   acquisitionType: null,
   acquisitionDate: null,
   acquisitionValue: null,
+  acquisitionCurrency: 'EUR',
   acquisitionCondition: null,
   invoiceNumber: null,
   physicalCondition: null,
