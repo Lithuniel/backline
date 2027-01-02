@@ -8,6 +8,11 @@ async function enterDemo(page: Page) {
   await expect(page).toHaveURL('/');
 }
 
+async function openList(page: Page) {
+  await page.getByRole('link', { name: 'Equipo', exact: true }).click();
+  await expect(page).toHaveURL('/equipment');
+}
+
 test.beforeEach(async ({ request }) => {
   await request.post(`${FAKE_BACKEND}/__test/reset-equipment`);
 });
@@ -20,6 +25,7 @@ test('It enters the demo with one click and browses without any way to change da
   await expect(page.getByRole('region', { name: 'Demo' })).toContainText('solo lectura');
   await expect(page.getByRole('link', { name: /Añadir equipo/ })).toHaveCount(0);
 
+  await openList(page);
   await page.getByRole('link', { name: /Demo Stratocaster/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Demo Stratocaster' })).toBeVisible();
   await page.getByRole('tab', { name: 'Adquisición' }).click();
@@ -36,12 +42,21 @@ test('It enters the demo with one click and browses without any way to change da
   await expect(page.getByRole('button', { name: 'Guardar pie' })).toHaveCount(0);
 });
 
+test('It shows what the demo collection cost', async ({ page }) => {
+  await enterDemo(page);
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Mi colección' })).toBeVisible();
+  await expect(page.getByRole('definition').first()).toHaveText('1.500 €');
+  await expect(page.getByRole('link', { name: /Añadir/ })).toHaveCount(0);
+});
+
 test('It keeps the demo away from the forms, also by URL', async ({ page }) => {
   await enterDemo(page);
+  await openList(page);
   const detail = await page.getByRole('link', { name: /Demo Stratocaster/ }).getAttribute('href');
 
   await page.goto('/equipment/new');
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/equipment');
 
   await page.goto(`${detail}/edit`);
   await expect(page).toHaveURL(detail!);
@@ -49,6 +64,7 @@ test('It keeps the demo away from the forms, also by URL', async ({ page }) => {
 
 test('It rejects a photo upload sent by hand from the demo', async ({ page }) => {
   await enterDemo(page);
+  await openList(page);
   const detail = await page.getByRole('link', { name: /Demo Stratocaster/ }).getAttribute('href');
 
   const result = await page.evaluate(
