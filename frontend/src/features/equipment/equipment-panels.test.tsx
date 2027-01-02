@@ -126,6 +126,20 @@ describe('AcquisitionPanel', () => {
     expect(datum('Factura')).toHaveTextContent('Sin registrar');
   });
 
+  test('It shows the value in the currency of the purchase', () => {
+    render(
+      <AcquisitionPanel
+        equipment={equipmentWith({
+          acquisitionType: 'PURCHASE',
+          acquisitionValue: '1.800',
+          acquisitionCurrency: 'JPY',
+        })}
+      />,
+    );
+
+    expect(datum('Precio pagado')).toHaveTextContent('1.800 JPY');
+  });
+
   test.each([
     ['EXCHANGE', 'Valor acordado'],
     ['GIFT', 'Valor aproximado'],
